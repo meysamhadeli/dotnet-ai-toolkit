@@ -28,7 +28,7 @@ jobs:
       pull-requests: read
     steps:
       - name: Update unpublished release draft
-        uses: release-drafter/release-drafter@v7.10.0
+        uses: release-drafter/release-drafter@v7.11.0
         with:
           config-name: release-drafter.yml
           commitish: ${{ github.event.repository.default_branch }}
