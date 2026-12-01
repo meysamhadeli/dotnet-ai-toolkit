@@ -21,7 +21,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Apply labels from trusted base-branch configuration
-        uses: release-drafter/release-drafter/autolabeler@v7.10.0
+        uses: release-drafter/release-drafter/autolabeler@v7.11.0
         with:
           config-name: release-drafter.yml
           token: ${{ secrets.GITHUB_TOKEN }}
