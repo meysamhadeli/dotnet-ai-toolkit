@@ -1,6 +1,6 @@
 # AGENTS.md: Maintaining the .NET Skills Repository
 
-This file tells AI agents and contributors how to add, edit, research, and verify content in `skills/`. Read it before changing any file here. The plugin lives in `plugins/dotnet-ai-toolkit/`; the repo-root marketplaces point to it.
+This file tells AI agents and contributors how to add, edit, research, and verify content in `plugins/dotnet-ai-toolkit/skills/`. Read it before changing any file here. Paths below are relative to the repo root unless stated otherwise.
 
 ## 1. Purpose
 
@@ -10,14 +10,16 @@ Topic-based skills for .NET 10 and C# 14 services. Each reference should give th
 
 ```
 repo root/
+  README.md                         Repo landing page, install steps
+  AGENTS.md                         This file
+  CLAUDE.md                         Points to this file
   .claude-plugin/marketplace.json   Claude Code and Copilot marketplace (source: ./plugins/dotnet-ai-toolkit)
+  .github/plugin/marketplace.json   Copilot CLI marketplace
   .agents/plugins/marketplace.json  Codex marketplace (source.path: ./plugins/dotnet-ai-toolkit)
   plugins/dotnet-ai-toolkit/
+    plugin.json                     Portable and Codex manifest (skills: ./skills/)
     .claude-plugin/plugin.json      Claude Code and Copilot manifest (lists ./skills/<root>)
-    .codex-plugin/plugin.json       Codex manifest (skills: ./skills/)
-    README.md                       Index of skill roots, install steps
-    AGENTS.md                       This file
-    CLAUDE.md                       Points to this file
+    README.md                       Plugin docs, skill index, install steps
     skills/
       <root>/                       One topic root per folder
         SKILL.md                    Router: frontmatter, routing table, scope
@@ -26,8 +28,8 @@ repo root/
 ```
 
 Plugin rules:
-- Adding a root: create `skills/<root>/SKILL.md`, then add the path to the `skills` array in `.claude-plugin/plugin.json`. Codex picks it up from `skills/` automatically.
-- Bump `version` in both plugin manifests and in the Claude marketplace entry on every release.
+- Adding a root: create `plugins/dotnet-ai-toolkit/skills/<root>/SKILL.md`, then add the path to the `skills` array in `plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json`. Codex picks it up from `skills/` automatically.
+- Bump `version` in both plugin manifests (`plugin.json`, `.claude-plugin/plugin.json`) and in the Copilot marketplace entry (`.github/plugin/marketplace.json`) on every release.
 - Validate JSON after any manifest edit: `python -m json.tool <file>`.
 
 Current roots:
@@ -125,7 +127,7 @@ for b in broken:
     print(b)
 ```
 
-Run from the repository root: `python <script> skills`. Expect `BROKEN: 0`. The last full run reported 76 files and 0 broken.
+Run from the repository root: `python <script> plugins/dotnet-ai-toolkit/skills`. Expect `BROKEN: 0`. The last full run reported 76 files and 0 broken.
 
 Frontmatter check: each reference has `name`, `version`, and `source` rows. Grep for them across `skills/**/references/*.md`.
 
