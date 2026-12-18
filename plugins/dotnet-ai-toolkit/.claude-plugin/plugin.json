@@ -1,0 +1,36 @@
+{
+  "name": "dotnet-ai-toolkit",
+  "version": "1.0.0",
+  "description": "Agent skills for building .NET 10 / C# 14 services: APIs, architecture, testing, and DevOps (Aspire, Docker, Helm, Kubernetes, YARP, CI/CD)",
+  "author": {
+    "name": "meysamhadeli",
+    "url": "https://github.com/meysamhadeli"
+  },
+  "homepage": "https://github.com/meysamhadeli/dotnet-ai-toolkit",
+  "repository": "https://github.com/meysamhadeli/dotnet-ai-toolkit",
+  "license": "MIT",
+  "keywords": [
+    "dotnet",
+    "csharp",
+    "aspnet",
+    "minimal-api",
+    "ai",
+    "semantic-kernel",
+    "efcore",
+    "architecture",
+    "testing",
+    "devops",
+    "aspire",
+    "kubernetes",
+    "helm",
+    "yarp"
+  ],
+  "skills": [
+    "./skills/dotnet-ai",
+    "./skills/dotnet-api",
+    "./skills/dotnet-csharp",
+    "./skills/dotnet-devops",
+    "./skills/dotnet-software-architecture",
+    "./skills/dotnet-testing"
+  ]
+}

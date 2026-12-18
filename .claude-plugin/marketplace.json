@@ -1,0 +1,16 @@
+{
+  "name": "dotnet-ai-toolkit",
+  "owner": {
+    "name": "meysamhadeli"
+  },
+  "metadata": {
+    "description": "Agent skills for building .NET services: APIs, C#, architecture, testing, DevOps, and AI."
+  },
+  "plugins": [
+    {
+      "name": "dotnet-ai-toolkit",
+      "source": "./plugins/dotnet-ai-toolkit",
+      "description": "Agent skills for building .NET services: APIs, C#, architecture, testing, DevOps, and AI."
+    }
+  ]
+}
