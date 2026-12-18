@@ -1,0 +1,17 @@
+{
+  "name": "dotnet-ai-toolkit",
+  "plugins": [
+    {
+      "name": "dotnet-ai-toolkit",
+      "source": {
+        "source": "local",
+        "path": "./plugins/dotnet-ai-toolkit"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
