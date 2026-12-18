@@ -2,7 +2,7 @@
 | --- | --- |
 | name | end-to-end-testing |
 | description | End-to-end tests for .NET 10 distributed apps: Aspire.Hosting.Testing with DistributedApplicationTestingBuilder, API journey tests across services, Playwright for .NET UI tests, Testcontainers fallbacks, API-driven data seeding, eventual-consistency waits, flaky-test avoidance, parallelism, and CI. Use when verifying a critical user journey across service boundaries. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Aspire.Hosting.Testing, xunit 2.9.3 (or xunit.v3), Microsoft.Playwright, Testcontainers, Respawn |

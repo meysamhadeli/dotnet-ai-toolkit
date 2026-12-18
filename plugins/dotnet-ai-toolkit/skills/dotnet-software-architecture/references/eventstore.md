@@ -2,7 +2,7 @@
 | --- | --- |
 | name | eventstore |
 | description | Event sourcing and event stores for .NET 10: when to use it, decider-style aggregates (Decide/Evolve), stream naming, optimistic concurrency, rehydration, snapshots, projections and catch-up subscriptions with checkpoints, idempotent read models, upcasting, crypto-shredding for GDPR, event metadata, outbox publishing, and testing. Covers KurrentDB (EventStoreDB) client, Marten on PostgreSQL, and a hand-rolled PostgreSQL event table. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | KurrentDB.Client, Marten, Npgsql, System.Text.Json, Microsoft.Extensions.Hosting, Testcontainers.PostgreSql, xunit |

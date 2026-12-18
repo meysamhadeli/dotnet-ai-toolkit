@@ -2,7 +2,7 @@
 | --- | --- |
 | name | logging |
 | description | Structured logging for .NET 10 services: ILogger with message templates, compile-time LoggerMessage source generation, scopes and trace correlation, level discipline, OpenTelemetry log export, Serilog versus the built-in pipeline, PII redaction with Microsoft.Extensions.Compliance.Redaction, filtering and sampling, and log assertions with FakeLogger. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.Logging, Microsoft.Extensions.Telemetry, Microsoft.Extensions.Compliance.Redaction, OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol, Microsoft.Extensions.Diagnostics.Testing |

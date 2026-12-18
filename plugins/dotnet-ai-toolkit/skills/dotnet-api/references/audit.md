@@ -2,7 +2,7 @@
 | --- | --- |
 | name | audit |
 | description | Durable audit trails for .NET 10 with EF Core and PostgreSQL: audit record model with actor, tenant, trace correlation and jsonb old/new values, SaveChangesInterceptor capture in the same transaction, soft delete interplay, opt-in attributes, business versus data-change audit, append-only enforcement with roles and triggers, hash-chained seals for tamper evidence, PII redaction, partitioned retention, authorized query API, outbox shipping, the ExecuteUpdate/ExecuteDelete gap, and Testcontainers tests. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.Extensions.Time.Testing, Testcontainers.PostgreSql, Microsoft.AspNetCore.Authorization |

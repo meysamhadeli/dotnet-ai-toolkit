@@ -2,7 +2,7 @@
 | --- | --- |
 | name | problem-details |
 | description | RFC 9457 problem details for ASP.NET Core .NET 10: AddProblemDetails, chained IExceptionHandler implementations for validation, domain and unexpected errors, IProblemDetailsService, CustomizeProblemDetails, status code pages, and tests for error contracts. Use when standardizing error responses. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | None (FluentValidation optional) |

@@ -2,7 +2,7 @@
 | --- | --- |
 | name | grpc |
 | description | Production gRPC services and clients for ASP.NET Core .NET 10: proto contract design, deadlines and cancellation propagation, interceptors, Status and rich error model, client factory, built-in retries, health checks, JSON transcoding, gRPC-Web, and in-memory tests. Use when calling another service synchronously over binary RPC. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Grpc.AspNetCore, Grpc.Net.ClientFactory, Grpc.Tools, Grpc.AspNetCore.HealthChecks, Microsoft.AspNetCore.Grpc.JsonTranscoding, Microsoft.AspNetCore.Mvc.Testing (tests) |

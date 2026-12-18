@@ -2,7 +2,7 @@
 | --- | --- |
 | name | event-driven-architecture |
 | description | Event-driven design for .NET 10 services: domain events versus integration events, event notification versus event-carried state transfer, choreography versus orchestration, sagas and process managers, transactional outbox and inbox, idempotent consumers, ordering and partitioning, contract versioning, retries and dead-letter handling, eventual-consistency UX, correlation and trace propagation, broker choice (RabbitMQ, Kafka, Azure Service Bus), CloudEvents, AsyncAPI, and testing. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, RabbitMQ.Client 7.x, Confluent.Kafka, Azure.Messaging.ServiceBus, CloudNative.CloudEvents, Testcontainers |

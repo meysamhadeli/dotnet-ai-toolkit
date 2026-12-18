@@ -2,7 +2,7 @@
 | --- | --- |
 | name | versioning |
 | description | API versioning for ASP.NET Core .NET 10 with Asp.Versioning: URL-segment versions for minimal APIs and controllers, NewVersionedApi, deprecation and sunset policies, version-specific contracts, and one OpenAPI document per version. Use when changing an API contract without breaking existing clients. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Asp.Versioning.Http, Asp.Versioning.Mvc, Asp.Versioning.Mvc.ApiExplorer, Asp.Versioning.OpenApi |

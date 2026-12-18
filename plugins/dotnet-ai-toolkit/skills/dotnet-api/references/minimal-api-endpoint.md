@@ -2,7 +2,7 @@
 | --- | --- |
 | name | minimal-api-endpoint |
 | description | Production-grade ASP.NET Core Minimal API endpoints for .NET 10: IEndpoint modules, MapGroup, TypedResults unions, parameter binding, built-in AddValidation, endpoint filters, and WebApplicationFactory tests. Use when adding HTTP endpoints without controllers. |
-| version | 3.0.1 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.OpenApi, Microsoft.AspNetCore.Mvc.Testing (tests) |

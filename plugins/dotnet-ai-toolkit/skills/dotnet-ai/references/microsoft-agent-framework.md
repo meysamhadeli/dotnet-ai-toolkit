@@ -2,7 +2,7 @@
 | --- | --- |
 | name | microsoft-agent-framework |
 | description | Microsoft Agent Framework (MAF) 1.x for .NET 10: AIAgent and ChatClientAgent on IChatClient, function, MCP and hosted tools, sessions and memory, streaming, structured output, agent-as-tool, orchestrations (sequential, concurrent, handoff, group chat), graph workflows with executors, edges, checkpointing and human-in-the-loop, middleware, OpenTelemetry, ASP.NET Core hosting (A2A, AG-UI, OpenAI-compatible), tool approvals, fake-chat-client testing, and migration from Semantic Kernel and AutoGen. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Agents.AI, Microsoft.Agents.AI.Workflows, Microsoft.Agents.AI.OpenAI, Microsoft.Agents.AI.Hosting, Microsoft.Agents.AI.Hosting.A2A.AspNetCore, Microsoft.Agents.AI.Hosting.AGUI.AspNetCore, Microsoft.Agents.AI.Hosting.OpenAI, Microsoft.Extensions.AI, ModelContextProtocol |

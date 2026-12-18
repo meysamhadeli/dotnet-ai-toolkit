@@ -2,7 +2,7 @@
 | --- | --- |
 | name | semantic-kernel |
 | description | Semantic Kernel for .NET 10: Kernel and DI setup, plugins ([KernelFunction], [Description]), prompt templates (SK, Handlebars, Liquid, YAML) and execution settings, FunctionChoiceBehavior and auto function invocation, filters for logging, approval and PII, vector connectors on Microsoft.Extensions.VectorData, Process Framework, Microsoft.Extensions.AI interop, OpenTelemetry GenAI telemetry, testing, and the honest status of SK agents versus Microsoft Agent Framework. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.SemanticKernel, Microsoft.SemanticKernel.PromptTemplates.Handlebars, Microsoft.SemanticKernel.Yaml, Microsoft.Extensions.VectorData.Abstractions, CommunityToolkit.VectorData.InMemory, Microsoft.Extensions.AI, OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol |

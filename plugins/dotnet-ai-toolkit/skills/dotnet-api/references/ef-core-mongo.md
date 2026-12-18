@@ -2,7 +2,7 @@
 | --- | --- |
 | name | ef-core-mongo |
 | description | MongoDB as a read store on .NET 10: the official EF Core provider and its documented limits, when to drop to MongoDB.Driver for projections and indexes, document modeling (embed vs reference), idempotent read models projected from events, transactions and the replica-set requirement, and Testcontainers tests. Use when persisting query-side documents or read models in MongoDB. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | MongoDB.EntityFrameworkCore, MongoDB.Driver, Testcontainers.MongoDb (tests) |

@@ -2,7 +2,7 @@
 | --- | --- |
 | name | coding-standards |
 | description | Team coding standards for C# 14 and .NET 10: naming conventions, file and type layout, async method suffix, nullable and warning policy, public API documentation, error and logging conventions, and how standards are enforced through .editorconfig, analyzers, and CI. |
-| version | 1.2.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | .NET SDK, Roslyn analyzers, dotnet format |

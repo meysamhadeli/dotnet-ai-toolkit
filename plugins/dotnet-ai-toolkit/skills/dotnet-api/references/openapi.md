@@ -2,7 +2,7 @@
 | --- | --- |
 | name | openapi |
 | description | OpenAPI 3.1 document generation for ASP.NET Core .NET 10 with Microsoft.AspNetCore.OpenApi: endpoint metadata, XML comments, document, operation and schema transformers, JWT security schemes, multiple documents, build-time generation, and Scalar UI. Use when documenting or publishing an API contract. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.OpenApi, Scalar.AspNetCore, Microsoft.Extensions.ApiDescription.Server (optional) |

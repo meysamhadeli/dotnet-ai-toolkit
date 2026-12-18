@@ -2,7 +2,7 @@
 | --- | --- |
 | name | yarp |
 | description | YARP (Yet Another Reverse Proxy) on .NET 10 as an API gateway: routes and clusters, LoadFromConfig, load-balancing policies (RoundRobin, LeastRequests, PowerOfTwoChoices, Random, FirstAlphabetical), active and passive health checks, transforms, and extension points for custom probes and balancers. |
-| version | 1.1.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Yarp.ReverseProxy, Microsoft.AspNetCore.App |

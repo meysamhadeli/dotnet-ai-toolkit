@@ -2,7 +2,7 @@
 | --- | --- |
 | name | dotnet-ci-cd |
 | description | Use when creating or reviewing GitHub Actions pipelines that build, test, containerize, and deploy .NET 10 services in a monorepo. |
-| version | 3.1.0 |
+| version | 1.0.0 |
 | language | YAML, Bash |
 | framework | .NET 10 |
 | dependencies | actions/setup-dotnet@v4, actions/upload-artifact@v4, docker/setup-buildx-action@v3, docker/login-action@v3, docker/build-push-action@v6, azure/login@v2, Dependabot |

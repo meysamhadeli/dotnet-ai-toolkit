@@ -2,7 +2,7 @@
 | --- | --- |
 | name | observability |
 | description | Observability backend stack for .NET 10 services: OpenTelemetry Collector (receivers, processors, memory_limiter, tail_sampling, k8sattributes, spanmetrics, agent vs gateway), Grafana Tempo, Loki, Prometheus, and Grafana provisioning with log-trace-metric correlation, RED metrics, SLO burn-rate alerts, security, sizing, and validation. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | YAML, C# 14, Bash |
 | framework | .NET 10 |
 | dependencies | OpenTelemetry Collector (contrib), Grafana Tempo, Grafana Loki, Prometheus, Grafana, Docker Compose, Kubernetes or Helm (optional), telemetrygen |

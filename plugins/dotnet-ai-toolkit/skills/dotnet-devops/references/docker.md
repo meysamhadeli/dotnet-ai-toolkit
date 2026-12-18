@@ -2,7 +2,7 @@
 | --- | --- |
 | name | dotnet-docker |
 | description | Use when writing or reviewing Dockerfiles, container publish settings, or Compose services for .NET 10 ASP.NET Core apps. |
-| version | 3.1.0 |
+| version | 1.0.0 |
 | language | Dockerfile, YAML, Bash |
 | framework | .NET 10 |
 | dependencies | mcr.microsoft.com/dotnet/sdk:10.0, mcr.microsoft.com/dotnet/aspnet:10.0, Docker Compose, BuildKit |

@@ -2,7 +2,7 @@
 | --- | --- |
 | name | configuration |
 | description | Production-grade configuration for ASP.NET Core .NET 10: options pattern, IOptions vs IOptionsSnapshot vs IOptionsMonitor, ValidateOnStart, DataAnnotations and IValidateOptions, the OptionsValidator source generator, named options, user secrets, environment variables, Key Vault, and reloading. Use when binding settings, adding an options class, or handling secrets. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.Options.DataAnnotations (included in the shared framework), Azure.Extensions.AspNetCore.Configuration.Secrets and Azure.Identity (optional), Microsoft.AspNetCore.Mvc.Testing (tests) |

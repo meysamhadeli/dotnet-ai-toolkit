@@ -2,7 +2,7 @@
 | --- | --- |
 | name | modular-monolith |
 | description | Modular monolith for .NET 10 and C# 14: one deployable split into modules with public Contracts projects, internal implementation, per-module DbContext and schema, in-process integration events with transactional outbox and inbox, NetArchTest boundary tests, module-level testing, and a stepwise path to microservices. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.Extensions.Hosting, NetArchTest.Rules, Testcontainers.PostgreSql, Microsoft.AspNetCore.Mvc.Testing, xunit |

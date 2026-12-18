@@ -2,7 +2,7 @@
 | --- | --- |
 | name | unit-testing |
 | description | Fast, deterministic unit tests for .NET 10 with xUnit (2.9 and v3), AAA structure, theories, test data builders, fakes over mocks, FakeTimeProvider, and tests for aggregates, handlers, validators, and pipeline behaviors. Covers Microsoft.Testing.Platform, coverage, and Stryker mutation testing. Use when testing logic without infrastructure. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | xunit (2.9.3) or xunit.v3, NSubstitute, Microsoft.Extensions.TimeProvider.Testing, FluentValidation, Microsoft.Testing.Extensions.CodeCoverage, dotnet-stryker |

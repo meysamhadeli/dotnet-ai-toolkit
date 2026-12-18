@@ -2,7 +2,7 @@
 | --- | --- |
 | name | data-entity |
 | description | Simple (non-DDD) data entities for CRUD and reference data in .NET 10 and C# 14: when to use them instead of aggregates, an Entity base class, audit fields through a SaveChanges interceptor, soft delete with EF Core 10 named query filters, strongly-typed IDs, Guid version 7 keys, EF Core mapping and constraints, DTO and projection mapping, validation at the edge, optimistic concurrency, and tests. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore 10, Npgsql.EntityFrameworkCore.PostgreSQL 10, FluentValidation, xunit |

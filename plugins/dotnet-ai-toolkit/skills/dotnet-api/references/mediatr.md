@@ -2,7 +2,7 @@
 | --- | --- |
 | name | mediatr |
 | description | In-process request dispatch with MediatR on .NET 10: commands, queries, notifications, streaming, pipeline behaviors for logging, validation and transactions, the Result pattern, handler testing, the MediatR 13+ dual license and its alternatives, and mediator anti-patterns. Use when separating endpoints from handlers inside one service. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | MediatR (12.5.x Apache 2.0, or 13+ dual-licensed), FluentValidation (optional), Microsoft.EntityFrameworkCore (transaction behavior) |

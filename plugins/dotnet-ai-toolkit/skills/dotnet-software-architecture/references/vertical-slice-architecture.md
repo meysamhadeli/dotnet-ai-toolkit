@@ -2,7 +2,7 @@
 | --- | --- |
 | name | vertical-slice-architecture |
 | description | Vertical slice architecture for .NET 10: organize by feature instead of layer, one slice per use case (endpoint, request, validator, handler, response), MapGroup per feature, minimal-API and MediatR slice templates, shared kernel rules, cross-slice communication through domain events and integration events, architecture tests with NetArchTest and ArchUnitNET, slice versioning, evolving to a modular monolith, and testing slices. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | ASP.NET Core minimal APIs, FluentValidation, Microsoft.EntityFrameworkCore, MediatR (optional), Asp.Versioning.Http, NetArchTest.Rules or TngTech.ArchUnitNET.xUnit, Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql |

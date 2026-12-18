@@ -2,7 +2,7 @@
 | --- | --- |
 | name | cqrs |
 | description | Command Query Responsibility Segregation for .NET 10: command and query handlers, MediatR or plain-handler dispatch, pipeline behaviors (validation, logging, transaction, idempotency), the Result pattern with ProblemDetails mapping, EF Core and Dapper read sides, separate read models and projections, eventual consistency, pagination, query caching with HybridCache, when NOT to use CQRS, and testing. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | MediatR (12.5.x Apache 2.0 or 13+ dual license) or plain handlers, FluentValidation, Microsoft.EntityFrameworkCore, Npgsql, Dapper, Microsoft.Extensions.Caching.Hybrid, Testcontainers.PostgreSql |

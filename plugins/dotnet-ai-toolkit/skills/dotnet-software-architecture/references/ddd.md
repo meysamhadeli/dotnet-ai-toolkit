@@ -2,7 +2,7 @@
 | --- | --- |
 | name | ddd |
 | description | Domain-driven design in .NET 10 and C# 14, strategic and tactical: bounded contexts, context mapping, ubiquitous language, anti-corruption layers, aggregates, entities, value objects, domain events, domain services, factories, specifications, invariants, Result and Error handling, EF Core aggregate mapping (complex types, backing fields, strongly-typed IDs, xmin concurrency), and aggregate unit tests. Use when a model has business rules that must always hold. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore 10, Npgsql.EntityFrameworkCore.PostgreSQL 10, xunit |

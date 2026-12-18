@@ -2,7 +2,7 @@
 | --- | --- |
 | name | masstransit-outbox-messaging |
 | description | Transactional outbox and inbox with MassTransit and EF Core on .NET 10: bus outbox (UseBusOutbox) versus consumer outbox/inbox, PostgreSQL lock provider, delivery service and query delay, inbox cleanup and duplicate detection window, RabbitMQ, consumer idempotency, retry and redelivery ordering, fault consumers, v8 Apache-2.0 versus v9 commercial licensing, AddMassTransitTestHarness testing, and comparison with Wolverine. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | MassTransit, MassTransit.RabbitMQ, MassTransit.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.Extensions.Time.Testing |

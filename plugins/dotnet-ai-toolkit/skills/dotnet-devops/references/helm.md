@@ -2,7 +2,7 @@
 | --- | --- |
 | name | dotnet-helm |
 | description | Use when packaging a .NET 10 service as a Helm chart, templating its Kubernetes resources per environment, or installing and upgrading releases safely. |
-| version | 3.1.0 |
+| version | 1.0.0 |
 | language | YAML, Go templates, Bash |
 | framework | .NET 10 |
 | dependencies | Helm 3.14+ or 4.x, Kubernetes 1.29+ |

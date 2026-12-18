@@ -2,7 +2,7 @@
 | --- | --- |
 | name | api-controller |
 | description | ASP.NET Core MVC API controllers for .NET 10: [ApiController] behaviors, ActionResult<T>, ProducesResponseType metadata, ApiBehaviorOptions, action filters, thin controllers that dispatch to handlers, and WebApplicationFactory tests. Use when exposing HTTP endpoints with controllers instead of minimal APIs. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.Mvc (shared framework), Microsoft.AspNetCore.Mvc.Testing (tests) |

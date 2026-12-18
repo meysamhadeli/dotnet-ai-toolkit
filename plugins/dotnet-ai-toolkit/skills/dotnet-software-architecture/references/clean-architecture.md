@@ -2,7 +2,7 @@
 | --- | --- |
 | name | clean-architecture |
 | description | Clean Architecture for .NET 10 and C# 14: Domain, Application, Infrastructure and Presentation projects with inward-only dependencies, ports and adapters, per-layer DI, Result pattern, EF Core isolation, decorators for cross-cutting concerns, NetArchTest architecture tests, per-layer testing, and a comparison with vertical slices. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, FluentValidation, Scrutor, Microsoft.Extensions.Http.Resilience, NetArchTest.Rules, xunit |

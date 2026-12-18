@@ -2,7 +2,7 @@
 | --- | --- |
 | name | authorization |
 | description | Policy-based authorization for ASP.NET Core .NET 10: named policies, fallback and default policy, scope and role claims, custom requirements and handlers, resource-based ownership checks, permission policies, custom 401 and 403 responses, and tests with a fake authentication handler. Use when restricting endpoints by role, scope, claim, or resource ownership. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.Authorization, Microsoft.AspNetCore.TestHost (tests) |

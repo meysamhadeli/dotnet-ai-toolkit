@@ -2,7 +2,7 @@
 | --- | --- |
 | name | dotnet-aspire |
 | description | Use when orchestrating .NET 10 services and their dependencies locally with the Aspire AppHost, wiring service discovery, or writing Aspire-based integration tests. |
-| version | 3.1.0 |
+| version | 1.0.0 |
 | language | C# |
 | framework | .NET 10 |
 | dependencies | Aspire.AppHost.Sdk, Aspire.Hosting.PostgreSQL, Aspire.Hosting.Redis, Aspire.Hosting.Testing |

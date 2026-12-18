@@ -2,7 +2,7 @@
 | --- | --- |
 | name | wolverine-outbox-messaging |
 | description | Transactional outbox and inbox with WolverineFx on .NET 10: EF Core and PostgreSQL message storage, AutoApplyTransactions, IDbContextOutbox, static message handlers, cascading messages and OutgoingMessages, durable local queues, RabbitMQ transport, idempotent consumers, retry and dead-letter policies, scheduled messages, saga-lite workflows, multi-node durability agents, tracked-session testing, and comparison with MediatR. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | WolverineFx, WolverineFx.EntityFrameworkCore, WolverineFx.Postgresql, WolverineFx.RabbitMQ, Npgsql.EntityFrameworkCore.PostgreSQL, WolverineFx.RuntimeCompilation (6.0 and later) |

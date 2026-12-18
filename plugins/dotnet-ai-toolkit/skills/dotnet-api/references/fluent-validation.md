@@ -2,7 +2,7 @@
 | --- | --- |
 | name | fluent-validation |
 | description | Request validation with FluentValidation 12 on .NET 10: validators, rule composition, async and custom rules, DI auto-registration, minimal API endpoint filters, MediatR pipeline integration, ProblemDetails mapping, comparison with .NET 10 built-in AddValidation, localization, and validator tests. Use when validating commands or request DTOs before handling them. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | FluentValidation, FluentValidation.DependencyInjectionExtensions, Microsoft.AspNetCore.Mvc.Testing (tests) |

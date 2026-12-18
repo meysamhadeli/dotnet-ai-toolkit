@@ -2,7 +2,7 @@
 | --- | --- |
 | name | integration-testing |
 | description | Self-contained integration tests for .NET 10 services: WebApplicationFactory hosts the API in-process, Testcontainers runs PostgreSQL (and RabbitMQ or MongoDB when needed) shared through an xUnit collection fixture, Respawn resets data, a test authentication handler replaces real identity, external services are faked, FakeTimeProvider controls time, Verify snapshots responses, and Wolverine tracked sessions test message flows. |
-| version | 3.0.1 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql 4.x, Testcontainers.RabbitMq 4.x, Respawn 7.x, xunit 2.9.3, Verify.Xunit, Microsoft.Extensions.TimeProvider.Testing, Npgsql.EntityFrameworkCore.PostgreSQL |

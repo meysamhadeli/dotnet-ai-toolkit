@@ -2,7 +2,7 @@
 | --- | --- |
 | name | dotnet-ef-core-postgres |
 | description | EF Core 10 with PostgreSQL (Npgsql) as the write-side store: per-service DbContext, IEntityTypeConfiguration mappings, snake_case naming, named soft-delete query filter, xmin optimistic concurrency, JSON complex types, ExecuteUpdate, compiled and split queries, SaveChanges interceptors, NpgsqlDataSource, retries, context pooling, migration bundles, and Testcontainers tests. Use when building or reviewing PostgreSQL persistence in a .NET service. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Npgsql.EntityFrameworkCore.PostgreSQL (EF Core 10 release), EFCore.NamingConventions, Microsoft.EntityFrameworkCore.Design, Testcontainers.PostgreSql (tests) |

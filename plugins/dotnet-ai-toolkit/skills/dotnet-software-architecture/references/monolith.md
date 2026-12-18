@@ -2,7 +2,7 @@
 | --- | --- |
 | name | monolith |
 | description | Well-structured monolith for .NET 10: one deployable, one database, layered or vertical-slice organization inside, module boundaries enforced by architecture tests (NetArchTest, ArchUnitNET), schema discipline per module, background jobs, HybridCache, horizontal scaling, performance tuning, migration-safe deployment, and the evolution path to a modular monolith. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.App, Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.Extensions.Caching.Hybrid, Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore, NetArchTest.Rules, TngTech.ArchUnitNET.xUnit, Microsoft.AspNetCore.Mvc.Testing |

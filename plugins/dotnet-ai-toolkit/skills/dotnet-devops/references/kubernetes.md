@@ -2,7 +2,7 @@
 | --- | --- |
 | name | dotnet-kubernetes |
 | description | Use when writing or reviewing Kubernetes manifests for .NET 10 services: Deployments, probes, security context, config injection, Services, Ingress, autoscaling, and disruption budgets. |
-| version | 3.1.0 |
+| version | 1.0.0 |
 | language | YAML |
 | framework | .NET 10 |
 | dependencies | Kubernetes 1.29+, Gateway API implementation, metrics-server (for HPA) |

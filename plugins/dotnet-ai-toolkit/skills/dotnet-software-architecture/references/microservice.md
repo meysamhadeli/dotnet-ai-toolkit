@@ -2,7 +2,7 @@
 | --- | --- |
 | name | microservice |
 | description | Microservice architecture for .NET 10: service boundaries from bounded contexts, database per service, synchronous versus asynchronous communication, YARP API gateway and BFF, service discovery, resilience with Microsoft.Extensions.Http.Resilience, sagas, transactional outbox, idempotent consumers, distributed tracing, contract versioning, contract tests, health checks, independent deployment, team topology, the distributed monolith smell, and strangler fig migration. |
-| version | 3.0.0 |
+| version | 1.0.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.Http.Resilience, Microsoft.Extensions.ServiceDiscovery, Yarp.ReverseProxy, Grpc.AspNetCore, Npgsql.EntityFrameworkCore.PostgreSQL, OpenTelemetry.Extensions.Hosting, AspNetCore.HealthChecks.NpgSql, Aspire.Hosting, PactNet |
