@@ -2,7 +2,7 @@
 | --- | --- |
 | name | collections |
 | description | Choosing and using collections in C# 14 and .NET 10: List, Dictionary, HashSet, SortedSet, Queue, Stack, PriorityQueue, OrderedDictionary, ImmutableArray, FrozenDictionary, ConcurrentDictionary, collection expressions and spread, read-only return types, capacity, equality comparers, and thread safety. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | System.Collections.Immutable, System.Collections.Frozen, System.Collections.Concurrent (shared framework), xunit |

@@ -2,7 +2,7 @@
 | --- | --- |
 | name | pattern-matching |
 | description | Pattern matching in C# 14 and .NET 10: type, constant, declaration, property, extended property, relational, logical, positional, tuple, and list patterns; switch expressions, when guards, exhaustiveness, sealed record hierarchies as discriminated-union style models, and deconstruction. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | System.Diagnostics (UnreachableException, shared framework), xunit |

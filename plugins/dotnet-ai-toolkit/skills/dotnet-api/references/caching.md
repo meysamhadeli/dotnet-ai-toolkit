@@ -2,7 +2,7 @@
 | --- | --- |
 | name | caching |
 | description | Caching for ASP.NET Core .NET 10: HybridCache with stampede protection and tags, output caching policies and tag eviction, IMemoryCache, response caching headers, distributed L2 with Redis, key design, invalidation, and tests. Use when reducing repeated reads or setting cache headers. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.Caching.Hybrid, Microsoft.Extensions.Caching.StackExchangeRedis (optional L2), Microsoft.AspNetCore.TestHost (tests) |
@@ -202,7 +202,7 @@ Tag invalidation details worth knowing:
 
 - `RemoveByTagAsync` is logical. It records "ignore anything created before now" for that tag. Old bytes stay in L1 and L2 until they expire.
 - Other processes keep serving their L1 copy until `LocalCacheExpiration` runs out. The staleness window across pods is the local expiration. Keep it short for data that must converge fast, or accept it explicitly.
-- Tags are exact matches. There is no wildcard or prefix matching. `RemoveByTagAsync("")` invalidates everything.
+- Tags are exact matches. There is no wildcard or prefix matching.
 - Combine a cheap per-entity tag with a coarse list tag, as above, to evict both detail and listing caches.
 
 ## Template: Output Caching Endpoints
@@ -223,7 +223,7 @@ products.MapGet("/{id:guid}", async Task<Results<Ok<ProductResponse>, NotFound>>
 app.MapGet("/api/v1/me/bookings", GetMyBookings).CacheOutput("no-cache").RequireAuthorization();
 ```
 
-Pipeline order: `UseCors()`, then `UseOutputCache()`, after `UseRouting` where explicit routing is used. In minimal APIs with implicit routing, `app.UseOutputCache()` after `UseAuthorization()` is correct.
+Pipeline order: place `UseOutputCache()` after `UseCors()` and before the endpoints. Confirm its position relative to `UseAuthorization()` against the Learn order-of-middleware page for your app shape.
 
 Behavior to remember:
 

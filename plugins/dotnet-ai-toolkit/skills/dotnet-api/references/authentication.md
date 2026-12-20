@@ -2,7 +2,7 @@
 | --- | --- |
 | name | authentication |
 | description | Authentication for ASP.NET Core .NET 10 APIs: JWT bearer validation parameters, JWKS key rotation, issuing short-lived tokens, refresh token rotation and reuse detection, cookie and OpenID Connect sessions, multiple schemes, token handling security, and tests with signed test tokens. Use when securing an API with tokens from an identity provider. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.Authentication.JwtBearer, Microsoft.AspNetCore.Authentication.OpenIdConnect (optional), Microsoft.AspNetCore.TestHost (tests) |

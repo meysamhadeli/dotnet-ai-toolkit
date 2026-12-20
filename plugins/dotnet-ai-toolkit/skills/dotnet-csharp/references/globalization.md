@@ -2,7 +2,7 @@
 | --- | --- |
 | name | globalization |
 | description | Globalization and localization in .NET 10: CultureInfo and InvariantGlobalization, culture-sensitive versus ordinal comparisons, string formatting with IFormatProvider, date, time, and time zones with TimeZoneInfo and TimeProvider, resource files with IStringLocalizer, and ICU behavior. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.Localization, xunit |
@@ -43,11 +43,9 @@ Globalization makes code correct across cultures. Three things vary by culture: 
 Culture-sensitive comparison treats some characters as equal and sorts them by locale rules. Ordinal compares code units. Use ordinal for identity and culture only for display.
 
 ```csharp
-var a = "straße";
-var b = "STRASSE";
-
-Console.WriteLine(string.Equals(a, b, StringComparison.CurrentCultureIgnoreCase));  // may be True under some cultures
-Console.WriteLine(string.Equals(a, b, StringComparison.OrdinalIgnoreCase));         // False
+// Under tr-TR, culture-sensitive comparison does not match "i" with "I"; ordinal does not depend on culture.
+Console.WriteLine(string.Equals("title", "TITLE", StringComparison.CurrentCultureIgnoreCase));  // False under tr-TR, True under en-US
+Console.WriteLine(string.Equals("title", "TITLE", StringComparison.OrdinalIgnoreCase));         // True in every culture
 
 var users = users.OrderBy(u => u.DisplayName, StringComparer.Create(userCulture, ignoreCase: true));
 ```

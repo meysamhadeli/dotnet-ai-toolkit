@@ -2,7 +2,7 @@
 | --- | --- |
 | name | records |
 | description | Records in C# 14 and .NET 10: choosing class, record, record struct, readonly record struct, or struct; positional and nominal records; value equality and with-expressions; record inheritance; shallow immutability and collection equality; DTOs, entities, and value objects with enforced invariants. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | System.Diagnostics.CodeAnalysis (shared framework), xunit |

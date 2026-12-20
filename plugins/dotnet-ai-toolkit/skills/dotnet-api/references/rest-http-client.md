@@ -2,7 +2,7 @@
 | --- | --- |
 | name | rest-http-client |
 | description | Outbound HTTP for .NET 10 with IHttpClientFactory: typed and keyed clients, the standard resilience handler, timeouts, DelegatingHandler pipelines, SocketsHttpHandler pooling, upstream error mapping, and tests with stub handlers. Use when one service calls another over HTTP. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.Http, Microsoft.Extensions.Http.Resilience, Microsoft.Extensions.Diagnostics.Testing (tests) |

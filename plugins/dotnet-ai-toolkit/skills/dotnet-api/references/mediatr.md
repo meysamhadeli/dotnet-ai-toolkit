@@ -2,7 +2,7 @@
 | --- | --- |
 | name | mediatr |
 | description | In-process request dispatch with MediatR on .NET 10: commands, queries, notifications, streaming, pipeline behaviors for logging, validation and transactions, the Result pattern, handler testing, the MediatR 13+ dual license and its alternatives, and mediator anti-patterns. Use when separating endpoints from handlers inside one service. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | MediatR (12.5.x Apache 2.0, or 13+ dual-licensed), FluentValidation (optional), Microsoft.EntityFrameworkCore (transaction behavior) |
@@ -58,7 +58,7 @@ One file per use case keeps the slice together. The handler orchestrates and the
 
 ```csharp
 public sealed record CreateOrder(string CustomerId, IReadOnlyList<OrderLineDto> Lines)
-    : IRequest<Result<OrderResponse>>, ITransactionalCommand;
+    : IRequest<Result<OrderResponse>>, ICommandMarker;
 
 public sealed record OrderLineDto(string Sku, int Quantity, decimal UnitPrice);
 public sealed record OrderResponse(Guid Id, string CustomerId, string Status);
@@ -130,31 +130,13 @@ Behaviors run outside-in on the way to the handler and inside-out on the way bac
 
 ## Template: Pipeline Behaviors
 
-```csharp
-public sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior<TRequest, TResponse>> logger)
-    : IPipelineBehavior<TRequest, TResponse> where TRequest : notnull
-{
-    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct)
-    {
-        var name = typeof(TRequest).Name;
-        var start = Stopwatch.GetTimestamp();
+### Logging behavior
 
-        try
-        {
-            var response = await next(ct);
-            logger.LogInformation("Handled {Request} in {Elapsed:0.0} ms", name, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
-            return response;
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            logger.LogError(ex, "Request {Request} failed after {Elapsed:0.0} ms", name, Stopwatch.GetElapsedTime(start).TotalMilliseconds);
-            throw;
-        }
-    }
-}
-```
+Logging is a pipeline concern. Handlers, validators, and endpoints do not inject `ILogger` to say "handled" or "failed", and there is no per-feature log class. One outermost `LoggingBehavior<TRequest, TResponse>` records every use case, so a new handler is logged the moment it is registered.
 
-Never log the request payload by default, because commands carry personal data and secrets. Log the type name and a correlation ID.
+Because the behavior is outermost, it times the whole pipeline and sees the `Result` that the inner behaviors and the handler produce. That is why it constrains `TResponse : IResultOutcome` (see the Result pattern below): expected failures are logged by error code and type at `Information` or `Warning`, and only faults and exceptions are logged at `Error`. It logs the request name, never the payload.
+
+The canonical implementation (scope, `[LoggerMessage]` methods, slow threshold, cancellation handling, test) is in [cqrs: Pipeline behaviors](../../dotnet-software-architecture/references/cqrs.md#pipeline-behaviors). Use that one rather than writing a second variant. General logging rules are in [logging](logging.md).
 
 On MediatR 12.x the delegate takes no arguments: call `next()`. Newer versions pass a token: call `next(ct)`. Match the installed version.
 
@@ -163,15 +145,15 @@ On MediatR 12.x the delegate takes no arguments: call `next()`. Newer versions p
 Constrain the response type to a factory interface so the behavior can build a failed `Result<T>` without reflection.
 
 ```csharp
-public interface IFailureFactory<TSelf> where TSelf : IFailureFactory<TSelf>
+public interface IResultFactory<TSelf> where TSelf : IResultFactory<TSelf>
 {
-    static abstract TSelf Failure(Error error);
+    static abstract TSelf Fail(Error error);
 }
 
 public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
-    where TResponse : IFailureFactory<TResponse>
+    where TResponse : IResultFactory<TResponse>
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct)
     {
@@ -183,7 +165,7 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
 
         return failures.Count == 0
             ? await next(ct)
-            : TResponse.Failure(Error.Validation(failures.ToDictionary(f => f.PropertyName, f => f.ErrorMessage, StringComparer.Ordinal)));
+            : TResponse.Fail(Error.Validation(failures.ToDictionary(f => f.PropertyName, f => f.ErrorMessage, StringComparer.Ordinal)));
     }
 }
 ```
@@ -195,10 +177,10 @@ If a request type does not return a `Result`, the constraint prevents the behavi
 Apply it only to commands through a marker interface. Queries must not open transactions.
 
 ```csharp
-public interface ITransactionalCommand;
+public interface ICommandMarker;
 
 public sealed class TransactionBehavior<TRequest, TResponse>(AppDbContext db)
-    : IPipelineBehavior<TRequest, TResponse> where TRequest : ITransactionalCommand
+    : IPipelineBehavior<TRequest, TResponse> where TRequest : ICommandMarker
 {
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct)
     {
@@ -278,7 +260,13 @@ public sealed record Error(string Code, string Description, ErrorType Type, IRea
         new("validation", "One or more validation errors occurred.", ErrorType.Validation, fields);
 }
 
-public sealed class Result<T> : IFailureFactory<Result<T>>
+public interface IResultOutcome
+{
+    bool IsSuccess { get; }
+    Error? ErrorOrNull { get; }
+}
+
+public sealed class Result<T> : IResultFactory<Result<T>>, IResultOutcome
 {
     private readonly T? _value;
     private readonly Error? _error;
@@ -289,8 +277,9 @@ public sealed class Result<T> : IFailureFactory<Result<T>>
     public bool IsSuccess => _error is null;
     public T Value => IsSuccess ? _value! : throw new InvalidOperationException("Result has no value.");
     public Error Error => _error ?? throw new InvalidOperationException("Result has no error.");
+    public Error? ErrorOrNull => _error;
 
-    public static Result<T> Failure(Error error) => new(error);
+    public static Result<T> Fail(Error error) => new(error);
     public static implicit operator Result<T>(T value) => new(value);
     public static implicit operator Result<T>(Error error) => new(error);
 }
@@ -427,6 +416,7 @@ Endpoint level tests belong in `WebApplicationFactory`. See [integration-testing
 8. Inject `ISender` or `IPublisher` rather than `IMediator`, so the dependency reflects the intent.
 9. Decide on licensing before upgrading to 13+, because the package change is a legal choice, not only a version bump.
 10. Do not log or echo whole requests, because they may contain secrets and personal data.
+11. Log use cases in one `LoggingBehavior` that reads the `Result`. Handlers do not inject `ILogger` for start, end, or failure lines, and there is no per-feature log class.
 
 ## Anti-Patterns to Avoid
 
@@ -492,6 +482,7 @@ public sealed record CreateOrder(string CustomerId, IReadOnlyList<OrderLineDto> 
 6. Agents publish integration events with `mediator.Publish`. Those never leave the process.
 7. Agents register two handlers for one request, or forget to register the assembly that contains the handlers.
 8. Agents make a generic validation behavior throw for `Result`-returning pipelines, so callers get both exceptions and results. Choose one style.
+9. Agents add `ILogger<Handler>` or a `{Feature}Log` class to every handler. Log in the `LoggingBehavior` only.
 
 ## Prerequisites
 

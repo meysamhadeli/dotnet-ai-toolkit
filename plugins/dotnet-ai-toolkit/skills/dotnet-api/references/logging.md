@@ -2,7 +2,7 @@
 | --- | --- |
 | name | logging |
 | description | Structured logging for .NET 10 services: ILogger with message templates, compile-time LoggerMessage source generation, scopes and trace correlation, level discipline, OpenTelemetry log export, Serilog versus the built-in pipeline, PII redaction with Microsoft.Extensions.Compliance.Redaction, filtering and sampling, and log assertions with FakeLogger. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.Logging, Microsoft.Extensions.Telemetry, Microsoft.Extensions.Compliance.Redaction, OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol, Microsoft.Extensions.Diagnostics.Testing |
@@ -66,93 +66,69 @@ Logs are not audit records. Logs are sampled, filtered, rotated, and may be drop
 ```
 src/{Service}/
 ├── Common/
-│   └── Logging/
-│       ├── LoggingExtensions.cs          # AddServiceLogging()
-│       └── LoggingBehavior.cs            # MediatR pipeline behavior
+│   ├── Logging/
+│   │   └── LoggingExtensions.cs          # AddServiceLogging()
+│   └── Behaviors/
+│       └── LoggingBehavior.cs            # the one place use cases are logged (see cqrs.md)
 ├── {Feature}/
 │   └── v1/
-│       ├── {Feature}Handler.cs
-│       └── {Feature}Log.cs               # partial LoggerMessage methods for the feature
+│       ├── {Feature}Handler.cs           # no ILogger: business logic only
+│       └── ...
+├── Infrastructure/
+│   └── {Worker or client}.cs             # partial class with its own [LoggerMessage] methods
 └── appsettings.json                      # Logging:LogLevel thresholds
 ```
+
+There is no per-feature `{Feature}Log.cs` and no `ILogger` in handlers. A request handler's outcome (started, succeeded, failed, slow) is logged once by the `LoggingBehavior`; see [Logging use cases](#logging-use-cases-with-a-pipeline-behavior). Code that runs outside the MediatR pipeline (background services, outbox relays, HTTP client wrappers, startup) keeps its own `ILogger` and generated methods.
 
 ## Templates
 
 ### Generated logger methods
 
-Put generated methods next to the code that uses them. The class is `static partial` and the methods are extension methods on `ILogger`. The `Exception` parameter is recognized by type; every other parameter must match a template placeholder.
+Generated methods are declared on the `partial` class that uses them, so the logger is the class's own and the category is the class name. The `Exception` parameter is recognized by type; every other parameter must match a template placeholder.
 
 ```csharp
 using Microsoft.Extensions.Logging;
 
-namespace Booking.Booking.Features.CreatingBooking.V1;
+namespace Booking.Infrastructure;
 
-internal static partial class CreateBookingLog
+internal sealed partial class OutboxRelay(
+    IServiceScopeFactory scopes,
+    ILogger<OutboxRelay> logger,
+    TimeProvider timeProvider) : BackgroundService
 {
-    [LoggerMessage(
-        EventId = 2100,
-        EventName = "BookingCreated",
-        Level = LogLevel.Information,
-        Message = "Booking {BookingId} created for flight {FlightId} with {SeatCount} seat(s)")]
-    public static partial void BookingCreated(
-        this ILogger logger, long bookingId, long flightId, int seatCount);
-
-    [LoggerMessage(
-        EventId = 2101,
-        EventName = "SeatUnavailable",
-        Level = LogLevel.Warning,
-        Message = "Seat {SeatNumber} on flight {FlightId} is already reserved")]
-    public static partial void SeatUnavailable(
-        this ILogger logger, string seatNumber, long flightId);
-
-    [LoggerMessage(
-        EventId = 2102,
-        EventName = "BookingFailed",
-        Level = LogLevel.Error,
-        Message = "Creating booking for flight {FlightId} failed")]
-    public static partial void BookingFailed(
-        this ILogger logger, Exception exception, long flightId);
-}
-```
-
-Usage:
-
-```csharp
-internal sealed class CreateBookingHandler(
-    ILogger<CreateBookingHandler> logger,
-    BookingDbContext db,
-    TimeProvider timeProvider) : IRequestHandler<CreateBookingCommand, long>
-{
-    public async Task<long> Handle(CreateBookingCommand request, CancellationToken ct)
+    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        try
+        using var timer = new PeriodicTimer(TimeSpan.FromSeconds(5), timeProvider);
+        while (await timer.WaitForNextTickAsync(stoppingToken))
         {
-            var booking = Models.Booking.Create(request.FlightId, request.Seats, timeProvider.GetUtcNow());
-            db.Bookings.Add(booking);
-            await db.SaveChangesAsync(ct);
-
-            logger.BookingCreated(booking.Id, request.FlightId, request.Seats.Count);
-            return booking.Id;
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            logger.BookingFailed(ex, request.FlightId);
-            throw;
+            try
+            {
+                await using var scope = scopes.CreateAsyncScope();
+                var (sent, failed) = await DispatchBatchAsync(scope.ServiceProvider, stoppingToken);
+                if (sent + failed > 0)
+                    BatchDispatched(failed > 0 ? LogLevel.Warning : LogLevel.Information, sent, failed);
+            }
+            catch (Exception ex) when (ex is not OperationCanceledException)
+            {
+                BatchFailed(ex);   // the loop continues on the next tick
+            }
         }
     }
+
+    [LoggerMessage(EventId = 2100, Message = "Outbox batch dispatched: {Sent} sent, {Failed} failed")]
+    private partial void BatchDispatched(LogLevel level, int sent, int failed);
+
+    [LoggerMessage(EventId = 2101, Level = LogLevel.Error, Message = "Outbox batch failed; retrying on the next tick")]
+    private partial void BatchFailed(Exception exception);
+
+    private Task<(int Sent, int Failed)> DispatchBatchAsync(IServiceProvider sp, CancellationToken ct) => throw new NotImplementedException();
 }
 ```
 
-Rules the generator enforces: the method must be `partial` and `void`, must not be generic, and must have an `ILogger` parameter (or an `ILogger` field when declared inside an instance class). A message that references a placeholder with no matching parameter, or a parameter with no placeholder, produces a compiler diagnostic.
+Rules the generator enforces: the method must be `partial` and `void`, must not be generic, and must have an `ILogger` parameter (or an `ILogger` field or primary-constructor parameter when declared inside an instance class). A message that references a placeholder with no matching parameter, or a parameter with no placeholder, produces a compiler diagnostic. A static `partial` method taking `ILogger` as its first parameter also works and is the form to use in static helpers and filters.
 
-You can pass the level at call time when one message is logged at different levels:
-
-```csharp
-[LoggerMessage(EventId = 2110, Message = "Outbox dispatch finished: {Sent} sent, {Failed} failed")]
-public static partial void OutboxDispatched(this ILogger logger, LogLevel level, int sent, int failed);
-
-logger.OutboxDispatched(failed > 0 ? LogLevel.Warning : LogLevel.Information, sent, failed);
-```
+The level can be passed at call time (as `BatchDispatched` does above) when one message is logged at different levels.
 
 ### Message templates for non-hot paths
 
@@ -204,76 +180,23 @@ builder.Logging.Configure(o => o.ActivityTrackingOptions =
 
 For work that happens outside an HTTP request (a message consumer, a background service), start an `Activity` first (see [open-telemetry](open-telemetry.md)) so logs still get a trace ID.
 
-### MediatR logging behavior
+### Logging use cases with a pipeline behavior
 
-A pipeline behavior logs request name and duration once, for every handler. Use `TotalMilliseconds`, a generated logger, and no request body.
+Handlers do not log. One `LoggingBehavior<TRequest, TResponse>` registered as the outermost MediatR behavior records every use case: a scope (`UseCase`, `UseCaseKind`) so lines written deeper in the call carry the use case, one outcome line, the duration, and a warning when the request is slow. Because it sees the `Result` the handler returns, it logs expected business failures (validation, not found, conflict) at `Information` or `Warning` with the error **code**, and reserves `Error` for faults and unhandled exceptions. It never logs the request body or the error description, since either can hold personal data.
 
-```csharp
-using System.Diagnostics;
-using MediatR;
-using Microsoft.Extensions.Logging;
+The full, canonical implementation (Result-aware, `[LoggerMessage]` generated, cancellation and slow-request handling) is in [cqrs: Pipeline behaviors](../../dotnet-software-architecture/references/cqrs.md#pipeline-behaviors). Do not copy a second variant into a service. Registration and behavior order are in [mediatr](mediatr.md).
 
-namespace Common.Logging;
+What the behavior does for you, so handlers and endpoints do not repeat it:
 
-public sealed partial class LoggingBehavior<TRequest, TResponse>(
-    ILogger<LoggingBehavior<TRequest, TResponse>> logger)
-    : IPipelineBehavior<TRequest, TResponse>
-    where TRequest : notnull, IRequest<TResponse>
-{
-    private const double SlowThresholdMs = 3000;
+| Concern | Where it lives | Not in |
+| --- | --- | --- |
+| "Handling X" / "X completed in N ms" | `LoggingBehavior` | Handler |
+| Business failure outcome (code, type) | `LoggingBehavior` (from the `Result`) | Handler, endpoint |
+| Unhandled exception | `LoggingBehavior` logs and rethrows with the use case in scope; the exception handler maps it to ProblemDetails without logging a second time (see Critical Rule 7) | `catch` blocks in handlers |
+| Slow use case | `LoggingBehavior` threshold | Handler stopwatch code |
+| Correlation, trace and span IDs | Ambient `Activity` | Any class |
 
-    public async Task<TResponse> Handle(
-        TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken cancellationToken)
-    {
-        var requestName = typeof(TRequest).Name;
-        var started = Stopwatch.GetTimestamp();
-
-        try
-        {
-            var response = await next();
-
-            var elapsed = Stopwatch.GetElapsedTime(started).TotalMilliseconds;
-            if (elapsed > SlowThresholdMs)
-                RequestSlow(requestName, elapsed);
-            else
-                RequestHandled(requestName, elapsed);
-
-            return response;
-        }
-        catch (Exception ex) when (ex is not OperationCanceledException)
-        {
-            RequestFailed(ex, requestName, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
-            throw;
-        }
-    }
-
-    [LoggerMessage(EventId = 1000, Level = LogLevel.Information,
-        Message = "Handled {RequestName} in {ElapsedMs:N0} ms")]
-    private partial void RequestHandled(string requestName, double elapsedMs);
-
-    [LoggerMessage(EventId = 1001, Level = LogLevel.Warning,
-        Message = "Slow request {RequestName} took {ElapsedMs:N0} ms")]
-    private partial void RequestSlow(string requestName, double elapsedMs);
-
-    [LoggerMessage(EventId = 1002, Level = LogLevel.Error,
-        Message = "Request {RequestName} failed after {ElapsedMs:N0} ms")]
-    private partial void RequestFailed(Exception exception, string requestName, double elapsedMs);
-}
-```
-
-The behavior is generic, so the class is an instance `partial` class that uses its own `ILogger` through the primary constructor. If the generator cannot find the logger for your class shape, add an explicit `private readonly ILogger _logger` field.
-
-Register it once for all handlers:
-
-```csharp
-services.AddMediatR(cfg =>
-{
-    cfg.RegisterServicesFromAssembly(typeof(Program).Assembly);
-    cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
-});
-```
-
-See [mediatr](../../dotnet-api/references/mediatr.md) for the behavior order.
+Domain-meaningful facts ("booking created", "payment captured") are not log lines in a handler either: publish a domain event (`INotification`) or record a metric or an audit entry ([audit](audit.md)). Messaging has the same split: a single filter or dispatcher logs deliveries, and consumers stay free of `ILogger`. See [event-driven-architecture](../../dotnet-software-architecture/references/event-driven-architecture.md).
 
 ### Configuration and filtering
 
@@ -475,36 +398,24 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Logging.Testing;
 using Xunit;
 
-public sealed class CreateBookingHandlerLoggingTests
+public sealed class OutboxRelayLoggingTests
 {
     [Fact]
-    public async Task Successful_handle_logs_booking_created_with_properties()
+    public async Task Failed_batch_is_logged_once_with_the_exception_and_the_loop_continues()
     {
-        var logger = new FakeLogger<CreateBookingHandler>();
-        var handler = CreateHandler(logger);
+        var logger = new FakeLogger<OutboxRelay>();
+        var relay = CreateRelay(logger, dispatchThrows: new InvalidOperationException("boom"));
 
-        var id = await handler.Handle(new CreateBookingCommand(FlightId: 7, Seats: ["12A"]), CancellationToken.None);
-
-        var record = Assert.Single(logger.Collector.GetSnapshot());
-        Assert.Equal(LogLevel.Information, record.Level);
-        Assert.Equal("BookingCreated", record.Id.Name);
-        Assert.Contains("Booking " + id, record.Message);
-    }
-
-    [Fact]
-    public async Task Failure_is_logged_once_with_the_exception()
-    {
-        var logger = new FakeLogger<CreateBookingHandler>();
-        var handler = CreateHandler(logger, dbThrows: new InvalidOperationException("boom"));
-
-        await Assert.ThrowsAsync<InvalidOperationException>(() =>
-            handler.Handle(new CreateBookingCommand(7, ["12A"]), CancellationToken.None));
+        await RunOneTickAsync(relay);
 
         var record = Assert.Single(logger.Collector.GetSnapshot(), r => r.Level == LogLevel.Error);
         Assert.IsType<InvalidOperationException>(record.Exception);
+        Assert.Equal(2101, record.Id.Id);
     }
 }
 ```
+
+Use-case logging is tested once against the `LoggingBehavior` (a failed `Result` logs the error code at the mapped level, an exception logs at `Error` and is rethrown, the payload never appears); see [cqrs: Logging behavior test](../../dotnet-software-architecture/references/cqrs.md#logging-behavior-test). Handler tests do not assert on logs because handlers do not log.
 
 In integration tests, register the fake provider and read from the collector:
 
@@ -534,6 +445,8 @@ The last assertion is a useful regression test for PII: send a known personal va
 9. Use a stable `EventId` range per feature and stable property names across services.
 10. Keep thresholds in configuration and enable verbose categories (EF SQL, `Trace`) only temporarily.
 11. Do not use logs as the audit trail; write audit records transactionally (see [audit](audit.md)).
+12. Log use cases in one `LoggingBehavior` (see [cqrs](../../dotnet-software-architecture/references/cqrs.md#pipeline-behaviors)). Handlers, endpoints, and consumers do not inject `ILogger` to log start, end, success, or business failure, and there is no per-feature `{Feature}Log` class.
+13. Code outside the pipeline (background services, relays, client wrappers) owns its own `[LoggerMessage]` methods on a `partial` class.
 
 ---
 
@@ -568,7 +481,7 @@ logger.PassengerRegistered(passenger.Id, email);   // email parameter marked [Pi
 logger.LogDebug("Request: {Request}", JsonSerializer.Serialize(request));
 
 // ✅ CORRECT: only the identifying fields needed to diagnose
-logger.LogDebug("Handling {RequestName} for flight {FlightId}", nameof(request), request.FlightId);
+logger.LogDebug("Quoting {FlightId} for {SeatCount} seats", request.FlightId, request.Seats.Count);
 
 // ❌ WRONG: expected validation failure logged as Error, which pollutes error-rate alerts
 logger.LogError("Seat {SeatNumber} already reserved", seatNumber);
@@ -611,6 +524,8 @@ builder.Host.UseSerilog((ctx, cfg) => cfg.ReadFrom.Configuration(ctx.Configurati
 9. Agents add `BeginScope` with a formatted string; use a dictionary so each value becomes a property.
 10. Agents use `Seconds` instead of `TotalSeconds`, or `DateTime.Now` in timing code; use `Stopwatch.GetElapsedTime` or `TimeProvider`.
 11. Agents mock `ILogger` with a substitute and verify `Log` calls; use `FakeLogger<T>` instead.
+12. Agents create a `{Feature}Log` static class and call it from every handler, or inject `ILogger<Handler>` to log "booking created". Use-case logging is the `LoggingBehavior`'s job; keep handlers free of `ILogger`.
+13. Agents write a second `LoggingBehavior` in each service. Reuse the single Result-aware one from [cqrs](../../dotnet-software-architecture/references/cqrs.md#pipeline-behaviors).
 
 ## Prerequisites
 
@@ -638,6 +553,8 @@ Not independently verified here: exact option names on `SetHmacRedactor`, the sa
 
 - [open-telemetry](open-telemetry.md) - Traces, metrics, and the full OpenTelemetry pipeline
 - [audit](audit.md) - Durable change history, separate from logs
+- [mediatr](mediatr.md) - Pipeline behavior registration and order
+- [cqrs](../../dotnet-software-architecture/references/cqrs.md) - Canonical `LoggingBehavior`
 - [problem-details](../../dotnet-api/references/problem-details.md) - Mapping handled exceptions to HTTP responses
 - [mediatr](../../dotnet-api/references/mediatr.md) - Pipeline behaviors and ordering
 - [integration-testing](../../dotnet-testing/references/integration-testing.md) - Hosting the API in tests

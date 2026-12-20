@@ -2,11 +2,11 @@
 | --- | --- |
 | name | unit-testing |
 | description | Fast, deterministic unit tests for .NET 10 with xUnit (2.9 and v3), AAA structure, theories, test data builders, fakes over mocks, FakeTimeProvider, and tests for aggregates, handlers, validators, and pipeline behaviors. Covers Microsoft.Testing.Platform, coverage, and Stryker mutation testing. Use when testing logic without infrastructure. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | xunit (2.9.3) or xunit.v3, NSubstitute, Microsoft.Extensions.TimeProvider.Testing, FluentValidation, Microsoft.Testing.Extensions.CodeCoverage, dotnet-stryker |
-| source | xunit.net docs; Microsoft Learn (MTP, FakeTimeProvider, mutation testing); Stryker Mutator blog; Milan Jovanovic; InfoQ on FluentAssertions licensing; paraphrased guidance |
+| source | xunit.net docs; Microsoft Learn (MTP, FakeTimeProvider, mutation testing); Stryker Mutator docs; FluentValidation docs (testing); fluentassertions.com license page; NuGet package pages (checked 2026-12-20); Milan Jovanovic; InfoQ on FluentAssertions licensing; paraphrased guidance |
 
 # Unit Testing
 
@@ -74,12 +74,12 @@ tests/
     <IsPackable>false</IsPackable>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="xunit.v3" Version="3.*" />
-    <PackageReference Include="NSubstitute" Version="5.*" />
-    <PackageReference Include="FluentValidation" Version="12.*" />
-    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.*" />
-    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="*" />
-    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="*" />
+    <PackageReference Include="xunit.v3" Version="4.0.4" />
+    <PackageReference Include="NSubstitute" Version="6.2.0" />
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
+    <PackageReference Include="Microsoft.Testing.Extensions.CodeCoverage" Version="18.12.0" />
+    <PackageReference Include="Microsoft.Testing.Extensions.TrxReport" Version="2.5.3" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Orders\Orders.csproj" />
@@ -100,7 +100,7 @@ For an existing 2.9.3 project keep `xunit`, `xunit.runner.visualstudio`, `Micros
 }
 ```
 
-A reported issue: `xunit.v3` 4.x turns on MTP v2, and `dotnet test` fails on SDK 10 if the runner stays VSTest. Choose one of three routes: keep an older xUnit, reference `xunit.v3.mtp-off` to stay on VSTest, or migrate the repo and CI to MTP. Verify against the current xunit.net release notes before pinning.
+Verified on Microsoft Learn: on the .NET 10 SDK, `dotnet test` runs MTP projects only in the MTP mode selected above, and the MTP v2 line no longer runs under the VSTest-based `dotnet test`. The MTP mode needs `Microsoft.Testing.Platform` 1.7 or later. On .NET 9 SDK and earlier, MTP runs through the `TestingPlatformDotnetTestSupport` opt-in and needs `--` before test-runner arguments. Keep the runner choice and the xUnit major version in one decision per repository; check the xunit.net release notes for the exact package line that matches your SDK.
 
 ## Naming, AAA, and Facts
 
@@ -296,6 +296,8 @@ public sealed class ReservationTests
 
 `FakeTimeProvider` only controls code that reads time or creates timers through the provider. `DateTime.UtcNow` and `Task.Delay(TimeSpan)` without the provider still use the real clock. `SetUtcNow` jumps to a time, `Advance` moves forward and fires due timers, and `CreateTimer` returns a timer that fires on `Advance`.
 
+With xUnit 2.9.3, a test that uses `ConfigureAwait(false)` continuations with `FakeTimeProvider` can hang. Call `SynchronizationContext.SetSynchronizationContext(null)` first. xUnit v3 removed the custom context, so the workaround is not needed there.
+
 ## Handler Tests
 
 ```csharp
@@ -368,6 +370,8 @@ public sealed class CreateOrderValidatorTests
 }
 ```
 
+`ShouldNotHaveAnyValidationErrors` is unverified in the FluentValidation docs; the documented form is `ShouldNotHaveValidationErrorFor(...)` per property.
+
 ## Pipeline Behavior Tests
 
 Call `Handle` directly and pass a delegate as `next`. A flag proves whether the handler ran.
@@ -395,7 +399,7 @@ public sealed class ValidationBehaviorTests
 
 ## Assertion Libraries and Licensing
 
-FluentAssertions 8 moved to a commercial license through Xceed in January 2025 (reported at about $129.95 per developer per year); version 7 stays Apache 2.0. Options: plain xUnit `Assert` (no dependency, recommended default), Shouldly, or AwesomeAssertions (a community Apache 2.0 fork of the FluentAssertions 7 API). If you keep FluentAssertions, pin `[7.*]` and check your organization's policy. Never let a floating version cross the license boundary.
+FluentAssertions 8 and later are free only for open-source and non-commercial use; commercial use requires a paid Xceed license (fluentassertions.com, NuGet 8.12.0 page). Version 7 remains open source. Options: plain xUnit `Assert` (no dependency, recommended default), Shouldly, or AwesomeAssertions (a community Apache 2.0 fork of the FluentAssertions 7 API). If you keep FluentAssertions, pin an exact 7.x version `<verify on NuGet>` and check your organization's policy. Never let a floating version cross the license boundary.
 
 ## Mutation Testing with Stryker
 
@@ -413,7 +417,7 @@ Coverage tells you code ran. Mutation testing tells you tests would notice a bug
 }
 ```
 
-Run `dotnet tool install -g dotnet-stryker`, then `dotnet stryker` from the test project folder. The run fails when the score drops strictly below `break`. Aim for high-risk domain code, not 100 percent everywhere. Stryker also has a preview MTP runner enabled with `--test-runner mtp`.
+Run `dotnet tool install -g dotnet-stryker`, then `dotnet stryker` from the test project folder. The run fails when the score drops strictly below `break`. Aim for high-risk domain code, not 100 percent everywhere. Stryker also has a preview MTP runner, selected with `--test-runner mtp` or `"test-runner": "mtp"` in the config (preview; verify results).
 
 ## Verification and CI
 
@@ -447,7 +451,7 @@ xUnit runs test collections (classes) in parallel by default. Share mutable stat
 6. Assert outcomes (state, return values, raised events); verify calls only when the call is the behavior.
 7. Use builders for test data; avoid test-only setters or constructors in production types.
 8. Never mock validators; run them with `TestValidateAsync` against bad input.
-9. Pin assertion library versions that have a license change (`FluentAssertions [7.*]`) or use xUnit `Assert`.
+9. Pin assertion library versions that have a license change (an exact FluentAssertions 7.x version) or use xUnit `Assert`.
 10. Run mutation testing on critical domain code; coverage alone does not prove assertions exist.
 
 ## Anti-Patterns to Avoid
@@ -500,7 +504,7 @@ var result = await new CreateOrderCommandValidator().TestValidateAsync(invalidCo
 <PackageReference Include="FluentAssertions" Version="*" />
 
 // ✅ CORRECT: xUnit Assert, or pin the Apache-licensed line
-<PackageReference Include="FluentAssertions" Version="[7.2.0]" />
+<PackageReference Include="FluentAssertions" Version="<verify 7.x on NuGet>" />
 ```
 
 ---
@@ -533,6 +537,8 @@ This skill paraphrases the following sources:
 - Stryker Mutator blog, "Introducing the Microsoft Testing Platform runner for Stryker.NET": `--test-runner mtp`.
 - Milan Jovanovic, "TimeProvider and FakeTimeProvider in .NET Tests": delays must use the same provider.
 - InfoQ, "Fluent Assertions Library v8 Abandons Apache Licensing", and the AwesomeAssertions repository: license change and fork.
+- fluentassertions.com and NuGet FluentAssertions 8.12.0: commercial terms for v8 and later.
+- docs.fluentvalidation.net, Test Extensions: `TestValidateAsync`, `ShouldHaveValidationErrorFor`.
 - xunit/xunit issue 3646 and community `global.json` notes: `xunit.v3` 4.x defaults to MTP v2; claims in this skill about version-specific behavior should be re-checked on release.
 
 ## Related Skills

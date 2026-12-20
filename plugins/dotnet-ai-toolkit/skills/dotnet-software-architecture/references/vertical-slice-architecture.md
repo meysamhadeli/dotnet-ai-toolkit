@@ -2,11 +2,11 @@
 | --- | --- |
 | name | vertical-slice-architecture |
 | description | Vertical slice architecture for .NET 10: organize by feature instead of layer, one slice per use case (endpoint, request, validator, handler, response), MapGroup per feature, minimal-API and MediatR slice templates, shared kernel rules, cross-slice communication through domain events and integration events, architecture tests with NetArchTest and ArchUnitNET, slice versioning, evolving to a modular monolith, and testing slices. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
-| dependencies | ASP.NET Core minimal APIs, FluentValidation, Microsoft.EntityFrameworkCore, MediatR (optional), Asp.Versioning.Http, NetArchTest.Rules or TngTech.ArchUnitNET.xUnit, Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql |
-| source | Jimmy Bogard (vertical slice architecture, "Contoso University" slices); Milan Jovanovic (vertical slices, feature folders, endpoint registration); Derek Comartin (CodeOpinion); Oskar Dudycz (Architecture Weekly); Steve Smith (Ardalis, architecture tests and feature folders); Microsoft Learn (minimal APIs route groups, organizing endpoints); paraphrased guidance |
+| dependencies | ASP.NET Core minimal APIs, FluentValidation, Microsoft.EntityFrameworkCore, MediatR, Microsoft.Extensions.Diagnostics.Testing, Asp.Versioning.Http, NetArchTest.Rules or TngTech.ArchUnitNET.xUnit, Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql |
+| source | Jimmy Bogard (vertical slice architecture, "Contoso University" slices); meysamhadeli (booking-microservices, booking-modular-monolith: vertical slices, feature folders); Derek Comartin (CodeOpinion); Oskar Dudycz (Architecture Weekly); Steve Smith (Ardalis, architecture tests and feature folders); Microsoft Learn (minimal APIs route groups, organizing endpoints); paraphrased guidance |
 
 # Vertical Slice Architecture
 
@@ -57,7 +57,7 @@ Adding or changing a feature touches one folder. Deleting a feature deletes one 
 | Complex read with joins | Slice uses SQL or EF `Select` | No aggregate needed |
 | Same rule needed by two slices | Domain method or domain service in shared domain | Avoid slice-to-slice calls |
 | Slice A must react to slice B | Domain event or integration event | Loose coupling |
-| Repeated infrastructure (logging, validation, transactions) | Endpoint filter or pipeline behavior | One place for cross-cutting |
+| Repeated infrastructure (logging, validation, transactions) | MediatR pipeline behaviors registered once, see [cqrs](cqrs.md) | One place for cross-cutting; no slice logs its own start and end |
 | Feature will be extracted later | Keep slice free of other slices, test with architecture tests | Extraction becomes a move |
 | Breaking API change | New `V2` slice next to `V1` | Old clients keep working |
 | Many teams, strong autonomy | Slices grouped into modules with public contracts | Slices alone do not enforce boundaries |
@@ -71,7 +71,7 @@ Adding or changing a feature touches one folder. Deleting a feature deletes one 
 | Feature registration | One `Map{Feature}` method per feature using `MapGroup` |
 | Endpoints | Minimal API with `TypedResults`, see [minimal-api-endpoint](../../dotnet-api/references/minimal-api-endpoint.md) |
 | Validation | `FluentValidation` via an endpoint filter, see [fluent-validation](../../dotnet-api/references/fluent-validation.md) |
-| Handler | Static method with injected parameters, or a MediatR handler |
+| Handler | MediatR handler with pipeline behaviors (default), or a static method with endpoint filters when no mediator is wanted |
 | Data access | Inject `DbContext` into the slice, no generic repository |
 | Sharing | Domain model, infrastructure, and a small `Common` folder only |
 | Slice to slice | Never directly. Domain events or integration events |
@@ -88,8 +88,7 @@ src/{Service}/
 │   ├── Orders/
 │   │   ├── OrdersFeature.cs                 # MapGroup("/orders") + maps each slice
 │   │   ├── PlaceOrder/
-│   │   │   ├── PlaceOrder.cs                # request, response, validator, handler, endpoint
-│   │   │   └── PlaceOrderLog.cs             # [LoggerMessage] methods (optional)
+│   │   │   └── PlaceOrder.cs                # command, response, validator, handler, endpoint
 │   │   ├── GetOrder/
 │   │   │   └── GetOrder.cs
 │   │   ├── CancelOrder/
@@ -109,8 +108,9 @@ src/{Service}/
 ├── Infrastructure/                          # DbContext, outbox, clients, email
 │   ├── Persistence/AppDbContext.cs
 │   └── Messaging/
-└── Common/                                  # tiny shared kernel: Result, filters, extensions
-    ├── Endpoints/ValidationFilter.cs
+└── Common/                                  # tiny shared kernel: Result, behaviors, filters, extensions
+    ├── Behaviors/                           # LoggingBehavior, ValidationBehavior, TransactionBehavior (one each, for every slice)
+    ├── Endpoints/ValidationFilter.cs        # only for slices without a mediator
     └── Results/ResultExtensions.cs
 ```
 
@@ -120,6 +120,7 @@ Rules for the tree:
 - A slice may not use another slice's namespace
 - `Domain` and `Common` may not use any slice
 - Tests mirror the feature folders under `tests/{Service}.Tests/Features/`
+- A slice folder holds no logging code: no log class, no `ILogger` field, no start/end messages. `Common/Behaviors/LoggingBehavior` logs every slice
 
 ## Templates
 
@@ -136,6 +137,15 @@ builder.Services.AddValidatorsFromAssemblyContaining<Program>(includeInternalTyp
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseNpgsql(builder.Configuration.GetConnectionString("Default")));
+
+// One registration of cross-cutting behavior serves every slice. Order = outermost first.
+builder.Services.AddMediatR(cfg =>
+{
+    cfg.RegisterServicesFromAssemblyContaining<Program>();
+    cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));
+    cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+    cfg.AddOpenBehavior(typeof(TransactionBehavior<,>));
+});
 
 var app = builder.Build();
 
@@ -179,7 +189,7 @@ Note: policies added with `RequireAuthorization` on the group are combined with 
 
 ### Slice: minimal API with a static handler
 
-The common case. One file, no mediator. The handler is a static method whose parameters are resolved from DI and the request. Nested types keep names short (`PlaceOrder.Request`).
+The mediator-free variant. Choose it for a small service or when the MediatR license is a blocker. One file, no mediator. The handler is a static method whose parameters are resolved from DI and the request. Nested types keep names short (`PlaceOrder.Request`). Without pipeline behaviors, cross-cutting work moves to endpoint filters on the group (`ValidationFilter<T>` below, plus a request-logging filter shaped like the `LoggingBehavior` in [cqrs](cqrs.md)); the handler still logs nothing itself.
 
 ```csharp
 using FluentValidation;
@@ -303,7 +313,7 @@ public static class GetOrder
 
 ### Slice: MediatR handler
 
-Use MediatR when you want pipeline behaviors (validation, logging, transaction) applied uniformly. The slice keeps the same shape: request, handler, endpoint in one folder. See [mediatr](../../dotnet-api/references/mediatr.md), including the 13+ license note, and [cqrs](cqrs.md) for the Result and behavior set.
+The default when a service has cross-cutting needs. Pipeline behaviors (`LoggingBehavior`, `ValidationBehavior`, `TransactionBehavior`) are written once in `Common/Behaviors` and wrap every slice, so a new slice gets logging, validation, and a transaction by existing. The slice keeps the same shape: request, validator, handler, endpoint in one folder, and contains no logging code. Handlers return `Result<T>`; the `LoggingBehavior` reads it and logs the outcome, error code, and duration. See [mediatr](../../dotnet-api/references/mediatr.md), including the 13+ license note, and [cqrs](cqrs.md) for the Result type, the behavior set, and the canonical `LoggingBehavior`.
 
 ```csharp
 namespace Shop.Features.Orders.CancelOrder;
@@ -409,10 +419,11 @@ Slices must not call each other's handlers. Pick the lightest mechanism that fit
 
 ```csharp
 // Domain/Orders/Events/OrderPlaced.cs
+public interface IDomainEvent : INotification;
 public sealed record OrderPlaced(Guid OrderId, Guid CustomerId, DateTimeOffset OccurredAt) : IDomainEvent;
 
 // Features/Customers/UpdateLoyalty/UpdateLoyaltyOnOrderPlaced.cs  (different slice, reacts to event)
-internal sealed class UpdateLoyaltyOnOrderPlaced(AppDbContext db) : IDomainEventHandler<OrderPlaced>
+internal sealed class UpdateLoyaltyOnOrderPlaced(AppDbContext db) : INotificationHandler<OrderPlaced>
 {
     public async Task Handle(OrderPlaced evt, CancellationToken ct)
     {
@@ -422,10 +433,10 @@ internal sealed class UpdateLoyaltyOnOrderPlaced(AppDbContext db) : IDomainEvent
 }
 ```
 
-**Dispatching domain events after save** with an EF Core `SaveChangesInterceptor`. Raise events inside the aggregate, collect them, dispatch before commit (same transaction) or after commit (separate failure domain). Choose before-commit for in-transaction consistency and outbox for anything crossing a process.
+**Dispatching domain events on save** with an EF Core `SaveChangesInterceptor` and MediatR's `IPublisher`. Raise events inside the aggregate, collect them, dispatch before commit (same transaction) or after commit (separate failure domain). Choose before-commit for in-transaction consistency and outbox for anything crossing a process.
 
 ```csharp
-public sealed class DomainEventInterceptor(IServiceProvider services) : SaveChangesInterceptor
+public sealed class DomainEventInterceptor(IPublisher publisher) : SaveChangesInterceptor
 {
     public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
         DbContextEventData eventData, InterceptionResult<int> result, CancellationToken ct = default)
@@ -436,17 +447,20 @@ public sealed class DomainEventInterceptor(IServiceProvider services) : SaveChan
             .ToList();
 
         foreach (var evt in events)
-        {
-            var handlerType = typeof(IDomainEventHandler<>).MakeGenericType(evt.GetType());
-            foreach (var handler in services.GetServices(handlerType))
-                await ((dynamic)handler!).Handle((dynamic)evt, ct);
-        }
+            await publisher.Publish(evt, ct);   // resolves INotificationHandler<T> by the runtime event type
+
         return result;
     }
 }
+
+// Scoped, so handlers can use the same DbContext
+builder.Services.AddScoped<DomainEventInterceptor>();
+builder.Services.AddDbContext<AppDbContext>((sp, o) => o
+    .UseNpgsql(builder.Configuration.GetConnectionString("Default"))
+    .AddInterceptors(sp.GetRequiredService<DomainEventInterceptor>()));
 ```
 
-The `dynamic` dispatch is simple but slow and not AOT friendly. Replace it with a generated dispatcher or a small cached delegate map when events are frequent. Dispatching before commit means a handler failure aborts the whole save.
+`IPublisher.Publish` replaces a reflection or `dynamic` dispatcher: MediatR already caches the handler lookup per event type. Dispatching before commit means a handler failure aborts the whole save. Notifications do not pass through `IPipelineBehavior` (behaviors wrap requests only), so the `LoggingBehavior` of the originating command is what records the outcome; an event handler does not log its own start and end either. If the event fan-out itself needs visibility, log it once inside the interceptor (infrastructure code, not a slice).
 
 ### Persistence in a slice
 
@@ -522,11 +536,11 @@ Mark `V1` deprecated through the version set when `V2` ships, keep it until a pu
 
 | Concern | Mechanism |
 | --- | --- |
-| Validation | `ValidationFilter<T>` on the endpoint, or MediatR behavior |
+| Validation | `ValidationBehavior` (MediatR), or `ValidationFilter<T>` when there is no mediator |
 | Authorization | `RequireAuthorization` on the group or endpoint |
 | Unhandled errors | `IExceptionHandler` returning ProblemDetails |
-| Transactions | `SaveChanges` is already atomic; use a MediatR behavior or endpoint filter for multi-step commands |
-| Logging | `[LoggerMessage]` per slice, request logging middleware |
+| Transactions | `TransactionBehavior` on commands (one commit per request) |
+| Logging | One `LoggingBehavior` for every request (name, outcome, error code, duration, scope). Slices never log start/end, and there are no per-slice log classes |
 | Rate limiting | `RequireRateLimiting` on the group |
 | Caching | `CacheOutput` or `HybridCache` inside the read slice, see [caching](../../dotnet-api/references/caching.md) |
 
@@ -787,6 +801,7 @@ The architecture test project runs with the normal test command. A violation fai
 13. Version contracts by adding a new slice folder. Do not change a released contract in place.
 14. Keep handlers `internal` and expose only the feature `Map` method. Smaller public surface, easier extraction.
 15. Move to modules only when a boundary is real. Slices alone are enough for most services.
+16. Log in one `LoggingBehavior` (or one group-level filter without a mediator). A slice never injects `ILogger` to log use-case start, end, or failure, and never adds a per-slice log class. One place keeps names, levels, and PII rules identical across slices.
 
 ## Anti-Patterns to Avoid
 
@@ -894,7 +909,7 @@ public static RouteGroupBuilder MapPlaceOrder(this RouteGroupBuilder group) => g
 4. Agents call one slice's handler from another through `ISender`. Use a domain event, a domain service, or a direct read instead.
 5. Agents put all rules in handlers and end up with anemic aggregates. Move invariants into the domain.
 6. Agents forget `MapGroup` and repeat auth, tags, and prefixes, then miss a `RequireAuthorization`. Put defaults on the group.
-7. Agents add MediatR to every slice by reflex. For endpoint-only slices a static handler is enough; use MediatR when behaviors are needed, and note the 13+ license.
+7. Agents hand-write logging, validation, and transaction code in every slice, or generate a log class per slice. Register `LoggingBehavior`, `ValidationBehavior`, and `TransactionBehavior` once and keep slices free of them. Use a static handler with filters only for a mediator-free service, and note the MediatR 13+ license.
 8. Agents skip architecture tests. Add NetArchTest or ArchUnitNET rules in the first commit.
 9. Agents mix DTO duplication anxiety with rule duplication. DTO duplication is acceptable; rule duplication is not.
 10. Agents place `V2` code by editing `V1` DTOs. Add a new version folder and keep V1 stable.
@@ -909,7 +924,7 @@ public static RouteGroupBuilder MapPlaceOrder(this RouteGroupBuilder group) => g
 - .NET 10 SDK, C# 14
 - `FluentValidation.DependencyInjectionExtensions` 12.x (or the built-in `AddValidation()` for DataAnnotations)
 - `Microsoft.EntityFrameworkCore` 10.x and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.x
-- `MediatR` 12.5.x or 13+ with a license decision (optional)
+- `MediatR` 12.5.x or 13+ with a license decision (default; omit only for the mediator-free variant)
 - `Asp.Versioning.Http` 8.x (for versioned groups)
 - Tests: `xunit`, `Microsoft.AspNetCore.Mvc.Testing`, `Testcontainers.PostgreSql`, `Microsoft.Extensions.TimeProvider.Testing`
 - Architecture tests: `NetArchTest.Rules` or `TngTech.ArchUnitNET.xUnit`
@@ -917,12 +932,13 @@ public static RouteGroupBuilder MapPlaceOrder(this RouteGroupBuilder group) => g
 ## Knowledge Sources
 
 - Jimmy Bogard: vertical slice architecture, minimize coupling between slices and maximize coupling within a slice, choose approach per slice
-- Milan Jovanovic: vertical slice architecture, endpoint registration, feature folders with minimal APIs
+- meysamhadeli/booking-microservices and booking-modular-monolith: vertical slice architecture with feature folders (endpoint registration details unverified)
 - Derek Comartin (CodeOpinion): slices versus layers, cross-slice communication
 - Oskar Dudycz (Architecture Weekly): vertical slices, CQRS, and semantic diffusion
+- Milan Jovanovic: MediatR pipeline behaviors (logging, validation) applied to every slice in a vertical slice architecture
 - Steve Smith (Ardalis): feature folders, architecture tests
 - Microsoft Learn: minimal APIs route groups, organizing endpoints, built-in validation in .NET 10
-- Not independently verified: exact matching semantics of NetArchTest `HaveDependencyOn` and `ResideInNamespaceStartingWith` across package versions; `ResideInNamespace(name, true)` signature in the installed ArchUnitNET version; group-level and endpoint-level `RequireAuthorization` policy combination order; `Asp.Versioning.Http` version number for .NET 10.
+- Not independently verified: events published from a `SavingChangesAsync` interceptor and the `DbContext` change detection of changes made by those handlers; exact matching semantics of NetArchTest `HaveDependencyOn` and `ResideInNamespaceStartingWith` across package versions; `ResideInNamespace(name, true)` signature in the installed ArchUnitNET version; group-level and endpoint-level `RequireAuthorization` policy combination order; `Asp.Versioning.Http` version number for .NET 10.
 
 ## Related Skills
 
@@ -946,7 +962,8 @@ public static RouteGroupBuilder MapPlaceOrder(this RouteGroupBuilder group) => g
 ## References
 
 - [Jimmy Bogard: Vertical slice architecture](https://www.jimmybogard.com/vertical-slice-architecture/)
-- [Milan Jovanovic: Vertical slice architecture](https://www.milanjovanovic.tech/blog/vertical-slice-architecture)
+- [meysamhadeli/booking-microservices](https://github.com/meysamhadeli/booking-microservices)
+- [meysamhadeli/booking-modular-monolith](https://github.com/meysamhadeli/booking-modular-monolith)
 - [Architecture Weekly: Vertical slices, CQRS, semantic diffusion](https://www.architecture-weekly.com/p/my-thoughts-on-vertical-slices-cqrs)
 - [Microsoft Learn: Minimal APIs, route groups](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/route-handlers#route-groups)
 - [Microsoft Learn: Minimal API responses and TypedResults](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/responses)

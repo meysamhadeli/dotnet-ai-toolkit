@@ -2,7 +2,7 @@
 | --- | --- |
 | name | observability |
 | description | Observability backend stack for .NET 10 services: OpenTelemetry Collector (receivers, processors, memory_limiter, tail_sampling, k8sattributes, spanmetrics, agent vs gateway), Grafana Tempo, Loki, Prometheus, and Grafana provisioning with log-trace-metric correlation, RED metrics, SLO burn-rate alerts, security, sizing, and validation. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | YAML, C# 14, Bash |
 | framework | .NET 10 |
 | dependencies | OpenTelemetry Collector (contrib), Grafana Tempo, Grafana Loki, Prometheus, Grafana, Docker Compose, Kubernetes or Helm (optional), telemetrygen |
@@ -324,7 +324,7 @@ processors:
 
 ### Tempo configuration
 
-Single binary, local storage, metrics-generator pushing span metrics and service graphs to Prometheus. This is the **Tempo 2.x** shape. Tempo 3.0 removed the `ingester` and `compactor` blocks (replaced by live-store and `backend_scheduler` / `backend_worker`) and exits on unknown fields; the project documents `tempo-cli migrate config --mode=monolithic` to convert. If you pin 3.x, migrate this file and confirm where retention is configured.
+Single binary, local storage, metrics-generator pushing span metrics and service graphs to Prometheus. This is the **Tempo 2.x** shape. Tempo 3.0 removes the `ingester`, `ingester_client`, `compactor`, and `metrics_generator_client` blocks and the `local_blocks` processor; compaction moves to `backend_scheduler` and `backend_worker`, and the live-store handles block building (verified in the Grafana 3.0 migration guide). Use `tempo-cli migrate config --mode=monolithic old.yaml > new.yaml` to convert. Whether 3.0 rejects unknown fields at startup is unverified. If you pin 3.x, migrate this file and confirm where retention is configured.
 
 ```yaml
 # tempo.yaml  (Tempo 2.x monolithic)
@@ -920,7 +920,7 @@ counter.Add(1, new KeyValuePair<string, object?>("outcome", "success"));
 5. Agents forget `--web.enable-otlp-receiver`, `--web.enable-remote-write-receiver`, and `--enable-feature=exemplar-storage`.
 6. Agents enable both Tempo span metrics and the `spanmetrics` connector.
 7. Agents use `tail_sampling` in a non-contrib image, or in a multi-replica gateway without trace-ID routing.
-8. Agents emit Tempo 2.x config (`ingester`, `compactor`) under a Tempo 3.x image, which exits on unknown fields.
+8. Agents emit Tempo 2.x config (`ingester`, `compactor`) under a Tempo 3.x image; those blocks are removed in 3.0, so run `tempo-cli migrate config` first.
 9. Agents use `latest` and invented tag numbers; verify tags against the registries.
 10. Agents use `${VAR}` in Tempo or Loki files without enabling `-config.expand-env=true`.
 11. Agents make `trace_id` a Loki label (it belongs in structured metadata) or use `localhost` between containers.

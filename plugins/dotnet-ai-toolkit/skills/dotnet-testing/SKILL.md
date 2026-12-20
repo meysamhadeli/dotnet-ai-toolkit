@@ -19,4 +19,4 @@ Routes test requests to the matching reference file. Load only the file that fit
 ## Scope
 
 In scope: test design, fixtures, and test infrastructure.
-Out of scope: production code patterns (see dotnet-csharp and dotnet-api).
+Out of scope: production code patterns (see dotnet-csharp and dotnet-api) and load or performance testing.

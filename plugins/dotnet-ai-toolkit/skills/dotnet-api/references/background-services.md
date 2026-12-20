@@ -2,7 +2,7 @@
 | --- | --- |
 | name | background-services |
 | description | Long-running work in ASP.NET Core and .NET 10 hosts with BackgroundService and IHostedService: ExecuteAsync lifetime, graceful shutdown with HostOptions.ShutdownTimeout, sequential or concurrent start and stop, scoped dependencies through IServiceScopeFactory, periodic work with PeriodicTimer, and failure handling. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.Hosting, Microsoft.Extensions.Hosting.Abstractions, Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.Logging |

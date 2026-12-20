@@ -2,7 +2,7 @@
 | --- | --- |
 | name | yarp |
 | description | YARP (Yet Another Reverse Proxy) on .NET 10 as an API gateway: routes and clusters, LoadFromConfig, load-balancing policies (RoundRobin, LeastRequests, PowerOfTwoChoices, Random, FirstAlphabetical), active and passive health checks, transforms, and extension points for custom probes and balancers. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Yarp.ReverseProxy, Microsoft.AspNetCore.App |
@@ -149,7 +149,7 @@ Enable active checks on the cluster, and make the backend expose a fast `/health
 
 ## Passive Health Checks
 
-Passive checks mark a destination unhealthy from real traffic. The parameterless `MapReverseProxy()` already includes the passive middleware.
+Passive checks mark a destination unhealthy from real traffic. `Enabled` defaults to false, `Policy` is mandatory, and `ReactivationPeriod` defaults to the policy's value (Learn: YARP destination health checks).
 
 ```json
 "HealthCheck": {
@@ -165,7 +165,18 @@ Passive checks mark a destination unhealthy from real traffic. The parameterless
 app.MapReverseProxy();
 ```
 
-`UsePassiveHealthChecks` is an `IReverseProxyApplicationBuilder` extension. Use it only in a custom proxy pipeline, which replaces the default middleware set.
+The parameterless `MapReverseProxy()` includes the standard proxy middleware: session affinity, load balancing, passive health checks, and the final proxying step. The `MapReverseProxy(proxy => ...)` overload does not include them by default, so add them yourself when you use that overload:
+
+```csharp
+app.MapReverseProxy(proxy =>
+{
+    proxy.UseSessionAffinity();
+    proxy.UseLoadBalancing();
+    proxy.UsePassiveHealthChecks();
+});
+```
+
+`UsePassiveHealthChecks` is an `IReverseProxyApplicationBuilder` extension (YARP 2.2.0), so it only exists inside the proxy pipeline lambda.
 
 ## Transforms
 
@@ -210,8 +221,13 @@ Custom policies are advanced. Try configuration first; add code only when a prob
 ```csharp
 // ❌ WRONG: UsePassiveHealthChecks is not a WebApplication extension
 app.UsePassiveHealthChecks();
-// ✅ CORRECT: the default map includes passive health checks
-app.MapReverseProxy();
+// ✅ CORRECT: call it inside the MapReverseProxy pipeline
+app.MapReverseProxy(proxy =>
+{
+    proxy.UseSessionAffinity();
+    proxy.UseLoadBalancing();
+    proxy.UsePassiveHealthChecks();
+});
 
 // ❌ WRONG: gateway exposes backend health endpoints publicly
 // ✅ CORRECT: keep health paths on the internal network or behind auth
@@ -239,7 +255,7 @@ app.MapReverseProxy();
 
 ## Knowledge Sources
 
-Paraphrased from Microsoft Learn and the YARP documentation: "Get started with YARP", "Load balancing", "Active health checks", "Passive health checks", and "Transforms". Default values reflect the documented defaults at time of writing; check the YARP release you use.
+Paraphrased from Microsoft Learn and the YARP documentation: "Get started with YARP", "Load balancing", "Active health checks", "Passive health checks" (YARP 2.2.0 API: `PassiveHealthCheckConfig`, `AppBuilderHealthExtensions.UsePassiveHealthChecks`), "Middleware" (parameterless `MapReverseProxy` includes passive checks), and "Transforms". Passive defaults verified: `Enabled` false, `Policy` mandatory, `ReactivationPeriod` null (set by the policy). Transform names and active-check defaults reflect the documented values at time of writing; check the YARP release you use.
 
 ## Related Skills
 

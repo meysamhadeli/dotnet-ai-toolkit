@@ -2,11 +2,11 @@
 | --- | --- |
 | name | event-driven-architecture |
 | description | Event-driven design for .NET 10 services: domain events versus integration events, event notification versus event-carried state transfer, choreography versus orchestration, sagas and process managers, transactional outbox and inbox, idempotent consumers, ordering and partitioning, contract versioning, retries and dead-letter handling, eventual-consistency UX, correlation and trace propagation, broker choice (RabbitMQ, Kafka, Azure Service Bus), CloudEvents, AsyncAPI, and testing. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, RabbitMQ.Client 7.x, Confluent.Kafka, Azure.Messaging.ServiceBus, CloudNative.CloudEvents, Testcontainers |
-| source | Microsoft Learn event-driven architecture style, idempotent consumer, competing consumers; Chris Richardson (transactional outbox, saga); Martin Fowler (event notification, event-carried state transfer); Milan Jovanovic; Oskar Dudycz; Gregor Hohpe; CloudEvents and AsyncAPI specifications; broker documentation; paraphrased guidance |
+| source | Microsoft Learn event-driven architecture style, idempotent consumer, competing consumers; Chris Richardson (transactional outbox, saga); Martin Fowler (event notification, event-carried state transfer); meysamhadeli (booking-microservices); Oskar Dudycz; Gregor Hohpe; CloudEvents and AsyncAPI specifications; broker documentation; paraphrased guidance |
 
 # Event-Driven Architecture
 
@@ -460,14 +460,13 @@ using Npgsql;
 
 namespace Orders.Messaging.Consumers;
 
-public sealed class PaymentCapturedConsumer(
-    ServiceDbContext db,
-    TimeProvider clock,
-    ILogger<PaymentCapturedConsumer> logger)
+public enum ConsumeOutcome { Processed, DuplicateIgnored }
+
+public sealed class PaymentCapturedConsumer(ServiceDbContext db, TimeProvider clock)
 {
     private const string Name = nameof(PaymentCapturedConsumer);
 
-    public async Task HandleAsync(PaymentCapturedV1 message, CancellationToken ct)
+    public async Task<ConsumeOutcome> HandleAsync(PaymentCapturedV1 message, CancellationToken ct)
     {
         var order = await db.Orders.SingleOrDefaultAsync(o => o.Id == message.OrderId, ct);
         if (order is null)
@@ -488,11 +487,11 @@ public sealed class PaymentCapturedConsumer(
         try
         {
             await db.SaveChangesAsync(ct);   // business change + inbox row, atomically
+            return ConsumeOutcome.Processed;
         }
         catch (DbUpdateException ex) when (ex.InnerException is PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
         {
-            logger.LogInformation("Duplicate {MessageId} ignored by {Consumer}", message.EventId, Name);
-            // Acknowledge the message: the work was already done.
+            return ConsumeOutcome.DuplicateIgnored;   // acknowledge: the work was already done; the dispatcher logs the outcome
         }
     }
 }
@@ -502,6 +501,7 @@ public sealed class TransientMessageException(string message) : Exception(messag
 
 Rules for the inbox:
 
+- A consumer does not inject `ILogger` to report "received", "processed", or "duplicate". It returns an outcome (`ConsumeOutcome`) and the one central dispatcher logs it, see [Retries, dead-lettering, and poison messages](#retries-dead-lettering-and-poison-messages)
 - Key on `(MessageId, Consumer)`, not `MessageId` alone, so two consumers in one database each process the same event.
 - Put the inbox insert and the business change in **one** `SaveChanges`. Checking `AnyAsync` first, then acting, then saving races with a concurrent duplicate.
 - Prune old inbox rows, but keep them longer than the broker's maximum redelivery and retention window.
@@ -723,16 +723,17 @@ Classify failures:
 | Permanent | Invalid payload, unknown type, business rule that can never succeed | Dead-letter immediately |
 | Poison | Crashes the consumer every time | Cap deliveries, then dead-letter |
 
-A RabbitMQ 7.x consumer with manual acknowledgment and a quorum queue with a dead-letter exchange:
+A RabbitMQ 7.x consumer with manual acknowledgment and a quorum queue with a dead-letter exchange. This class is the **single place** that logs message handling: it opens one scope per delivery and writes one outcome line. Individual message consumers stay free of `ILogger` and return a `ConsumeOutcome`. (With MassTransit or Wolverine the framework or one filter/policy plays this role; see [masstransit-outbox-messaging](masstransit-outbox-messaging.md#logging-consumers) and [wolverine-outbox-messaging](wolverine-outbox-messaging.md#logging-handlers).)
 
 ```csharp
 using RabbitMQ.Client;
 using RabbitMQ.Client.Events;
 
-public sealed class OrderEventsConsumer(
+public sealed partial class OrderEventsConsumer(
     IConnection connection,
     MessageTypeRegistry registry,
     IServiceScopeFactory scopes,
+    TimeProvider clock,
     ILogger<OrderEventsConsumer> logger) : BackgroundService
 {
     private const string Queue = "shipping.orders";
@@ -759,26 +760,37 @@ public sealed class OrderEventsConsumer(
         var consumer = new AsyncEventingBasicConsumer(channel);
         consumer.ReceivedAsync += async (_, ea) =>
         {
+            var messageId = ea.BasicProperties.MessageId;
+            var deliveries = DeliveryCount(ea.BasicProperties);
+            using var logScope = logger.BeginScope(new Dictionary<string, object?>
+            {
+                ["Queue"] = Queue,
+                ["MessageId"] = messageId,
+                ["Delivery"] = deliveries
+            });
+
+            var start = clock.GetTimestamp();
             try
             {
-                await ProcessAsync(ea, stoppingToken);
+                var outcome = await ProcessAsync(ea, stoppingToken);
                 await channel.BasicAckAsync(ea.DeliveryTag, multiple: false, stoppingToken);
+                Consumed(logger, outcome, clock.GetElapsedTime(start).TotalMilliseconds);
             }
             catch (PermanentMessageException ex)
             {
-                logger.LogError(ex, "Dead-lettering {MessageId}: permanent failure", ea.BasicProperties.MessageId);
+                DeadLettered(logger, ex, "permanent failure");
                 await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false, stoppingToken);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                var deliveries = DeliveryCount(ea.BasicProperties);
                 if (deliveries >= MaxDeliveries)
                 {
-                    logger.LogError(ex, "Dead-lettering {MessageId} after {Deliveries} deliveries", ea.BasicProperties.MessageId, deliveries);
+                    DeadLettered(logger, ex, $"{deliveries} deliveries");
                     await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: false, stoppingToken);
                 }
                 else
                 {
+                    Retrying(logger, ex, deliveries);
                     await channel.BasicNackAsync(ea.DeliveryTag, multiple: false, requeue: true, stoppingToken);
                 }
             }
@@ -788,7 +800,7 @@ public sealed class OrderEventsConsumer(
         await Task.Delay(Timeout.Infinite, stoppingToken);
     }
 
-    private async Task ProcessAsync(BasicDeliverEventArgs ea, CancellationToken ct)
+    private async Task<ConsumeOutcome> ProcessAsync(BasicDeliverEventArgs ea, CancellationToken ct)
     {
         var typeName = Header(ea.BasicProperties, "type")
             ?? throw new PermanentMessageException("Missing type header");
@@ -800,8 +812,17 @@ public sealed class OrderEventsConsumer(
             ?? throw new PermanentMessageException("Empty body");
 
         await using var scope = scopes.CreateAsyncScope();
-        await scope.ServiceProvider.GetRequiredService<IMessageDispatcher>().DispatchAsync(message, ct);
+        return await scope.ServiceProvider.GetRequiredService<IMessageDispatcher>().DispatchAsync(message, ct);
     }
+
+    [LoggerMessage(EventId = 6000, Level = LogLevel.Information, Message = "Message consumed: {Outcome} in {ElapsedMs:N0} ms")]
+    private static partial void Consumed(ILogger logger, ConsumeOutcome outcome, double elapsedMs);
+
+    [LoggerMessage(EventId = 6001, Level = LogLevel.Warning, Message = "Message failed, will be redelivered (delivery {Delivery})")]
+    private static partial void Retrying(ILogger logger, Exception exception, int delivery);
+
+    [LoggerMessage(EventId = 6002, Level = LogLevel.Error, Message = "Message dead-lettered: {Reason}")]
+    private static partial void DeadLettered(ILogger logger, Exception exception, string reason);
 
     private static int DeliveryCount(IReadOnlyBasicProperties props) =>
         props.Headers is not null && props.Headers.TryGetValue("x-delivery-count", out var v) && v is long n
@@ -902,7 +923,7 @@ public static class MessagingTelemetry
 
 Register the source in the OpenTelemetry pipeline (`.AddSource(MessagingTelemetry.SourceName)`) as described in [open-telemetry](../../dotnet-api/references/open-telemetry.md).
 
-On the consumer, put the three IDs into the logging scope so every log line carries them:
+In the central dispatcher (the single place that logs message handling, see above), put the three IDs into the logging scope so every log line written during the handler carries them. Consumers do not open their own scopes:
 
 ```csharp
 using (logger.BeginScope(new Dictionary<string, object?>
@@ -1096,12 +1117,12 @@ public sealed class PaymentCapturedConsumerTests(PostgresFixture fixture) : ICla
         var message = new PaymentCapturedV1(Guid.NewGuid(), DateTimeOffset.UtcNow, orderId, Guid.NewGuid());
 
         await using (var db = fixture.CreateDbContext())
-            await new PaymentCapturedConsumer(db, TimeProvider.System, NullLogger<PaymentCapturedConsumer>.Instance)
-                .HandleAsync(message, CancellationToken.None);
+            Assert.Equal(ConsumeOutcome.Processed,
+                await new PaymentCapturedConsumer(db, TimeProvider.System).HandleAsync(message, CancellationToken.None));
 
         await using (var db = fixture.CreateDbContext())
-            await new PaymentCapturedConsumer(db, TimeProvider.System, NullLogger<PaymentCapturedConsumer>.Instance)
-                .HandleAsync(message, CancellationToken.None);
+            Assert.Equal(ConsumeOutcome.DuplicateIgnored,
+                await new PaymentCapturedConsumer(db, TimeProvider.System).HandleAsync(message, CancellationToken.None));
 
         await using var verify = fixture.CreateDbContext();
         Assert.Equal(1, await verify.InboxMessages.CountAsync(i => i.MessageId == message.EventId));
@@ -1166,6 +1187,7 @@ Further checks worth automating:
 12. Keep secrets and personal data out of headers, routing keys, and event names; carry only what consumers need in payloads.
 13. Prefer choreography for simple flows and orchestration when compensation, timeouts, or visibility are needed; make saga transitions idempotent and concurrency-safe.
 14. Be honest about eventual consistency in the API and UI (`202 Accepted`, status resources, notifications).
+15. Log message handling in one place (the dispatcher, a consume filter, or a framework policy): one scope per delivery, one outcome line, error type not payload. Consumers return an outcome and do not inject `ILogger` for received/processed/duplicate messages.
 
 ---
 
@@ -1274,7 +1296,7 @@ return TypedResults.Accepted($"/api/v1/orders/{orderId}/status", new { orderId }
 7. Agents put entire aggregates and personal data into "fat" events and into message headers.
 8. Agents treat a DLQ as the end of the story: no alert, no replay tool, no owner.
 9. Agents rely on Kafka idempotent-producer settings and conclude consumers are safe; consumer-side duplicates still occur after crashes and rebalances.
-10. Agents forget `[LoggerMessage]`-style structured fields and trace headers in consumers, so a message flow cannot be reconstructed.
+10. Agents scatter `ILogger` calls through every consumer ("Received X", "Processed X", "Duplicate X") and still omit message and trace IDs. Log in the dispatcher, filter, or policy with a scope carrying `MessageId`, `CorrelationId`, and `CausationId`; consumers return an outcome.
 11. Agents use `Task.Delay(…)` in tests to wait for asynchronous effects; use bounded polling.
 12. Agents use RabbitMQ 6.x synchronous APIs (`IModel`, `CreateModel`, `BasicPublish`) with 7.x; the 7.x API is async (`IChannel`, `CreateChannelAsync`, `BasicPublishAsync`).
 13. Agents deserialize with `Type.GetType` from a header; use an allow-list registry.
@@ -1298,10 +1320,11 @@ This skill paraphrases:
 - Chris Richardson (microservices.io): transactional outbox, saga, and the dual-write problem.
 - Martin Fowler, "What do you mean by Event-Driven?": event notification versus event-carried state transfer.
 - Gregor Hohpe and Bobby Woolf, enterprise integration patterns: idempotent receiver, dead letter channel, process manager.
-- Milan Jovanovic and Oskar Dudycz (Architecture Weekly): outbox and inbox implementations in .NET, ordering and versioning pitfalls.
+- meysamhadeli/booking-microservices and Oskar Dudycz (Architecture Weekly): event-driven messaging between services; outbox and inbox specifics unverified.
 - CloudEvents specification (attributes and distributed-tracing extension) and the CloudEvents C# SDK documentation.
 - AsyncAPI specification, 3.x (channels, operations, components).
 - RabbitMQ documentation (quorum queues, dead-letter exchanges, .NET client 7.x migration notes), Confluent documentation (partitions, idempotent producer, consumer groups), Azure Service Bus documentation (sessions, duplicate detection, dead-letter queues).
+- Milan Jovanovic and Microsoft Learn (logging in .NET, `LoggerMessage` source generation): cross-cutting logging belongs in one pipeline component, not in every handler.
 
 Not independently verified here: exact `EncodeStructuredModeMessage` signature in the latest `CloudNative.CloudEvents.SystemTextJson`, the `x-delivery-count` header behavior on every RabbitMQ version, `FromSql` raw-SQL composition with `FOR UPDATE SKIP LOCKED` on every Npgsql provider version, and the latest AsyncAPI minor version (3.1.0 was reported as the newest, the examples use the compatible 3.0.0 document format).
 

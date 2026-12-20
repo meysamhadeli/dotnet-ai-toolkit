@@ -2,7 +2,7 @@
 | --- | --- |
 | name | serialization |
 | description | JSON serialization in .NET 10 with System.Text.Json: source generation with JsonSerializerContext, JsonSourceGenerationOptions, reflection-free and AOT-safe setup, JsonSerializerIsReflectionEnabledByDefault, polymorphism, custom converters, and the unsupported legacy serializers. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | System.Text.Json (shared framework), Microsoft.AspNetCore.Http.Json (ASP.NET Core), xunit |
@@ -176,7 +176,7 @@ Register it through `JsonSerializerOptions.Converters` when you cannot annotate 
 | Feature | Status |
 | --- | --- |
 | `[Serializable]`, `ISerializable`, `System.Runtime.Serialization` attributes | Not supported; use JSON attributes |
-| `[JsonInclude]` on non-public members | Supported only in .NET 11 preview scope; use public members for .NET 10 |
+| `[JsonInclude]` on non-public members | Behavior depends on the serializer path; test against the generated context, or use public members |
 | Reflection-only dynamic types | Require the reflection resolver |
 
 Binary formatter and `BinaryFormatter` are removed and must not be used.
@@ -211,7 +211,7 @@ public sealed class Invoice { public required string Number { get; init; } }
 1. Agents call `JsonSerializer.Serialize(x)` without a context and then ask why AOT publish fails.
 2. Agents add `[JsonSerializable]` for the outer type but forget a derived polymorphic type.
 3. Agents create new `JsonSerializerOptions` per request.
-4. Agents claim `[JsonInclude]` works on private fields in .NET 10; it does not.
+4. Agents assume private members serialize without testing the generated context.
 5. Agents use `[Serializable]` attributes and expect System.Text.Json to honor them.
 6. Agents enable serialization-only generation and then call `Deserialize`.
 7. Agents forget that `TypeInfoResolverChain.Insert(0, ...)` keeps reflection as the fallback unless it is disabled.

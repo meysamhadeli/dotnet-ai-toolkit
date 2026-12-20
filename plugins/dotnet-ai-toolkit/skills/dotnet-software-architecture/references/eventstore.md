@@ -2,7 +2,7 @@
 | --- | --- |
 | name | eventstore |
 | description | Event sourcing and event stores for .NET 10: when to use it, decider-style aggregates (Decide/Evolve), stream naming, optimistic concurrency, rehydration, snapshots, projections and catch-up subscriptions with checkpoints, idempotent read models, upcasting, crypto-shredding for GDPR, event metadata, outbox publishing, and testing. Covers KurrentDB (EventStoreDB) client, Marten on PostgreSQL, and a hand-rolled PostgreSQL event table. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | KurrentDB.Client, Marten, Npgsql, System.Text.Json, Microsoft.Extensions.Hosting, Testcontainers.PostgreSql, xunit |
@@ -263,9 +263,9 @@ public sealed class KurrentOrderStore(KurrentDBClient client, EventTypeMap types
         ulong? revision = null;
         await foreach (var resolved in result)
         {
-            if (types.Deserialize(resolved.Event.EventType, resolved.Event.Data.Span) is { } e)
+            if (types.Deserialize(resolved.OriginalEvent.EventType, resolved.OriginalEvent.Data.Span) is { } e)
                 state = OrderDecider.Evolve(state, e);
-            revision = resolved.Event.EventNumber.ToUInt64();
+            revision = resolved.OriginalEventNumber.ToUInt64();
         }
         return (state, revision);
     }
@@ -283,7 +283,7 @@ public sealed class KurrentOrderStore(KurrentDBClient client, EventTypeMap types
         if (expectedRevision is null)
             await client.AppendToStreamAsync(stream, StreamState.NoStream, data, cancellationToken: ct);
         else
-            await client.AppendToStreamAsync(stream, new StreamRevision(expectedRevision.Value), data, cancellationToken: ct);
+            await client.AppendToStreamAsync(stream, StreamState.StreamRevision(expectedRevision.Value), data, cancellationToken: ct);
     }
 }
 
@@ -376,16 +376,29 @@ public sealed class OrderSummarySubscriber(
 
         await foreach (var message in sub.Messages.WithCancellation(ct))
         {
-            if (message is not StreamMessage.Event(var resolved) || resolved.OriginalPosition is not { } position)
-                continue;
+            switch (message)
+            {
+                case StreamMessage.Event(var resolved) when resolved.OriginalPosition is { } position:
+                {
+                    if (types.Deserialize(resolved.OriginalEvent.EventType, resolved.OriginalEvent.Data.Span) is not { } e)
+                        break; // not ours; the checkpoint message below advances the position
 
-            if (types.Deserialize(resolved.Event.EventType, resolved.Event.Data.Span) is not { } e)
-                continue; // not ours / unknown
-
-            await using var tx = await db.OpenConnectionAsync(ct).AsTransaction(ct);
-            await OrderSummaryWriter.ApplyAsync(tx, e, position.CommitPosition, ct);   // idempotent upsert
-            await SaveCheckpointAsync(tx, position, ct);
-            await tx.CommitAsync(ct);
+                    await using var conn = await db.OpenConnectionAsync(ct);
+                    await using var tx = await conn.BeginTransactionAsync(ct);
+                    await OrderSummaryWriter.ApplyAsync(conn, tx, e, position.CommitPosition, ct); // idempotent upsert
+                    await SaveCheckpointAsync(conn, tx, position, ct);
+                    await tx.CommitAsync(ct);
+                    break;
+                }
+                case StreamMessage.AllStreamCheckpointReached(var checkpoint):
+                {
+                    await using var conn = await db.OpenConnectionAsync(ct);
+                    await using var tx = await conn.BeginTransactionAsync(ct);
+                    await SaveCheckpointAsync(conn, tx, checkpoint, ct);
+                    await tx.CommitAsync(ct);
+                    break;
+                }
+            }
         }
     }
 
@@ -399,13 +412,13 @@ public sealed class OrderSummarySubscriber(
             : FromAll.Start;
     }
 
-    private static async Task SaveCheckpointAsync(NpgsqlTransactionScope tx, Position p, CancellationToken ct)
+    private static async Task SaveCheckpointAsync(NpgsqlConnection conn, NpgsqlTransaction tx, Position p, CancellationToken ct)
     {
         await using var cmd = new NpgsqlCommand(
             """
             INSERT INTO checkpoints (name, commit_position, prepare_position) VALUES ($1, $2, $3)
             ON CONFLICT (name) DO UPDATE SET commit_position = EXCLUDED.commit_position, prepare_position = EXCLUDED.prepare_position
-            """, tx.Connection, tx.Transaction);
+            """, conn, tx);
         cmd.Parameters.AddWithValue(Name);
         cmd.Parameters.AddWithValue((long)p.CommitPosition);
         cmd.Parameters.AddWithValue((long)p.PreparePosition);
@@ -414,7 +427,7 @@ public sealed class OrderSummarySubscriber(
 }
 ```
 
-`AsTransaction` and `NpgsqlTransactionScope` stand for a small helper that bundles an `NpgsqlConnection` and its `NpgsqlTransaction` into one `IAsyncDisposable`; write it once in your infrastructure project. The server also emits periodic checkpoint-reached messages when a filter skips many events, which you can use to advance the stored position without an event.
+The read-model write and the checkpoint share one `NpgsqlTransaction`, so a crash cannot skip or double-apply an event. `StreamMessage.AllStreamCheckpointReached` is sent periodically under a filter (documented as every 32 non-system events) and carries a `Position` with no event; saving it lets the cursor move past events the filter skipped.
 
 ### Marten: configuration
 
@@ -760,7 +773,7 @@ Delivery is at-least-once: after a crash or resubscribe you will see events agai
 public static class OrderSummaryWriter
 {
     // Idempotent: unconditional upsert guarded by the event's global position.
-    public static async Task ApplyAsync(NpgsqlTransactionScope tx, IOrderEvent e, ulong position, CancellationToken ct)
+    public static async Task ApplyAsync(NpgsqlConnection conn, NpgsqlTransaction tx, IOrderEvent e, ulong position, CancellationToken ct)
     {
         const string sql = """
             INSERT INTO order_summary (id, status, total, last_position)
@@ -1186,7 +1199,7 @@ GRANT SELECT, INSERT ON events TO ordering_app;
 - Oskar Dudycz (event-driven.io): events versioning options, simple schema evolution patterns, business-logic loop of read, decide, append, production concerns for event sourcing.
 - Crypto-shredding and event masking discussions from event sourcing practitioners (key-per-subject approach).
 
-Not independently verified: exact `KurrentDB.Client` signatures for `StreamRevision`/`Uuid` helpers in the pinned version; Marten namespace layout (`JasperFx.Events` vs `Marten.Events`), immutable `Apply` return types, metadata and multi-tenancy option names in the version you use; the `xid8` visibility pattern is a well-known technique but should be load-tested; Testcontainers settings for KurrentDB were not confirmed; `NpgsqlTransactionScope` and `AsTransaction` are illustrative helpers.
+Compile-checked against `KurrentDB.Client` 1.6.1 and EF Core/Npgsql 10.0.x (net10.0): `StreamState.StreamRevision(ulong)`, `Uuid.FromGuid`, `ResolvedEvent.OriginalEvent`, `OriginalEventNumber`, `FromAll.After`, `SubscribeToAll`, `StreamMessage.AllStreamCheckpointReached`, `Position.CommitPosition`/`PreparePosition`, `NpgsqlConnection`/`NpgsqlTransaction` checkpoint write. Not verified: the `OrderSummaryWriter.ApplyAsync` body (stub); Marten namespace layout (`JasperFx.Events` vs `Marten.Events`), immutable `Apply` return types, metadata and multi-tenancy option names in the version you use; the `xid8` visibility pattern is a well-known technique but should be load-tested; Testcontainers settings for KurrentDB were not confirmed.
 
 ## Related Skills
 

@@ -2,7 +2,7 @@
 | --- | --- |
 | name | wolverine-outbox-messaging |
 | description | Transactional outbox and inbox with WolverineFx on .NET 10: EF Core and PostgreSQL message storage, AutoApplyTransactions, IDbContextOutbox, static message handlers, cascading messages and OutgoingMessages, durable local queues, RabbitMQ transport, idempotent consumers, retry and dead-letter policies, scheduled messages, saga-lite workflows, multi-node durability agents, tracked-session testing, and comparison with MediatR. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | WolverineFx, WolverineFx.EntityFrameworkCore, WolverineFx.Postgresql, WolverineFx.RabbitMQ, Npgsql.EntityFrameworkCore.PostgreSQL, WolverineFx.RuntimeCompilation (6.0 and later) |
@@ -567,9 +567,9 @@ public sealed class OrderFulfillmentSaga : Saga
         return new CancelOrder(timeout.Id, "Fulfillment timed out");
     }
 
-    // A late message for a finished saga lands here instead of failing
-    public static void NotFound(PaymentCaptured message, ILogger<OrderFulfillmentSaga> logger) =>
-        logger.LogInformation("Saga {SagaId} already completed; ignoring PaymentCaptured", message.Id);
+    // A late message for a finished saga lands here instead of failing. No-op by design;
+    // Wolverine's built-in message logging already records that the message was handled.
+    public static void NotFound(PaymentCaptured message) { }
 
     private ShipOrder? CompleteIfReady()
     {
@@ -616,6 +616,23 @@ Operational notes:
 - A message database that cannot be reached pauses listeners; check the main store first when listeners are stopped.
 - Use `dotnet run -- describe` to print the resolved topology, endpoints, handlers, and durability settings.
 
+### Logging handlers
+
+Handlers and sagas do not inject `ILogger` to log "received", "handled", or "ignored". Wolverine already writes structured logs for every message it processes (envelope ID, message type, correlation, destination) and exposes the level per outcome as policy, which is the equivalent of a MediatR `LoggingBehavior`. Set it once at startup:
+
+```csharp
+builder.Host.UseWolverine(opts =>
+{
+    opts.Policies.LogMessageStarting(LogLevel.Debug);        // "starting" line: noisy, keep at Debug
+    opts.Policies.MessageSuccessLogLevel(LogLevel.Information);
+    opts.Policies.MessageExecutionLogLevel(LogLevel.Debug);  // execution detail per handler
+});
+```
+
+Override per message type where one is high-volume (heartbeats, projections) by setting `SuccessLogLevel` and `ProcessingLogLevel` on the handler chain from a static `Configure(HandlerChain chain)` method on the handler. Failures are not logged by handlers either: the error policies in [Retries, error queues, and dead letters](#retries-error-queues-and-dead-letters) retry, move to the dead-letter store, and log the exception once; alert on dead-letter growth.
+
+If a team needs an extra, application-specific line (for example, a business milestone), write it as a domain-meaningful message or metric, not as start/end noise. Scope and trace context come from the envelope and the `Wolverine` activity source, so there is no hand-written correlation scope.
+
 ### Observability
 
 Wolverine emits traces and metrics through OpenTelemetry sources named `Wolverine`. Envelopes carry the trace context, so a trace follows a message from the HTTP request through the outbox, the broker, and the consumer.
@@ -643,7 +660,7 @@ Alert on: age of the oldest unsent outbox row, dead-letter count, listener pause
 | Handler shape | Static methods, flexible signatures, method injection | `IRequestHandler<,>` class |
 | Messaging and brokers | Built in (RabbitMQ, Kafka, Azure Service Bus, SQS, and more) | None; add another library |
 | Outbox and inbox | Built in with EF Core and PostgreSQL, SQL Server, and others | None |
-| Cross-cutting behavior | Middleware compiled into generated handler code | `IPipelineBehavior<,>` at runtime |
+| Cross-cutting behavior | Middleware compiled into generated handler code; message logging as built-in policy | `IPipelineBehavior<,>` at runtime; logging is a behavior you write |
 | Retries, scheduling, sagas | Built in | None |
 | Cost model | Code generation; fewer allocations and no reflection at invocation | Runtime resolution through the container |
 | Licensing | MIT | Newer major versions use a commercial license for larger organizations (verify current terms) |
@@ -786,6 +803,7 @@ What to cover:
 10. Run schema migration (`db-apply`) before nodes start in production. Do not rely on auto-creation under concurrent rollout.
 11. Use `Solo` durability mode and an isolated schema in tests. Shared state across tests causes flakiness.
 12. Inject `TimeProvider`; do not call `DateTimeOffset.UtcNow` in handlers or sagas. Scheduled and timeout logic cannot be tested otherwise.
+13. Configure message logging once with the Wolverine logging policies. Handlers and sagas do not inject `ILogger` for received, handled, ignored, or failed lines.
 
 ## Anti-Patterns to Avoid
 
@@ -903,6 +921,7 @@ public sealed record PlaceOrder(Guid CustomerId, decimal QuotedPrice);
 10. Do not invent API names for deduplication or fault events. Confirm them against the documentation for the installed version.
 11. Do not hand-edit generated handler code. If it must be inspected, use `dotnet run -- codegen preview`.
 12. Do not return `Task<object>` or leak entities from handlers. Return small immutable message records.
+13. Do not add `ILogger<T>` to handlers or saga `NotFound` methods to log start, end, or "ignored". Use the logging policies; see Logging handlers.
 
 ## Prerequisites
 
@@ -918,9 +937,10 @@ public sealed record PlaceOrder(Guid CustomerId, decimal QuotedPrice);
 
 - Wolverine documentation: durable messaging, EF Core outbox and inbox, transactional middleware, cascading messages, error handling, dead-letter storage, idempotency, sagas, RabbitMQ listening and publishing, test automation, troubleshooting and leadership election, and the migration guide.
 - Jeremy Miller's Critter Stack material on the transactional outbox and why it matters, paraphrased.
+- Wolverine documentation, logging: built-in message logging, per-policy and per-chain log levels (`LogMessageStarting`, `MessageSuccessLogLevel`, `MessageExecutionLogLevel`, `HandlerChain.SuccessLogLevel`).
 - Microservices patterns on the transactional outbox and idempotent receiver (Chris Richardson), paraphrased.
 
-Not independently verified: exact signatures of `OutgoingMessages.Delay`, `PauseThenRequeue`, `Sequential()`, `ScheduleAsync(message, TimeSpan)`, `DisableAllExternalWolverineTransports`, and `HandlerChain.OnException`; names of serverless durability modes; table names inside the envelope schema; the 10-day dead-letter default and the 6.31 deduplication feature (taken from documentation that may have moved on); MediatR's current license terms.
+Not independently verified: exact names and defaults of the logging policy methods on the installed Wolverine version (`LogMessageStarting`, `MessageSuccessLogLevel`, `MessageExecutionLogLevel`, `HandlerChain.SuccessLogLevel`/`ProcessingLogLevel`) and whether the dead-letter path logs the exception once; exact signatures of `OutgoingMessages.Delay`, `PauseThenRequeue`, `Sequential()`, `ScheduleAsync(message, TimeSpan)`, `DisableAllExternalWolverineTransports`, and `HandlerChain.OnException`; names of serverless durability modes; table names inside the envelope schema; the 10-day dead-letter default and the 6.31 deduplication feature (taken from documentation that may have moved on); MediatR's current license terms.
 
 ## Related Skills
 

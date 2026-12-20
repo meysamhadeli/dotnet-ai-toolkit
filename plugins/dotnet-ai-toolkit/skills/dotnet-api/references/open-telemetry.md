@@ -2,7 +2,7 @@
 | --- | --- |
 | name | open-telemetry |
 | description | Application-side OpenTelemetry for .NET 10: SDK setup for traces, metrics and logs, ASP.NET Core, HttpClient, runtime, EF Core, Npgsql, gRPC and SqlClient instrumentation, OTLP export and environment variables, custom ActivitySource spans, W3C context propagation across message brokers, baggage, System.Diagnostics.Metrics instruments with IMeterFactory, semantic conventions, cardinality, sampling, exemplars, health checks, and tests with in-memory exporters. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol, OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.Http, OpenTelemetry.Instrumentation.Runtime, OpenTelemetry.Instrumentation.EntityFrameworkCore, Npgsql.OpenTelemetry, OpenTelemetry.Instrumentation.GrpcNetClient, OpenTelemetry.Instrumentation.SqlClient, OpenTelemetry.Exporter.Prometheus.AspNetCore, OpenTelemetry.Exporter.InMemory, Microsoft.Extensions.Diagnostics.Testing |

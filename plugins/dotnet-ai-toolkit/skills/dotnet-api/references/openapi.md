@@ -2,7 +2,7 @@
 | --- | --- |
 | name | openapi |
 | description | OpenAPI 3.1 document generation for ASP.NET Core .NET 10 with Microsoft.AspNetCore.OpenApi: endpoint metadata, XML comments, document, operation and schema transformers, JWT security schemes, multiple documents, build-time generation, and Scalar UI. Use when documenting or publishing an API contract. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.OpenApi, Scalar.AspNetCore, Microsoft.Extensions.ApiDescription.Server (optional) |
@@ -18,6 +18,7 @@ Version facts for .NET 10:
 
 - The default output is OpenAPI 3.1 with JSON Schema 2020-12. Set `OpenApiVersion` to fall back to 3.0 for older tooling.
 - The underlying `Microsoft.OpenApi` library moved to 2.0. Transformer code that used `Microsoft.OpenApi.Models` or `OpenApiString` must be updated, even when you stay on 3.0 output.
+- .NET 11 moves to `Microsoft.OpenApi` 3.x and makes OpenAPI 3.2 the default. Transformer code written for 2.x needs another update then (see the .NET 11 breaking change on `Microsoft.OpenApi` 3.x).
 - YAML output is available by mapping a route that ends in `.yaml`.
 - XML documentation comments feed descriptions through a source generator.
 

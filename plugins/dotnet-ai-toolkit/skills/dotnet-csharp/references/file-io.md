@@ -2,7 +2,7 @@
 | --- | --- |
 | name | file-io |
 | description | File and stream I/O in .NET 10: File, FileInfo, Path, Directory, FileStream options, RandomAccess, async and cancellation, StreamReader and StreamWriter, buffering, atomic writes with temporary files, file locking, and safe path handling against traversal. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | System.IO (shared framework), xunit |

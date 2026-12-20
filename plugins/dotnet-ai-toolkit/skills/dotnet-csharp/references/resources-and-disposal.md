@@ -2,7 +2,7 @@
 | --- | --- |
 | name | resources-and-disposal |
 | description | Resource management in C# 14 and .NET 10: IDisposable and IAsyncDisposable, using declarations, SafeHandle versus finalizers, disposal ownership in dependency injection, HttpClient lifetime with IHttpClientFactory, and retry and resilience for transient failures. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.Http.Resilience, Polly.Core, xunit |

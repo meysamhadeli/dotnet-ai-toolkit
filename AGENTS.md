@@ -19,7 +19,10 @@ repo root/
   plugins/dotnet-ai-toolkit/
     plugin.json                     Portable and Codex manifest (skills: ./skills/)
     .claude-plugin/plugin.json      Claude Code and Copilot manifest (lists ./skills/<root>)
-    README.md                       Plugin docs, skill index, install steps
+    evals/                          claude plugin eval suite
+      README.md                     coverage, run commands, how to add a case
+      cases/<name>/prompt.md        request plus tags and run settings
+      cases/<name>/graders/*.md     regex, tool_used, or llm rubric
     skills/
       <root>/                       One topic root per folder
         SKILL.md                    Router: frontmatter, routing table, scope
@@ -42,6 +45,7 @@ Current roots:
 | dotnet-devops | Aspire, CI/CD, Docker, Kubernetes, Helm, YARP, observability (Collector, Tempo, Loki, Grafana) |
 | dotnet-testing | Unit, integration, end-to-end tests |
 | dotnet-ai | Microsoft Agent Framework, Semantic Kernel, Microsoft.Extensions.AI, MCP, RAG |
+| dotnet-griffin | Griffin library: module registration, vertical-slice endpoints, CQRS pipeline behaviors, validation, problem details, domain events, DDD aggregates, EF Core write model, Mongo read model, EventStoreDB aggregates, Wolverine integration events, caching, JWT, OpenTelemetry, health checks, TestBase |
 
 Rules:
 - One concept per reference. Do not merge concepts to save files. Split a file that covers two topics.
@@ -51,19 +55,20 @@ Rules:
 
 Every reference uses this order:
 
-1. YAML-style frontmatter as a table: `| Field | Value |` with `name`, `description`, `version`, `language`, `framework`, `dependencies`, `source`. Bump `version` on every content change.
+1. YAML-style frontmatter as a table: `| Field | Value |` with `name`, `description`, `version`, `language`, `framework`, `dependencies`, `source`. All references share the plugin version; bump it on every release.
 2. `# Title`, then `## Overview`
 3. `## Quick Reference` (table)
 4. `## Structure`
 5. `## Templates` with the line "Illustrative template, not sample code." before code.
-6. `## Testing`
-7. `## Critical Rules` (numbered, short, imperative)
-8. `## Anti-Patterns` with `❌ WRONG` and `✅ CORRECT` pairs
-9. Optional `## Agent Gotchas` (mistakes agents commonly make)
-10. `## Prerequisites`
-11. `## Knowledge Sources` (official links, with dates or versions where relevant)
-12. `## Related Skills` (relative links)
-13. `## Additional Links`
+6. Optional `## Edge Cases` (source-verified behavior that belongs to neither Templates nor Testing)
+7. `## Testing`
+8. `## Critical Rules` (numbered, short, imperative)
+9. `## Anti-Patterns` with `❌ WRONG` and `✅ CORRECT` pairs
+10. Optional `## Agent Gotchas` (mistakes agents commonly make)
+11. `## Prerequisites`
+12. `## Knowledge Sources` (official links, with dates or versions where relevant)
+13. `## Related Skills` (relative links)
+14. `## Additional Links`
 
 Keep code comments to one short line, and only when the code cannot show the point on its own.
 
@@ -127,7 +132,11 @@ for b in broken:
     print(b)
 ```
 
-Run from the repository root: `python <script> plugins/dotnet-ai-toolkit/skills`. Expect `BROKEN: 0`. The last full run reported 76 files and 0 broken.
+Run from the repository root: `python <script> plugins/dotnet-ai-toolkit/skills`. Expect `BROKEN: 0`. The last full run reported 94 files and 0 broken.
+
+Eval check: `claude plugin validate plugins/dotnet-ai-toolkit` must pass. The eval suite lives under `plugins/dotnet-ai-toolkit/evals/`; see its `README.md` for run commands. When guidance in a root changes, add or adjust a case under `evals/cases/<name>/` (`prompt.md` plus `graders/*.md`). Paid eval runs are not part of `ci.yml`: `.github/workflows/evals.yml` runs the full suite on manual dispatch and `.github/workflows/evals-pr.yml` runs the routing cases on pull requests. Both need the `ANTHROPIC_API_KEY` secret and skip without it.
+
+Structure check: all 87 reference files and 7 `SKILL.md` files are covered by that count. For each touched reference, assert an even count from `grep -c '^```' <file>`, one `| version |` row, and no non-ASCII text outside the box-drawing arrows and the `❌`/`✅` markers.
 
 Frontmatter check: each reference has `name`, `version`, and `source` rows. Grep for them across `skills/**/references/*.md`.
 
@@ -135,15 +144,17 @@ Frontmatter check: each reference has `name`, `version`, and `source` rows. Grep
 
 Track these in the next research pass. Do not treat them as verified.
 
-- `dotnet-devops/references/aspire.md`: done in 3.1.0. `Aspire.AppHost.Sdk/13.0.0` project form and file-based `#:sdk`/`#:package` form verified on Learn. Still unverified: `PublishWithContainerFiles`, the exact 13.5.x package versions on NuGet, and `WaitFor` health-gating notes.
+- `dotnet-devops/references/aspire.md`: 1.2.0. Verified: `aspire deploy` preview flag, `aspire publish -o` and `--environment` defaults, `Aspire.AppHost.Sdk/13.0.0`, single-file AppHost support. Still unverified: `AddDockerComposeEnvironment` and `AddAzureContainerAppEnvironment` names, artifact formats, the testing-builder member names, the 13.5.x package versions on NuGet, and `WaitFor` health-gating notes.
 - `dotnet-devops/references/ci-cd.md`: done in 3.1.0. `-t:PublishContainer` step added. `aspire publish` left as a verify-first note; its options are not confirmed.
 - `dotnet-devops/references/docker.md`: done in 3.1.0. `ContainerRuntimeIdentifiers` multi-arch verified (SDK 8.0.405, 9.0.102). SDK publish default covered by the existing section.
-- `dotnet-devops/references/helm.md`: done in 3.1.0. `--atomic` is absent from Helm 4.3.3 (`helm install`/`upgrade` docs); use `--rollback-on-failure`. `--cleanup-on-fail` exists on `upgrade` only; not added.
+- `dotnet-devops/references/helm.md`: 1.2.0. Verified on helm.sh: `--rollback-on-failure`, `--wait` strategies (`watcher`, `hookOnly`, `legacy`). `--atomic` deprecation and Helm 5 removal from secondary sources. The schema `$ref` security claim is still unverified.
 - `dotnet-devops/references/kubernetes.md`: done in 3.1.0. Default-deny NetworkPolicy and `restricted` PSA namespace label added. The `restricted` profile is confirmed on kubernetes.io.
-- `dotnet-devops/references/yarp.md`: done in 1.1.0. `UsePassiveHealthChecks` is an `IReverseProxyApplicationBuilder` extension, and the default `MapReverseProxy()` includes passive checks. Policy names `ConsecutiveFailures` and `TransportFailureRate` verified in YARP 2.2.0.
-- `dotnet-api/references/middleware.md`: not re-verified against live docs.
-- `dotnet-api/references/minimal-api-endpoint.md`: `public partial class Program { }` now matches the Learn sample in all `Program` references (also api-controller, grpc, integration-testing, monolith, modular-monolith, vertical-slice). The OpenAPI 3.1 statement is still unverified.
+- `dotnet-devops/references/yarp.md`: 1.2.0. Passive options, the parameterless `MapReverseProxy()` including passive checks, and the pipeline method names (`UseSessionAffinity`, `UseLoadBalancing`, `UsePassiveHealthChecks`) verified on Learn. Policy names `ConsecutiveFailures` and `TransportFailureRate` verified in YARP 2.2.0.
+- `dotnet-api/references/middleware.md`: 1.1.0. `IMiddleware` activation and scope rules verified on Learn. The `Map` prefix-stripping behavior is still unverified.
+- `dotnet-api/references/minimal-api-endpoint.md`: `public partial class Program { }` matches the Learn sample in all `Program` references. The OpenAPI 3.1 default for .NET 10 is verified on Learn. The cookie-auth redirect rule for typed-result endpoints is still unverified.
 - `dotnet-software-architecture/references/repository.md`: `Includes` now uses `Func<IQueryable<T>, IQueryable<T>>`, because `Include` needs a typed `Expression<Func<TEntity, TProperty>>`. Compile check still pending.
+- Logging via pipeline (cqrs 1.1.0, vertical-slice, clean-architecture, event-driven, masstransit, wolverine, modular-monolith, `dotnet-api` logging and mediatr): the single `LoggingBehavior` in `cqrs.md` replaces per-feature log classes and handler `ILogger`. Still unverified: `[LoggerMessage]` in a generic partial class with an explicit `ILogger` field; MassTransit `UseConsumeFilter(typeof(...<>), context)` signature and order relative to retry and outbox; `ConsumeContext.GetRetryAttempt()`; Wolverine logging policy method names (`LogMessageStarting`, `MessageSuccessLogLevel`, `MessageExecutionLogLevel`, `HandlerChain.SuccessLogLevel`); `DetectChanges` effect of handlers invoked from a `SavingChanges` interceptor.
+- dotnet-griffin: 18 references, all version rows and plugin at 1.1.0. Every reference was re-verified against the local Griffin source (`c:\Users\Pc\Desktop\griffin\src`) and expanded to the 369 to 460 line benchmark; each carries an `## Edge Cases` section and cites the four Griffin repositories (`booking-microservices`, `booking-modular-monolith`, `booking-monolith`, `griffin`). Settled from source: `Log`, `Caching`, `Validation`, `ProblemDetails`, `HealthCheck`, `Mongo`, `EFCore`, `Wolverine`, `EventStoreDB`, `OpenApi`, `Jwt`, `TestBase`, `Web` APIs (behavior methods, registration order, options defaults, container setup, checkpoint stream, `SecuritySchemeDocumentTransformer` schemes, `Griffin.Jwt` package versions). Remaining unverified are runtime-only because Docker Desktop was not running (container startup, span names, HTTP status output, RabbitMQ health check across mapped ports) plus unread modules: Polly and Utils. `AddCustomMediatR` is absent from the local source but appears in sample code; the reference marks it unverified. `NewApiVersionSet` builder shape and the Asp.Versioning package version remain unchecked against the installed package. `CachingBehavior` passes `TimeOfDay` to `SetAsync` (read from source); the runtime lifetime it produces is unverified.
 
 ## 9. Change checklist
 
@@ -153,5 +164,6 @@ Before finishing a change:
 2. Sources recorded in frontmatter and Knowledge Sources.
 3. Unverified facts marked.
 4. Router row and `README.md` row updated if a file or root was added.
-5. Link check returns `BROKEN: 0`.
+5. Link check returns `BROKEN: 0`, fences are even, and each touched reference has one `version` row.
 6. Known open items updated if one was resolved or added.
+7. Eval case added or updated under `plugins/dotnet-ai-toolkit/evals/cases/` when skill guidance changed.

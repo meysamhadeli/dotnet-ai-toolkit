@@ -1,12 +1,12 @@
 | Field | Value |
 | --- | --- |
 | name | clean-architecture |
-| description | Clean Architecture for .NET 10 and C# 14: Domain, Application, Infrastructure and Presentation projects with inward-only dependencies, ports and adapters, per-layer DI, Result pattern, EF Core isolation, decorators for cross-cutting concerns, NetArchTest architecture tests, per-layer testing, and a comparison with vertical slices. |
-| version | 1.0.0 |
+| description | Clean Architecture for .NET 10 and C# 14: Domain, Application, Infrastructure and Presentation projects with inward-only dependencies, ports and adapters, per-layer DI, Result pattern, EF Core isolation, MediatR pipeline behaviors (logging, validation) for cross-cutting concerns, NetArchTest architecture tests, per-layer testing, and a comparison with vertical slices. |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
-| dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, FluentValidation, Scrutor, Microsoft.Extensions.Http.Resilience, NetArchTest.Rules, xunit |
-| source | Robert C. Martin (The Clean Architecture); Microsoft Learn - Common web application architectures, Architectural principles; Jason Taylor and Steve Smith (Ardalis) templates; Milan Jovanovic on architecture tests; paraphrased guidance |
+| dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, MediatR, FluentValidation, Microsoft.Extensions.Http.Resilience, NetArchTest.Rules, Microsoft.Extensions.Diagnostics.Testing, xunit |
+| source | Robert C. Martin (The Clean Architecture); Microsoft Learn - Common web application architectures, Architectural principles; Jason Taylor and Steve Smith (Ardalis) templates; Milan Jovanovic (MediatR pipeline behaviors); meysamhadeli (booking-monolith, booking-modular-monolith); paraphrased guidance |
 
 # Clean Architecture
 
@@ -17,7 +17,7 @@ Clean Architecture arranges code as concentric rings: business rules in the cent
 In .NET the rings become four projects:
 
 - **Domain**: entities, value objects, aggregates, domain events, domain errors. BCL only.
-- **Application**: use cases (commands, queries), ports, DTOs, validation, decorators. References Domain.
+- **Application**: use cases (commands, queries), ports, DTOs, validation, pipeline behaviors. References Domain.
 - **Infrastructure**: EF Core, HTTP clients, messaging, system clock. References Application. Implements ports.
 - **Presentation**: endpoints, workers, composition root. References Application, and Infrastructure only to call its DI extension.
 
@@ -51,7 +51,7 @@ Microsoft's guidance describes the same shape as an Application Core that Infras
 | Complex read screens | Query port returning a projection | No aggregate loading just to map |
 | Expected business failure | `Result<T>` with typed `Error` | Failures are values, not exceptions |
 | Unexpected failure | Exception + `IExceptionHandler` | See [problem-details](../../dotnet-api/references/problem-details.md) |
-| Logging, validation, transactions | Decorators around handlers | One place, handlers stay clean |
+| Logging, validation, transactions | MediatR pipeline behaviors in Application | One place, handlers stay clean and never log start/end |
 | Prove layers hold in CI | NetArchTest tests | Catches namespace leaks references miss |
 | Several bounded contexts | One stack per module | See [modular-monolith](modular-monolith.md) |
 
@@ -60,7 +60,7 @@ Microsoft's guidance describes the same shape as an Application Core that Infras
 | Layer | Contains | May reference | Must not reference |
 | --- | --- | --- | --- |
 | Domain | Entities, value objects, events, errors | BCL | EF Core, ASP.NET Core, any I/O package |
-| Application | Handlers, ports, validators, decorators | Domain | Infrastructure, Presentation, EF Core, `HttpContext` |
+| Application | Handlers, ports, validators, pipeline behaviors | Domain, MediatR | Infrastructure, Presentation, EF Core, `HttpContext` |
 | Infrastructure | `DbContext`, adapters, options, jobs | Application | Presentation |
 | Presentation | Endpoints, contracts, composition root | Application, Infrastructure (DI call) | Domain internals when avoidable |
 
@@ -208,7 +208,7 @@ Expected business outcomes are values. The implicit conversion from `Error` keep
 ```csharp
 namespace Ordering.Domain.Abstractions;
 
-public enum ErrorType { Failure, Validation, NotFound, Conflict }
+public enum ErrorType { Failure, Validation, NotFound, Conflict, Forbidden }
 
 public sealed record Error(string Code, string Description, ErrorType Type)
 {
@@ -217,9 +217,10 @@ public sealed record Error(string Code, string Description, ErrorType Type)
     public static Error Validation(string code, string text) => new(code, text, ErrorType.Validation);
     public static Error NotFound(string code, string text) => new(code, text, ErrorType.NotFound);
     public static Error Conflict(string code, string text) => new(code, text, ErrorType.Conflict);
+    public static Error Forbidden(string code, string text) => new(code, text, ErrorType.Forbidden);
 }
 
-public class Result
+public class Result : IResultOutcome
 {
     protected Result(bool isSuccess, Error error)
     {
@@ -231,9 +232,17 @@ public class Result
     public bool IsSuccess { get; }
     public bool IsFailure => !IsSuccess;
     public Error Error { get; }
+    Error? IResultOutcome.ErrorOrNull => IsFailure ? Error : null;
 
     public static Result Success() => new(true, Error.None);
     public static implicit operator Result(Error error) => new(false, error);
+}
+
+// Lets Application behaviors read any outcome without knowing T. BCL only, so Domain stays pure.
+public interface IResultOutcome
+{
+    bool IsSuccess { get; }
+    Error? ErrorOrNull { get; }
 }
 
 public sealed class Result<T> : Result
@@ -251,23 +260,21 @@ public sealed class Result<T> : Result
 
 ### Application: ports and handler abstractions
 
-Ports are declared by the layer that needs them, in that layer's vocabulary. A mediator library ([mediatr](../../dotnet-api/references/mediatr.md)) can replace these handler interfaces; the layering is identical. The write side uses an aggregate repository ([repository](repository.md)); the read side uses a projection port, which is CQRS at the port level ([cqrs](cqrs.md)).
+Ports are declared by the layer that needs them, in that layer's vocabulary. Application uses MediatR as its use-case dispatcher: commands and queries are `IRequest<Result<T>>`, so every use case runs through one pipeline where behaviors apply logging, validation, and the rest. MediatR is a dependency of Application only (Domain stays BCL-only), and the thin `ICommand`/`IQuery` interfaces keep handler signatures short. See [mediatr](../../dotnet-api/references/mediatr.md) for the license note and [cqrs](cqrs.md) for the Result and behavior set. The write side uses an aggregate repository ([repository](repository.md)); the read side uses a projection port, which is CQRS at the port level.
 
 ```csharp
 namespace Ordering.Application.Abstractions;
 
-public interface ICommand<TResponse> { }
-public interface IQuery<TResponse> { }
+public interface ICommandMarker;   // lets behaviors target commands only
 
-public interface ICommandHandler<in TCommand, TResponse> where TCommand : ICommand<TResponse>
-{
-    Task<Result<TResponse>> Handle(TCommand command, CancellationToken ct);
-}
+public interface ICommand<TResponse> : IRequest<Result<TResponse>>, ICommandMarker;
+public interface IQuery<TResponse> : IRequest<Result<TResponse>>;
 
-public interface IQueryHandler<in TQuery, TResponse> where TQuery : IQuery<TResponse>
-{
-    Task<Result<TResponse>> Handle(TQuery query, CancellationToken ct);
-}
+public interface ICommandHandler<in TCommand, TResponse> : IRequestHandler<TCommand, Result<TResponse>>
+    where TCommand : ICommand<TResponse>;
+
+public interface IQueryHandler<in TQuery, TResponse> : IRequestHandler<TQuery, Result<TResponse>>
+    where TQuery : IQuery<TResponse>;
 
 public interface IUnitOfWork { Task<int> SaveChangesAsync(CancellationToken ct = default); }
 
@@ -285,7 +292,7 @@ public interface IPaymentGateway
 }
 ```
 
-### Application: use case and decorators
+### Application: use case and pipeline behaviors
 
 ```csharp
 namespace Ordering.Application.Orders.PlaceOrder;
@@ -344,7 +351,7 @@ internal sealed class GetOrderHandler(IOrderReadStore store) : IQueryHandler<Get
 }
 ```
 
-Decorators add cross-cutting behaviour without touching handlers. Validation failures throw an application exception that the exception handler maps to a 400; this keeps `Result<T>` construction simple.
+Behaviors add cross-cutting work without touching handlers. They live in `Application/Behaviors` and wrap every use case. Order matters: logging outermost so it sees validation failures and faults too, then validation. A handler contains business orchestration only: it injects ports and `TimeProvider`, never `ILogger` for start/end messages. Validation failures throw an application exception that the exception handler maps to a 400; this keeps `Result<T>` construction simple.
 
 ```csharp
 namespace Ordering.Application.Behaviors;
@@ -355,27 +362,41 @@ public sealed class RequestValidationException(IReadOnlyDictionary<string, strin
     public IReadOnlyDictionary<string, string[]> Errors { get; } = errors;
 }
 
-internal sealed class ValidationDecorator<TCommand, TResponse>(
-    ICommandHandler<TCommand, TResponse> inner,
-    IEnumerable<IValidator<TCommand>> validators) : ICommandHandler<TCommand, TResponse>
-    where TCommand : ICommand<TResponse>
+internal sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidator<TRequest>> validators)
+    : IPipelineBehavior<TRequest, TResponse>
+    where TRequest : notnull
 {
-    public async Task<Result<TResponse>> Handle(TCommand command, CancellationToken ct)
+    public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct)
     {
-        var results = await Task.WhenAll(validators.Select(v => v.ValidateAsync(command, ct)));
+        if (!validators.Any()) return await next(ct);
+
+        var context = new ValidationContext<TRequest>(request);
+        var results = await Task.WhenAll(validators.Select(v => v.ValidateAsync(context, ct)));
         var failures = results.SelectMany(r => r.Errors)
             .GroupBy(f => f.PropertyName)
             .ToDictionary(g => g.Key, g => g.Select(f => f.ErrorMessage).ToArray());
 
         if (failures.Count > 0) throw new RequestValidationException(failures);
-        return await inner.Handle(command, ct);
+        return await next(ct);
     }
 }
 ```
 
+`LoggingBehavior<TRequest, TResponse>` sits in the same folder with the canonical body from [cqrs](cqrs.md#pipeline-behaviors). It needs only `ILogger`, `TimeProvider`, MediatR, and the Domain `IResultOutcome`, so it respects the dependency rule. It opens a scope (`UseCase`, `UseCaseKind`), maps `ErrorType` to a level (validation and not-found `Information`, conflict and forbidden `Warning`, failure `Error`), logs the error code but never the description or payload, and logs a thrown exception once before rethrowing. Because validation here signals failure by exception, the logging behavior needs one extra clause ahead of the generic `catch (Exception)`, so a bad request is not recorded as a fault:
+
+```csharp
+catch (RequestValidationException ex)
+{
+    ValidationRejected(UseCase, ex.Errors.Count, _clock.GetElapsedTime(start).TotalMilliseconds);   // Information, field count only
+    throw;
+}
+```
+
+The log carries the number of invalid fields, not the field values or messages. Teams that prefer validation as a `Result` failure can follow the `IResultFactory` approach in [cqrs](cqrs.md), after which this clause is unnecessary.
+
 ### Per-layer DI wiring
 
-Each layer exposes one extension method; the host calls them and nothing else crosses layers. The last `Decorate` call is the outermost wrapper.
+Each layer exposes one extension method; the host calls them and nothing else crosses layers. Behaviors run in registration order: the first `AddOpenBehavior` is the outermost.
 
 ```csharp
 namespace Ordering.Application;
@@ -386,13 +407,13 @@ public static class DependencyInjection
     {
         var assembly = typeof(DependencyInjection).Assembly;
 
-        services.Scan(scan => scan.FromAssemblies(assembly)
-            .AddClasses(c => c.AssignableTo(typeof(ICommandHandler<,>)).Where(t => !t.IsGenericTypeDefinition), publicOnly: false)
-                .AsImplementedInterfaces().WithScopedLifetime()
-            .AddClasses(c => c.AssignableTo(typeof(IQueryHandler<,>)).Where(t => !t.IsGenericTypeDefinition), publicOnly: false)
-                .AsImplementedInterfaces().WithScopedLifetime());
+        services.AddMediatR(cfg =>
+        {
+            cfg.RegisterServicesFromAssembly(assembly);               // finds internal handlers too
+            cfg.AddOpenBehavior(typeof(LoggingBehavior<,>));          // outermost
+            cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+        });
 
-        services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationDecorator<,>));
         services.AddValidatorsFromAssembly(assembly, includeInternalTypes: true);
         return services;
     }
@@ -512,22 +533,22 @@ public static class OrderEndpoints
     }
 
     private static async Task<Results<Created<PlaceOrderResponse>, ProblemHttpResult>> PlaceOrder(
-        PlaceOrderRequest request, ICommandHandler<PlaceOrderCommand, Guid> handler, CancellationToken ct)
+        PlaceOrderRequest request, ISender sender, CancellationToken ct)
     {
         var command = new PlaceOrderCommand(
             request.CustomerId,
             [.. request.Lines.Select(l => new PlaceOrderLine(l.ProductId, l.ProductName, l.UnitPrice, l.Quantity))]);
 
-        var result = await handler.Handle(command, ct);
+        var result = await sender.Send(command, ct);
         return result.IsSuccess
             ? TypedResults.Created($"/api/v1/orders/{result.Value}", new PlaceOrderResponse(result.Value))
             : result.Error.ToProblem();
     }
 
     private static async Task<Results<Ok<OrderDetailsResponse>, ProblemHttpResult>> GetOrder(
-        Guid id, IQueryHandler<GetOrderQuery, OrderDetailsResponse> handler, CancellationToken ct)
+        Guid id, ISender sender, CancellationToken ct)
     {
-        var result = await handler.Handle(new GetOrderQuery(id), ct);
+        var result = await sender.Send(new GetOrderQuery(id), ct);
         return result.IsSuccess ? TypedResults.Ok(result.Value) : result.Error.ToProblem();
     }
 }
@@ -545,6 +566,7 @@ public static class ResultExtensions
         {
             ErrorType.NotFound => StatusCodes.Status404NotFound,
             ErrorType.Conflict => StatusCodes.Status409Conflict,
+            ErrorType.Forbidden => StatusCodes.Status403Forbidden,
             ErrorType.Validation => StatusCodes.Status400BadRequest,
             _ => StatusCodes.Status500InternalServerError,
         });
@@ -557,10 +579,10 @@ public static class ResultExtensions
 
 | Concern | Layer and mechanism |
 | --- | --- |
-| Validation, use-case logging | Application decorators |
+| Validation, use-case logging | Application pipeline behaviors (`ValidationBehavior`, `LoggingBehavior`) |
 | Transactions | `IUnitOfWork.SaveChangesAsync`; one aggregate per transaction |
 | AuthN/AuthZ | Presentation; pass identity inward through an `ICurrentUser` port |
-| Caching | Decorator on a query handler, or an adapter behind a port |
+| Caching | Inside the query handler (cache the DTO) or an adapter behind a port |
 | Retries, timeouts | Resilience handler on the adapter's `HttpClient` |
 | Telemetry | Infrastructure and Presentation; Application emits no vendor types |
 
@@ -664,9 +686,11 @@ public async Task Invalid_quantity_returns_error_and_saves_nothing()
 
 `TestContext.Current.CancellationToken` is the xUnit v3 pattern; with v2 use `CancellationToken.None`.
 
+**Application: behaviors once.** Test `LoggingBehavior` and `ValidationBehavior` in isolation with `FakeLogger<T>` (`Microsoft.Extensions.Diagnostics.Testing`): assert level, error code, and that no payload text appears for each outcome. See the sample in [cqrs](cqrs.md#logging-behavior-test). Handler tests then need no logger.
+
 **Infrastructure: real database.** Round-trip an aggregate with owned lines against a Testcontainers PostgreSQL instance and assert the read projection. The EF in-memory provider hides mapping and relational bugs.
 
-**Presentation: full pipeline.** `WebApplicationFactory<Program>` exercises routing, auth, serialization, decorators, and `ProblemDetails`. Replace only true externals (payment gateway) and assert `application/problem+json` bodies for failures.
+**Presentation: full pipeline.** `WebApplicationFactory<Program>` exercises routing, auth, serialization, pipeline behaviors, and `ProblemDetails`. Replace only true externals (payment gateway) and assert `application/problem+json` bodies for failures.
 
 ## Clean Architecture versus Vertical Slices
 
@@ -695,6 +719,7 @@ They combine well: keep Domain as a protected core, group Application and Presen
 10. Handlers and adapters are `internal`; expose commands, queries, responses, and the DI extension.
 11. Enforce twice: project references at compile time, architecture tests for namespaces and conventions.
 12. Do not add a layer to satisfy a diagram; simplify a feature whose layer only forwards calls.
+13. Cross-cutting use-case concerns (logging, validation) are MediatR pipeline behaviors in Application, registered once. Handlers, validators, and endpoints do not log start, end, or failure of a use case, and there are no per-feature log classes. Logging order: outermost.
 
 ## Anti-Patterns to Avoid
 
@@ -709,8 +734,14 @@ public sealed class Order : Entity<OrderId> { private Order() { } }
 // ❌ WRONG: endpoint takes the DbContext and skips the use case
 app.MapPost("/orders", async (PlaceOrderRequest r, OrderingDbContext db) => { db.Orders.Add(/* ... */); await db.SaveChangesAsync(); });
 
-// ✅ CORRECT: endpoint delegates to an Application handler
-app.MapPost("/orders", (PlaceOrderRequest r, ICommandHandler<PlaceOrderCommand, Guid> h, CancellationToken ct) => h.Handle(Map(r), ct));
+// ✅ CORRECT: endpoint delegates to an Application use case through the pipeline
+app.MapPost("/orders", (PlaceOrderRequest r, ISender sender, CancellationToken ct) => sender.Send(Map(r), ct));
+
+// ❌ WRONG: handler logs its own start and end, so behavior differs per handler and payloads leak
+internal sealed class PlaceOrderHandler(IOrderRepository orders, IUnitOfWork uow, ILogger<PlaceOrderHandler> logger) { }
+
+// ✅ CORRECT: handler has only ports; LoggingBehavior logs every use case the same way
+internal sealed class PlaceOrderHandler(IOrderRepository orders, IUnitOfWork uow, TimeProvider time) { }
 
 // ❌ WRONG: handler returns the persistence model, leaking EF types and navigations
 public Task<Order> Handle(GetOrderQuery q, CancellationToken ct) => db.Orders.Include(o => o.Lines).FirstAsync(o => o.Id == new OrderId(q.OrderId), ct);
@@ -770,19 +801,21 @@ internal sealed class PayOrderHandler(IPaymentGateway gateway) { }
 2. Agents add `Microsoft.EntityFrameworkCore` to Application for `Include` or `ToListAsync`. Move the query behind a port.
 3. Agents return `IResult` or `IActionResult` from handlers. Handlers return `Result<T>`; Presentation maps it.
 5. Agents wrap `DbContext` in a generic `IRepository<T>` and call it Clean. Prefer aggregate repositories and projection ports ([repository](repository.md)).
-6. Agents register decorators in the wrong order; the last `Decorate` is outermost.
+6. Agents register behaviors in the wrong order; the first `AddOpenBehavior` is outermost, so register logging first.
 7. Agents add an interface per class or make handlers `public` for tests. Interfaces belong on boundaries; use `InternalsVisibleTo`.
 9. Agents publish domain events before `SaveChanges` and then the save fails. Dispatch after commit or use an outbox.
 10. Agents write architecture tests that pass vacuously (wrong namespace, empty set). Assert non-empty sets and watch the test fail once on a deliberate violation.
 11. Agents put `HttpContext` or `ClaimsPrincipal` in commands. Pass a `UserId` or an `ICurrentUser` port.
+12. Agents inject `ILogger<T>` into every handler and write "Handling X" / "Handled X" lines, or create a log class per feature. Move it to `LoggingBehavior`; a handler logs only what no outcome can express.
+13. Agents use Scrutor `Decorate` for cross-cutting even when MediatR is already the dispatcher. Use pipeline behaviors; decorators are for a mediator-free design, see [cqrs](cqrs.md).
 
 ## Prerequisites
 
 - .NET 10 SDK and C# 14 (`net10.0`)
 - `Microsoft.EntityFrameworkCore`, `Npgsql.EntityFrameworkCore.PostgreSQL` 10.x (Infrastructure)
-- `FluentValidation.DependencyInjectionExtensions`, `Scrutor` (Application; Scrutor optional, explicit registration works)
+- `MediatR` 12.5.x or 13+ with a license decision (Application), `FluentValidation.DependencyInjectionExtensions`
 - `Microsoft.Extensions.Http.Resilience` (Infrastructure)
-- `NetArchTest.Rules` 1.3.x and `Microsoft.Extensions.TimeProvider.Testing` (tests)
+- `NetArchTest.Rules` 1.3.x, `Microsoft.Extensions.TimeProvider.Testing`, and `Microsoft.Extensions.Diagnostics.Testing` (tests)
 - Central package management and `TreatWarningsAsErrors` in `Directory.Build.props`
 
 ## Knowledge Sources
@@ -790,11 +823,12 @@ internal sealed class PayOrderHandler(IPaymentGateway gateway) { }
 - Robert C. Martin, "The Clean Architecture": rings and the dependency rule.
 - Microsoft Learn, "Common web application architectures" and "Architectural principles": Application Core, Infrastructure and UI depending on it, dependency inversion.
 - Steve Smith (Ardalis) Clean Architecture template and its dependency-rule docs (NsDepCop rules per layer and feature).
-- Jason Taylor Clean Architecture template: Application-centred layout.
-- Milan Jovanovic, architecture tests: Domain, Application, Infrastructure rules as unit tests; `NetArchTest.Rules` scans imported namespaces.
+- Jason Taylor Clean Architecture template: Application-centred layout, MediatR with pipeline behaviors for logging, validation, and performance in Application.
+- Milan Jovanovic: MediatR pipeline behaviors in a Clean Architecture solution (outermost logging behavior that reads the `Result`).
+- meysamhadeli/booking-monolith: layered Domain, Application, Infrastructure structure (architecture-test rules unverified against the repo).
 - Kamil Grzybek, architecture enforcement: static analysis, architecture tests, and code review as layered controls.
 
-Not independently verified: Scrutor `Decorate` with open generics and the `Where(t => !t.IsGenericTypeDefinition)` filter; NetArchTest `NotBePublic`, `BeSealed`, `DoNotHaveNameEndingWith` predicate names; EF Core 10 owned-collection mapping with a shadow key as written; xUnit v3 `TestContext.Current`.
+Not independently verified: MediatR scanning of `internal` handler types on the current release; the explicit interface implementation of `IResultOutcome` on `Result`; NetArchTest `NotBePublic`, `BeSealed`, `DoNotHaveNameEndingWith` predicate names; EF Core 10 owned-collection mapping with a shadow key as written; xUnit v3 `TestContext.Current`.
 
 ## Related Skills
 
@@ -812,5 +846,5 @@ Not independently verified: Scrutor `Decorate` with open generics and the `Where
 - [Ardalis Clean Architecture template](https://github.com/ardalis/CleanArchitecture)
 - [Ardalis: Enforcing dependency rules](https://cleanarchitecture.ardalis.com/dependency-rules)
 - [Jason Taylor Clean Architecture template](https://github.com/jasontaylordev/CleanArchitecture)
-- [Milan Jovanovic: Architecture tests with NetArchTest](https://www.milanjovanovic.tech/blog/enforcing-software-architecture-with-architecture-tests)
+- [meysamhadeli/booking-monolith](https://github.com/meysamhadeli/booking-monolith)
 - [NetArchTest.Rules on NuGet](https://www.nuget.org/packages/NetArchTest.Rules)

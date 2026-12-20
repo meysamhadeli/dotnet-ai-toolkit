@@ -2,7 +2,7 @@
 | --- | --- |
 | name | async-programming |
 | description | Asynchronous programming in C# 14 and .NET 10: async/await mechanics, Task versus ValueTask, ConfigureAwait, cancellation tokens and TimeProvider timeouts, Task.WhenAll/WhenAny/WhenEach, Parallel.ForEachAsync and SemaphoreSlim throttling, Channels, IAsyncEnumerable, PeriodicTimer, BackgroundService, AsyncLocal, thread pool starvation, and testing with FakeTimeProvider. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.Hosting, Microsoft.Extensions.TimeProvider.Testing, System.Threading.Channels (in the shared framework), xunit |

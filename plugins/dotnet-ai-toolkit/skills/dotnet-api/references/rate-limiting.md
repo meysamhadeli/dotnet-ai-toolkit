@@ -2,7 +2,7 @@
 | --- | --- |
 | name | rate-limiting |
 | description | Built-in rate limiting for ASP.NET Core .NET 10: fixed window, sliding window, token bucket, and concurrency limiters, partition keys, global and per-endpoint policies, 429 with Retry-After and problem details, proxy IP handling, distributed caveats, and tests. Use when protecting endpoints from abuse or overload. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.RateLimiting (shared framework), Microsoft.AspNetCore.TestHost (tests) |

@@ -2,7 +2,7 @@
 | --- | --- |
 | name | modern-csharp-features |
 | description | Modern C# language features through C# 13 and C# 14 on .NET 10: params collections, lock object, collection expressions, primary constructors, field keyword, null-conditional assignment, extension members, partial properties, implicit span conversions, and first-class span usage, with guidance on when each helps. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | xunit |
@@ -116,10 +116,10 @@ Do not combine `field` with an explicitly declared field of the same name; the c
 
 ```csharp
 customer?.Address = await addresses.LoadAsync(customerId, ct);
-order?.Status ??= OrderStatus.Pending;
+order?.Notes ??= "pending";
 ```
 
-The right side is evaluated only when the receiver is not null. Use it for side effects you would otherwise guard with an `if`.
+The right side is evaluated only when the receiver is not null. Use it for side effects you would otherwise guard with an `if`. Works on reference-type targets; `++` and `--` are not allowed.
 
 ## Extension Members (C# 14)
 
@@ -141,7 +141,7 @@ Keep extension members in `static` classes under the namespace that consumers im
 
 ## Implicit Span Conversions (C# 14)
 
-Arrays and `List<T>` convert implicitly to `Span<T>` and `ReadOnlySpan<T>` in more places, so APIs that take spans accept collections without `AsSpan()` calls. Do not add `AsSpan()` where the conversion already applies; the call is redundant.
+Arrays, `Span<T>`, `ReadOnlySpan<T>`, and `string` (to `ReadOnlySpan<char>`) convert implicitly in more places: as extension receivers, in generic inference, and composed with other conversions. `List<T>` has no implicit span conversion; call `CollectionsMarshal.AsSpan` or `AsSpan()` on arrays and spans only where needed.
 
 ## Anti-Patterns to Avoid
 
@@ -161,12 +161,12 @@ public static string Join(params ReadOnlySpan<string> parts) => string.Join('/',
 // ❌ WRONG: rewriting working code only for new syntax
 // ✅ CORRECT: change code when it becomes clearer, not for novelty
 
-// ❌ WRONG: backing field and field keyword conflict
+// ❌ WRONG: explicit backing field duplicates the state the field keyword already owns
 private string _name = "";
 public string Name { get => field; set => field = value; }
 
-// ✅ CORRECT: use the field keyword alone, or the explicit field alone
-public string Name { get; set; } = "";
+// ✅ CORRECT: use the field keyword alone
+public string Name { get => field; set => field = value; } = "";
 ```
 
 ## Agent Gotchas
@@ -175,7 +175,7 @@ public string Name { get; set; } = "";
 2. Agents assume `params` only accepts arrays; C# 13 accepts spans and collection types.
 3. Agents add `AsSpan()` everywhere; C# 14 converts implicitly in many cases.
 4. Agents treat primary-constructor parameters as mutable fields.
-5. Agents use `field` alongside a declared backing field of the same name.
+5. Agents keep an explicit `_name` backing field next to a `field`-keyword property, duplicating state.
 6. Agents rewrite stable code to newer syntax with no clarity gain.
 
 ## Prerequisites
@@ -185,7 +185,7 @@ public string Name { get; set; } = "";
 
 ## Knowledge Sources
 
-Paraphrased from Microsoft Learn: "What's new in C# 13", "What's new in C# 14", and "The lock statement". The exact rules for extension blocks and implicit span conversions are not verified here; confirm with the compiler you install.
+Paraphrased from Microsoft Learn: "What's new in C# 13", "What's new in C# 14", and "The lock statement". Implicit span conversion scope verified on Learn ("What's new in C# 14", "Built-in types", language spec 10.2.24). Extension block syntax (`extension<T>(...)`) follows the C# 14 docs; confirm the exact grammar with the SDK you install.
 
 ## Related Skills
 

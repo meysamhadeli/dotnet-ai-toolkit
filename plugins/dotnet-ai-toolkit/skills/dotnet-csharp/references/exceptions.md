@@ -2,7 +2,7 @@
 | --- | --- |
 | name | exceptions |
 | description | Exception design and handling in C# 14 and .NET 10: returning results for expected failures, choosing exception types, custom domain exceptions, guard clauses, throw versus throw ex, exception filters, wrapping with inner exceptions, ExceptionDispatchInfo, IExceptionHandler mapping to ProblemDetails, and OperationCanceledException handling. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.Diagnostics (IExceptionHandler, shared framework), xunit |

@@ -2,11 +2,11 @@
 | --- | --- |
 | name | monolith |
 | description | Well-structured monolith for .NET 10: one deployable, one database, layered or vertical-slice organization inside, module boundaries enforced by architecture tests (NetArchTest, ArchUnitNET), schema discipline per module, background jobs, HybridCache, horizontal scaling, performance tuning, migration-safe deployment, and the evolution path to a modular monolith. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.App, Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.Extensions.Caching.Hybrid, Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore, NetArchTest.Rules, TngTech.ArchUnitNET.xUnit, Microsoft.AspNetCore.Mvc.Testing |
-| source | Microsoft Learn - common web application architectures, HybridCache, EF Core, hosted services, health checks, data protection; Martin Fowler (MonolithFirst); Milan Jovanovic and community writing on architecture tests and modular monoliths; paraphrased guidance |
+| source | Microsoft Learn - common web application architectures, HybridCache, EF Core, hosted services, health checks, data protection; Martin Fowler (MonolithFirst); meysamhadeli (booking-monolith, ecommerce-monolith); paraphrased guidance |
 
 # Monolith
 
@@ -153,7 +153,7 @@ Both work inside a monolith. Choose by how change arrives.
 | Criterion | Layered (Api, Application, Domain, Data) | Vertical slices |
 | --- | --- | --- |
 | A typical change touches | Several folders or projects | One feature folder |
-| Cross-cutting rules (validation, logging) | Shared pipeline or filters | Pipeline behaviors or endpoint filters |
+| Cross-cutting rules (validation, logging) | Shared pipeline or filters | MediatR pipeline behaviors (one `LoggingBehavior`, `ValidationBehavior`, see [cqrs](cqrs.md)); endpoint filters without a mediator |
 | Domain richness | Good for a shared rich domain model | Good when features have little shared logic |
 | Risk | Folders by technical type hide the features | Duplicated logic between slices |
 | Fit | Complex shared domain | CRUD-heavy or evolving features |
@@ -943,7 +943,7 @@ This skill paraphrases the following sources:
 - Microsoft Learn, "Common web application architectures": monolithic and layered application structure, deployment options.
 - Microsoft Learn, "HybridCache library in ASP.NET Core": L1/L2 caching, stampede protection, tag invalidation.
 - Microsoft Learn, hosted services, health checks, data protection key storage, EF Core migrations and migration bundles.
-- Milan Jovanovic and community articles on architecture tests with NetArchTest and ArchUnitNET and on modular monolith boundaries.
+- meysamhadeli/booking-monolith and ecommerce-monolith: monolith layout in .NET (architecture-test specifics unverified).
 - Community comparison of NetArchTest and ArchUnitNET (rules scope, maintenance state, layer and slice support).
 
 Not independently verified here: the maintenance state and fork names of NetArchTest at the time of reading, ArchUnitNET `Check` helper namespace and slice rule API in your installed version, `HybridCache.GetOrCreateAsync` overload ordering when `tags` and `cancellationToken` are named, `PersistKeysToDbContext` package name, and `HasPendingModelChanges` availability in your EF Core version. Confirm against the versions you install.

@@ -2,7 +2,7 @@
 | --- | --- |
 | name | semantic-kernel |
 | description | Semantic Kernel for .NET 10: Kernel and DI setup, plugins ([KernelFunction], [Description]), prompt templates (SK, Handlebars, Liquid, YAML) and execution settings, FunctionChoiceBehavior and auto function invocation, filters for logging, approval and PII, vector connectors on Microsoft.Extensions.VectorData, Process Framework, Microsoft.Extensions.AI interop, OpenTelemetry GenAI telemetry, testing, and the honest status of SK agents versus Microsoft Agent Framework. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.SemanticKernel, Microsoft.SemanticKernel.PromptTemplates.Handlebars, Microsoft.SemanticKernel.Yaml, Microsoft.Extensions.VectorData.Abstractions, CommunityToolkit.VectorData.InMemory, Microsoft.Extensions.AI, OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol |
@@ -14,7 +14,7 @@
 
 Semantic Kernel (SK) is Microsoft's model-agnostic SDK for putting LLMs behind application code. Its center is the `Kernel`: a container of AI services, plugins (functions the model may call), prompt templates, and filters, resolved through .NET dependency injection. You expose C# methods or prompt templates, SK advertises them to the model, runs the calls the model picks, and feeds results back until the model answers.
 
-**Status in 2026, stated plainly.** The `microsoft/semantic-kernel` README now opens with "Semantic Kernel is now Microsoft Agent Framework" and calls that framework its enterprise-ready successor (read directly). Secondary sources report Agent Framework 1.0 GA on 3 April 2026 and SK 1.x in maintenance: critical and security fixes, new features only in Agent Framework. Existing SK systems remain supported. Treat SK as a **stable, feature-frozen** layer: fine for existing code and for non-agent pieces (templates, plugins, filters, vector connectors); not where to start a new agent project. See [Agent status and migration](#agent-status-and-migration).
+**Status, stated plainly.** The `microsoft/semantic-kernel` README (checked) opens with "Semantic Kernel is now Microsoft Agent Framework", calls it the enterprise-ready successor, and states that Microsoft Agent Framework is available at 1.0 with stable APIs and long-term support. Its GA date and the SK maintenance-only policy are unverified. Existing SK systems remain supported. Treat SK as a **feature-frozen** layer: fine for existing code and for non-agent pieces (templates, plugins, filters, vector connectors); not where to start a new agent project. See [Agent status and migration](#agent-status-and-migration).
 
 ### Benefits
 
@@ -202,9 +202,9 @@ using Microsoft.SemanticKernel.PromptTemplates.Handlebars;
 
 public sealed class TicketSummarizer(Kernel kernel)
 {
-    private readonly KernelFunction _summarize = kernel.CreateFunctionFromPromptYaml(
+    private readonly KernelFunction _summarize = KernelFunctionYaml.FromPromptYaml(
         File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Ai/Prompts/SummarizeTicket.yaml")),
-        new HandlebarsPromptTemplateFactory());
+        new HandlebarsPromptTemplateFactory());   // factory overload unverified; Learn shows FromPromptYaml(yaml) only
 
     public async Task<string> SummarizeAsync(string tier, IEnumerable<TicketMessage> messages, CancellationToken ct)
     {
@@ -328,7 +328,7 @@ public sealed class ApprovalFilter(IApprovalGate gate) : IAutoFunctionInvocation
             && !await gate.IsApprovedAsync(context.Function.Name, context.Arguments, context.CancellationToken))
         {
             await gate.RequestAsync(context.Function.Name, context.Arguments, context.CancellationToken);
-            context.Result = new FunctionResult(context.Result, "Approval requested; action not executed.");
+            context.Result = new FunctionResult(context.Function, "Approval requested; action not executed.");
             context.Terminate = true;
             return;
         }
@@ -406,15 +406,15 @@ public sealed class ProductSearch(VectorStore store, IEmbeddingGenerator<string,
 ```
 
 - The attribute dimension must equal the embedding model's output; changing model means a new collection and re-embedding.
-- Attributes were renamed in 2025 (`VectorStoreRecordKey` became `VectorStoreKey`); older blog code does not compile.
-- Current Learn pages ship the in-memory store from the .NET Community Toolkit (`CommunityToolkit.VectorData.InMemory`, `services.AddInMemoryVectorStore()`). Tests and prototypes only.
+- Learn pages checked in this pass use `VectorStoreKey`, `VectorStoreData`, and `VectorStoreVector`. Older blog code with other attribute names may not compile; the rename history is unverified.
+- SK samples register the in-memory store with `builder.Services.AddInMemoryVectorStore()` (checked in SK docs). The package name `CommunityToolkit.VectorData.InMemory` is unverified. Tests and prototypes only.
 - Filter only on `IsIndexed` data properties. Score meaning depends on the distance function; do not copy a threshold between providers.
 
 Expose search to the model as a plugin returning a small DTO with an id, so answers can cite it. Chunking, hybrid search, reranking: [rag-vector-search](rag-vector-search.md).
 
 ### Interop with Microsoft.Extensions.AI
 
-`KernelFunction` is an `AIFunction`, so SK plugins can be given to any `IChatClient` pipeline that invokes functions. An `IChatClient` converts to `IChatCompletionService` with `AsChatCompletionService()`; the reverse exists on `IChatCompletionService` (`AsChatClient()` in the sources used; newer MEAI naming prefers `AsIChatClient`, so let the compiler confirm).
+`KernelFunction` is an `AIFunction`, so SK plugins can be given to any `IChatClient` pipeline that invokes functions. The bridge extensions (`AsChatCompletionService()` on `IChatClient`, and the reverse on `IChatCompletionService`) are unverified in this pass; let the compiler confirm the names for your package version.
 
 ```csharp
 builder.Services.AddSingleton<IChatClient>(sp =>
@@ -471,7 +471,7 @@ Approach: standardize on `IChatClient` and `IEmbeddingGenerator`, convert plugin
 
 ### OpenTelemetry GenAI telemetry
 
-SK emits activities and metrics under names starting `Microsoft.SemanticKernel`. The `gen_ai.*` attributes are experimental, so connector spans are off until you set a switch **before** building the kernel.
+SK emits activities and metrics under names starting `Microsoft.SemanticKernel`. The `gen_ai.*` attributes are experimental, so connector spans are off until you set a switch **before** building the kernel. Switch names are unverified in this pass; confirm them in the SK source.
 
 | Switch (AppContext; env var is the same name in caps with underscores) | Effect |
 | --- | --- |
@@ -657,7 +657,7 @@ var chat = new AgentGroupChat(reviewer, writer);
 ## Agent Gotchas
 
 1. Copying blog code with `VectorStoreRecordKey` or `IVectorStore`; current names are `VectorStoreKey` and `VectorStore`.
-2. Assuming the in-memory vector store ships in an SK package; current Learn pages point at the Community Toolkit.
+2. Assuming the in-memory vector store needs no registration; SK samples call `builder.Services.AddInMemoryVectorStore()`, and the package name is unverified.
 3. Relying on DI-registered filter order; it is not guaranteed.
 4. Expecting a prompt render filter to fire for `[KernelFunction]` methods; it fires only for prompt functions.
 5. Expecting the auto function invocation filter on direct `kernel.InvokeAsync`; it runs only inside automatic function calling.
@@ -692,6 +692,7 @@ Not independently verified:
 - `AsChatClient()` versus `AsIChatClient()` naming on `IChatCompletionService`.
 - Process Framework API shape and the `SKEXP0080` id.
 - The `credentials:` parameter name on `AddAzureOpenAIChatCompletion` in your connector version.
+- The `FunctionResult` constructor used in the approval filter (`(KernelFunction, object?)` assumed) and the telemetry switch names.
 
 ## Related Skills
 

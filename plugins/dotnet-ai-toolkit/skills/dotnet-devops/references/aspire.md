@@ -2,11 +2,11 @@
 | --- | --- |
 | name | dotnet-aspire |
 | description | Use when orchestrating .NET 10 services and their dependencies locally with the Aspire AppHost, wiring service discovery, or writing Aspire-based integration tests. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# |
 | framework | .NET 10 |
-| dependencies | Aspire.AppHost.Sdk, Aspire.Hosting.PostgreSQL, Aspire.Hosting.Redis, Aspire.Hosting.Testing |
-| source | Aspire docs (aspire.dev, Microsoft Learn), Aspire 13.5 servicing notes; paraphrased guidance |
+| dependencies | Aspire.AppHost.Sdk 13.0.0 (Learn upgrade guide), Aspire.Hosting.PostgreSQL, Aspire.Hosting.Redis, Aspire.Hosting.Testing |
+| source | aspire.dev CLI reference (`aspire publish`, `aspire deploy`), Microsoft Learn Aspire 13.0 upgrade and deployment articles; paraphrased guidance |
 
 # .NET Aspire for Local and Test Orchestration
 
@@ -23,13 +23,13 @@ Aspire's AppHost is a C# project that declares every service and dependency of a
 | Cache | `AddRedis(...)` |
 | Service | `AddProject<Projects.X>(name)` |
 | Connection wiring | `WithReference(resource)` injects connection info into the consumer |
-| Startup order | `WaitFor(resource)` blocks start until the dependency is running or healthy |
+| Startup order | `WaitFor(resource)` delays the consumer until the dependency reaches the Running state |
 | External access | `WithExternalHttpEndpoints()` on services that need a public address |
 | Health | `WithHttpHealthCheck("/health/ready")` for dashboard status |
 | Secrets | `AddParameter("name", secret: true)` for passwords supplied at run time |
 | Test host | `DistributedApplicationTestingBuilder.CreateAsync<Projects.X>(args)` |
-| Publish | `aspire publish -o <dir>` for parameterized deployment artifacts |
-| Deploy | `aspire deploy` resolves parameters and applies the published artifacts |
+| Publish | `aspire publish -o <dir>` runs the publishing pipeline and writes artifacts (default `aspire-output`, `--environment Production`) |
+| Deploy | `aspire deploy` runs the `deploy` pipeline step and its dependent publish step; preview, needs `DOTNET_ASPIRE_ENABLE_DEPLOY_COMMAND=true`; Azure Container Apps flow provisions the environment and pushes images |
 
 ## Structure
 
@@ -126,7 +126,7 @@ With service discovery, an HTTP client can call another project by its resource 
 
 ### Integration test with the testing builder
 
-Illustrative template, not sample code.
+Illustrative template, not sample code. The `ResourceNotifications` and `CreateHttpClient` member names are unverified for the pinned `Aspire.Hosting.Testing` version; confirm with IntelliSense.
 
 ```csharp
 using Aspire.Hosting.Testing;
@@ -159,10 +159,12 @@ Illustrative template, not sample code.
 
 ```bash
 aspire publish -o ./deploy/aspire-artifacts
-aspire deploy
+
+# Preview command; Azure target only in the verified flow
+DOTNET_ASPIRE_ENABLE_DEPLOY_COMMAND=true aspire deploy --deployment-param environment=production
 ```
 
-`aspire publish` writes parameterized artifacts such as Compose files, Kubernetes manifests, or Bicep. `aspire deploy` resolves the parameters and applies them to the target. Review the generated artifacts in code review before they reach an environment.
+`aspire publish` runs the publishing steps registered by the AppHost's environment resources and writes their artifacts to disk. The artifact types depend on the environment resource (artifact formats unverified; check the output of your version). `aspire deploy` invokes the `deploy` step, which runs the publish step first. Review the generated artifacts in code review before they reach an environment.
 
 ### Compose or Azure Container Apps environment
 
@@ -171,11 +173,12 @@ Illustrative template, not sample code.
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);
 
+// Method names unverified for your Aspire version; confirm with IntelliSense
 builder.AddDockerComposeEnvironment("compose");
 // or: builder.AddAzureContainerAppEnvironment("env");
 ```
 
-The compute environment decides what `aspire publish` emits. Declare exactly one per target.
+The compute environment decides which publish steps run. Declare exactly one per target.
 
 ## Testing
 
@@ -194,7 +197,7 @@ The compute environment decides what `aspire publish` emits. Declare exactly one
 5. Add `WithDataVolume()` to databases that should keep data across runs, and leave it off for disposable test databases.
 6. Expose only the services that need external access with `WithExternalHttpEndpoints()`; internal calls use service discovery.
 7. Pin all Aspire package versions to the same release, since hosting packages and the AppHost SDK must match.
-8. Deploy the output of `aspire publish` through `aspire deploy` or the Helm and Kubernetes manifests in this skill; the AppHost itself never runs in production.
+8. Ship to production through `aspire deploy` (when the target supports it) or the Helm and Kubernetes manifests in this skill; the AppHost itself never runs in production.
 
 ## Anti-Patterns to Avoid
 

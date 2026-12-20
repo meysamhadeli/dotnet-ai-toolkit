@@ -2,11 +2,11 @@
 | --- | --- |
 | name | modular-monolith |
 | description | Modular monolith for .NET 10 and C# 14: one deployable split into modules with public Contracts projects, internal implementation, per-module DbContext and schema, in-process integration events with transactional outbox and inbox, NetArchTest boundary tests, module-level testing, and a stepwise path to microservices. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.Extensions.Hosting, NetArchTest.Rules, Testcontainers.PostgreSql, Microsoft.AspNetCore.Mvc.Testing, xunit |
-| source | Milan Jovanovic (modular monolith architecture and course material); Kamil Grzybek (modular-monolith-with-ddd, integration styles, architecture enforcement); Martin Fowler (MonolithFirst); Microsoft Learn microservices architecture guide; paraphrased guidance |
+| source | meysamhadeli (booking-modular-monolith); Kamil Grzybek (modular-monolith-with-ddd, integration styles, architecture enforcement); Martin Fowler (MonolithFirst); Microsoft Learn microservices architecture guide; paraphrased guidance |
 
 # Modular Monolith
 
@@ -458,25 +458,59 @@ The raw SQL names the module's own schema; write one processor per module (or in
 
 ### In-process event bus and idempotent consumers
 
-The dispatcher deserializes the payload and invokes every registered handler. Consumers record processed event ids in their own inbox so redelivery is harmless.
+The dispatcher deserializes the payload and invokes every registered handler. It is the one place that logs integration-event handling (a scope with the event type and id, and one outcome line); handlers do not log "received" or "processed" themselves. Consumers record processed event ids in their own inbox so redelivery is harmless.
 
 ```csharp
+using System.Collections.Concurrent;
+
 namespace Shop.SharedKernel.Events;
 
-internal sealed class IntegrationEventDispatcher(IServiceProvider services) : IIntegrationEventDispatcher
+internal sealed partial class IntegrationEventDispatcher(IServiceProvider services, ILogger<IntegrationEventDispatcher> logger)
+    : IIntegrationEventDispatcher
 {
+    private static readonly ConcurrentDictionary<Type, Invoker> Invokers = new();
+
     public async Task DispatchAsync(string typeName, string payload, CancellationToken ct)
     {
         var eventType = Type.GetType(typeName, throwOnError: true)!;
         if (!typeof(IIntegrationEvent).IsAssignableFrom(eventType))
             throw new InvalidOperationException($"{typeName} is not an integration event.");
 
-        var integrationEvent = JsonSerializer.Deserialize(payload, eventType)!;
-        var handlerType = typeof(IIntegrationEventHandler<>).MakeGenericType(eventType);
+        var integrationEvent = (IIntegrationEvent)JsonSerializer.Deserialize(payload, eventType)!;
 
-        foreach (var handler in services.GetServices(handlerType))
+        using var scope = logger.BeginScope(new Dictionary<string, object>
         {
-            await ((dynamic)handler!).HandleAsync((dynamic)integrationEvent, ct);
+            ["EventType"] = eventType.Name,
+            ["EventId"] = integrationEvent.EventId
+        });
+
+        var invoker = Invokers.GetOrAdd(eventType, static t =>
+            (Invoker)Activator.CreateInstance(typeof(Invoker<>).MakeGenericType(t))!);
+
+        var handled = await invoker.InvokeAsync(services, integrationEvent, ct);
+        Dispatched(logger, handled);
+    }
+
+    [LoggerMessage(EventId = 4000, Level = LogLevel.Information, Message = "Integration event dispatched to {HandlerCount} handlers")]
+    private static partial void Dispatched(ILogger logger, int handlerCount);
+
+    // Strongly typed dispatch: no dynamic, no per-call reflection (the generic type is built once and cached)
+    private abstract class Invoker
+    {
+        public abstract Task<int> InvokeAsync(IServiceProvider services, IIntegrationEvent evt, CancellationToken ct);
+    }
+
+    private sealed class Invoker<TEvent> : Invoker where TEvent : IIntegrationEvent
+    {
+        public override async Task<int> InvokeAsync(IServiceProvider services, IIntegrationEvent evt, CancellationToken ct)
+        {
+            var count = 0;
+            foreach (var handler in services.GetServices<IIntegrationEventHandler<TEvent>>())
+            {
+                await handler.HandleAsync((TEvent)evt, ct);
+                count++;
+            }
+            return count;
         }
     }
 }
@@ -588,7 +622,7 @@ app.Run();
 public partial class Program { }
 ```
 
-`AddNpgSql` comes from `AspNetCore.HealthChecks.NpgSql`. Map errors to `ProblemDetails` with a single handler (see [problem-details](../../dotnet-api/references/problem-details.md)). Tag logs, traces, and metrics with the module name (`module=orders` as a log scope or activity tag) so operators can filter by module in a single process.
+`AddNpgSql` comes from `AspNetCore.HealthChecks.NpgSql`. Map errors to `ProblemDetails` with a single handler (see [problem-details](../../dotnet-api/references/problem-details.md)). Tag logs, traces, and metrics with the module name (`module=orders` as a log scope or activity tag) so operators can filter by module in a single process. Set the module tag once, in the module's `LoggingBehavior` (MediatR pipeline behavior, see [cqrs](cqrs.md)) or module middleware, not in each handler; handlers do not log use-case start and end.
 
 ### Architecture tests that enforce boundaries
 
@@ -1030,7 +1064,7 @@ namespace Orders.Core.Domain; internal sealed class OrderCustomer { }
 
 ## Knowledge Sources
 
-- Milan Jovanovic, modular monolith architecture and course outline: strict module boundaries, module communication, outbox and inbox, event-driven styles (event notifications, event-carried state transfer, materialized views, sagas), architecture tests, testing, and extracting modules. His guidance on not starting new projects with microservices reflects Fowler's MonolithFirst.
+- meysamhadeli/booking-modular-monolith (module boundaries, not verified line by line): strict module boundaries, module communication, outbox and inbox, event-driven styles (event notifications, event-carried state transfer, materialized views, sagas), architecture tests, testing, and extracting modules.
 - Kamil Grzybek, modular-monolith-with-ddd and "Integration Styles": four integration styles, small integration events to avoid fat events, outbox/inbox/internal commands as the cost of messaging, mixing direct calls and messaging.
 - Kamil Grzybek, "Architecture Enforcement": static analysis, architecture tests, and code review as complementary controls.
 - Martin Fowler, MonolithFirst, and the Microsoft Learn microservices architecture guide for when to split.
@@ -1057,8 +1091,8 @@ Not independently verified: exact `NetArchTest` rule names beyond `Types.InAssem
 
 ## References
 
-- [Milan Jovanovic: Modular Monolith Architecture](https://www.milanjovanovic.tech/modular-monolith-architecture)
-- [Milan Jovanovic: Architecture tests with NetArchTest](https://www.milanjovanovic.tech/blog/enforcing-software-architecture-with-architecture-tests)
+- [meysamhadeli/booking-modular-monolith](https://github.com/meysamhadeli/booking-modular-monolith)
+- [meysamhadeli/ecommerce-monolith](https://github.com/meysamhadeli/ecommerce-monolith)
 - [Kamil Grzybek: modular-monolith-with-ddd](https://github.com/kgrzybek/modular-monolith-with-ddd)
 - [Kamil Grzybek: Modular Monolith, Integration Styles](https://www.kamilgrzybek.com/blog/posts/modular-monolith-integration-styles)
 - [Kamil Grzybek: Modular Monolith, Architecture Enforcement](https://www.kamilgrzybek.com/blog/posts/modular-monolith-architecture-enforcement)

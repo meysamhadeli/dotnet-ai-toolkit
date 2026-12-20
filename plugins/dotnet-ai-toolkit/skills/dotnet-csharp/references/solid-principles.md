@@ -2,7 +2,7 @@
 | --- | --- |
 | name | solid-principles |
 | description | SOLID principles applied in C# 14 and .NET 10: single responsibility, open-closed, Liskov substitution, interface segregation, and dependency inversion, with concrete C# examples, smells that signal violations, and guidance on when to stop applying them. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.DependencyInjection, xunit |

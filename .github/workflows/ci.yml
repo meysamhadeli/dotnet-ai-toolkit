@@ -93,3 +93,70 @@ jobs:
           if broken:
               sys.exit(1)
           print("No broken links.")
+
+  provider-manifests:
+    name: Provider manifests and Claude CLI
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check versions, skill paths, and marketplace sources
+        shell: bash
+        run: |
+          set -euo pipefail
+          PLUGIN=plugins/dotnet-ai-toolkit
+
+          v_plugin=$(jq -r '.version' "$PLUGIN/plugin.json")
+          v_claude=$(jq -r '.version' "$PLUGIN/.claude-plugin/plugin.json")
+          v_copilot=$(jq -r '.plugins[0].version' .github/plugin/marketplace.json)
+          echo "plugin.json=$v_plugin claude=$v_claude copilot=$v_copilot"
+          if [ "$v_plugin" != "$v_claude" ] || [ "$v_plugin" != "$v_copilot" ]; then
+            echo "::error::Plugin version mismatch across manifests"
+            exit 1
+          fi
+
+          count=$(find "$PLUGIN/skills" -mindepth 2 -maxdepth 2 -name SKILL.md | wc -l)
+          listed=$(jq '.skills | length' "$PLUGIN/.claude-plugin/plugin.json")
+          if [ "$count" -ne "$listed" ]; then
+            echo "::error::Found $count SKILL.md, manifest lists $listed"
+            exit 1
+          fi
+          for path in $(jq -r '.skills[]' "$PLUGIN/.claude-plugin/plugin.json"); do
+            [ -f "$PLUGIN/$path/SKILL.md" ] || { echo "::error::Missing $path/SKILL.md"; exit 1; }
+          done
+
+          for src in $(jq -r '.plugins[].source' .claude-plugin/marketplace.json .github/plugin/marketplace.json); do
+            [ -d "$src" ] || { echo "::error::Marketplace source $src not found"; exit 1; }
+          done
+          for src in $(jq -r '.plugins[].source.path' .agents/plugins/marketplace.json); do
+            [ -d "$src" ] || { echo "::error::Codex marketplace path $src not found"; exit 1; }
+          done
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Validate plugin with Claude Code CLI
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm install -g @anthropic-ai/claude-code
+          claude --version
+          claude plugin validate plugins/dotnet-ai-toolkit
+
+      - name: Install plugin into isolated Claude home
+        shell: bash
+        run: |
+          set -euo pipefail
+          REPO_ROOT="$(pwd)"
+          CLAUDE_TEST_HOME="$(mktemp -d)"
+          trap 'rm -rf "$CLAUDE_TEST_HOME"' EXIT
+
+          HOME="$CLAUDE_TEST_HOME" claude plugin marketplace add "$REPO_ROOT"
+          HOME="$CLAUDE_TEST_HOME" claude plugin install dotnet-ai-toolkit@dotnet-ai-toolkit -s local
+          HOME="$CLAUDE_TEST_HOME" claude plugin list | tee /tmp/claude-plugin-list.txt
+
+          grep -F "dotnet-ai-toolkit@dotnet-ai-toolkit" /tmp/claude-plugin-list.txt
+          grep -F "Status:" /tmp/claude-plugin-list.txt | grep -F "enabled"

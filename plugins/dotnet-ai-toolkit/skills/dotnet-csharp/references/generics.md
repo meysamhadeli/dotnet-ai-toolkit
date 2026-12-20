@@ -2,7 +2,7 @@
 | --- | --- |
 | name | generics |
 | description | Generic type parameters in C# 14 and .NET 10: constraints (notnull, class, struct, unmanaged, new, allows ref struct), static abstract interface members and generic math (INumber of T), and variance (out and in) on interfaces and delegates. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | System.Numerics (shared framework), xunit |

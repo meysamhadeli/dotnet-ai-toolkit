@@ -2,11 +2,11 @@
 | --- | --- |
 | name | data-entity |
 | description | Simple (non-DDD) data entities for CRUD and reference data in .NET 10 and C# 14: when to use them instead of aggregates, an Entity base class, audit fields through a SaveChanges interceptor, soft delete with EF Core 10 named query filters, strongly-typed IDs, Guid version 7 keys, EF Core mapping and constraints, DTO and projection mapping, validation at the edge, optimistic concurrency, and tests. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore 10, Npgsql.EntityFrameworkCore.PostgreSQL 10, FluentValidation, xunit |
-| source | Microsoft Learn (EF Core entity types, indexes, value conversions, query filters, interceptors, Guid.CreateVersion7); Milan Jovanovic; Andrew Lock; Vladimir Khorikov; Martin Fowler; paraphrased guidance |
+| source | Microsoft Learn (EF Core entity types, indexes, value conversions, query filters, interceptors, Guid.CreateVersion7); meysamhadeli (booking-microservices); Andrew Lock; Vladimir Khorikov; Martin Fowler; paraphrased guidance |
 
 # Data Entity
 
@@ -985,7 +985,7 @@ await db.SaveChangesAsync(ct);   // catch DbUpdateConcurrencyException
 ## Knowledge Sources
 
 - Microsoft Learn: EF Core entity types, indexes, value conversions, global query filters (including named filters in EF Core 10), SaveChanges interceptors, check constraints, and `Guid.CreateVersion7`.
-- Milan Jovanovic: strongly-typed IDs in C#, value conversions in EF Core, and soft-delete and interceptor patterns.
+- meysamhadeli/booking-microservices: EF Core entity mapping in a microservice setup (specific patterns unverified).
 - Andrew Lock: strongly-typed entity IDs with EF Core, including the converter-per-type approach and JSON and model-binding concerns.
 - Vladimir Khorikov (Enterprise Craftsmanship): when entities need behavior and where validation belongs.
 - Martin Fowler: the anemic domain model discussion, used to frame when plain data entities are acceptable.
@@ -1019,7 +1019,7 @@ Not independently verified: AutoMapper's 2025 commercial license change (recalle
 - [What's new in EF Core 10](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/whatsnew)
 - [Guid.CreateVersion7](https://learn.microsoft.com/en-us/dotnet/api/system.guid.createversion7)
 - [Minimal APIs: parameter binding](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/minimal-apis/parameter-binding)
-- [Milan Jovanovic: Strongly typed IDs in C#](https://milanjovanovic.tech/blog/strongly-typed-ids-csharp)
-- [Milan Jovanovic: Value conversions in EF Core](https://milanjovanovic.tech/blog/value-conversions-ef-core)
+- [meysamhadeli/booking-microservices](https://github.com/meysamhadeli/booking-microservices)
+- [meysamhadeli/booking-modular-monolith](https://github.com/meysamhadeli/booking-modular-monolith)
 - [Andrew Lock: Strongly-typed IDs in EF Core](https://andrewlock.net/using-strongly-typed-entity-ids-to-avoid-primitive-obsession-part-3)
 - [Martin Fowler: Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html)

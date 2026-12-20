@@ -2,7 +2,7 @@
 | --- | --- |
 | name | dotnet-ci-cd |
 | description | Use when creating or reviewing GitHub Actions pipelines that build, test, containerize, and deploy .NET 10 services in a monorepo. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | YAML, Bash |
 | framework | .NET 10 |
 | dependencies | actions/setup-dotnet@v4, actions/upload-artifact@v4, docker/setup-buildx-action@v3, docker/login-action@v3, docker/build-push-action@v6, azure/login@v2, Dependabot |
@@ -191,7 +191,7 @@ Use this instead of `docker/build-push-action` when the Dockerfile is not needed
             -p ContainerImageTags="${{ github.sha }}"
 ```
 
-For an Aspire solution, `aspire publish` is an optional step; verify its options with `aspire publish --help` before adding it to a pipeline.
+For an Aspire solution, `aspire publish -o <dir>` is an optional step (it runs the AppHost's publishing pipeline and writes artifacts; `--no-build` skips the implicit build when CI already built). `aspire deploy` is preview and needs `DOTNET_ASPIRE_ENABLE_DEPLOY_COMMAND=true`; do not put it in a production pipeline without checking your target.
 
 ### Dependabot configuration
 
@@ -253,8 +253,8 @@ Downstream jobs use `if: needs.changes.outputs.api == 'true'`.
 
 ## Critical Rules
 
-1. Pin the SDK in `global.json` and pass it with `global-json-file`; do not hard-code a version in YAML.
-2. Restore once with `--locked-mode` against committed `packages.lock.json` files (`RestorePackagesWithLockFile`), then build with `--no-restore` and test with `--no-build` so every job works from the same compiled output.
+1. Pin the SDK in `global.json` with `"rollForward": "disable"` and pass it with `global-json-file`; do not hard-code a version in YAML.
+2. Set `RestorePackagesWithLockFile` in each project, commit `packages.lock.json`, and restore once with `--locked-mode`; then build with `--no-restore` and test with `--no-build` so every job works from the same compiled output.
 3. Set `permissions: contents: read` at the workflow root and grant `id-token: write` or `packages: write` only to the job that needs it.
 4. Authenticate to cloud providers with OIDC federation; do not store long-lived client secrets in repository secrets.
 5. Gate production with `environment:` and required reviewers configured in repository settings, which YAML cannot enforce.

@@ -2,7 +2,7 @@
 | --- | --- |
 | name | rag-vector-search |
 | description | Retrieval-augmented generation in .NET: chunking, embeddings, Microsoft.Extensions.VectorData data models and collections, upsert and search, hybrid retrieval, grounding prompts with citations, and evaluation of retrieval quality. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.VectorData.Abstractions, a vector store provider (for example Azure AI Search, Qdrant, or in-memory for tests), Microsoft.Extensions.AI (embeddings) |
@@ -138,10 +138,12 @@ Search with a tenant filter, a score floor, and a limit:
 
 ```csharp
 // Illustrative template
+ReadOnlyMemory<float> queryVector = (await embedder.GenerateAsync([question], cancellationToken: ct))[0].Vector;
+
 var results = collection.SearchAsync(
-    question,
+    queryVector,
     top: 5,
-    new VectorSearchOptions<KnowledgeRecord>
+    options: new VectorSearchOptions<KnowledgeRecord>
     {
         Filter = r => r.TenantId == tenantId,
     },
@@ -265,6 +267,7 @@ new ChatMessage(ChatRole.User, $"Context:\n{context}\n\nQuestion: {question}")
 - `SearchAsync` returns results lazily; enumerate them before disposing dependent resources.
 - A zero-hit search is a valid result. Do not call the model with empty context and expect a grounded answer.
 - Semantic similarity is not exact match. Identifiers, part numbers, and codes often need keyword or hybrid search.
+- Hybrid search needs a string property with `IsFullTextIndexed = true` and a provider that implements `IKeywordHybridSearchable<TRecord>`. Cast and check before calling `HybridSearchAsync` (checked on Learn).
 - Embeddings are computed per chunk. Long documents embedded as one vector lose detail.
 
 ## Prerequisites
@@ -280,6 +283,7 @@ new ChatMessage(ChatRole.User, $"Context:\n{context}\n\nQuestion: {question}")
 - Microsoft Learn, "Define your data model": keys, data, and vector attributes. https://learn.microsoft.com/dotnet/ai/vector-stores/define-your-data-model
 - Microsoft Learn, "Build a .NET AI vector search app": collection setup, upsert, and search. https://learn.microsoft.com/dotnet/ai/vector-stores/how-to/build-vector-search-app
 - Microsoft Learn, "Vector store integrations" for Agent Framework. https://learn.microsoft.com/agent-framework/integrations/by-component/vector-stores/
+- Checked in this pass: `SearchAsync` overloads, `VectorSearchOptions` members, `Skip`, `IsFullTextIndexed`, and hybrid search interfaces (Learn vector-store pages). The `Microsoft.Extensions.VectorData.Abstractions` package showed version 10.11.0 on Learn; confirm the current version on NuGet.
 - Paraphrased guidance from these sources; code is illustrative.
 
 ## Related Skills

@@ -2,8 +2,9 @@
 
 > Agent skills for building .NET services: APIs, C#, architecture, testing, DevOps, and AI.
 
+[![Validate plugin](https://img.shields.io/github/actions/workflow/status/meysamhadeli/dotnet-ai-toolkit/ci.yml?label=validate%20plugin)](https://github.com/meysamhadeli/dotnet-ai-toolkit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.0.0-green.svg)](plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-1.1.0-green.svg)](plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json)
 
 Skill roots for .NET 10 and C# 14. Each root has a `SKILL.md` router and a `references/` folder. Agents load only the reference that fits the task.
 
@@ -17,6 +18,7 @@ Skill roots for .NET 10 and C# 14. Each root has a `SKILL.md` router and a `refe
 | [dotnet-devops](plugins/dotnet-ai-toolkit/skills/dotnet-devops/SKILL.md) | Building pipelines, containers, Kubernetes manifests, running services with Aspire, the YARP API gateway, or observability |
 | [dotnet-testing](plugins/dotnet-ai-toolkit/skills/dotnet-testing/SKILL.md) | Writing unit, integration, or end-to-end tests |
 | [dotnet-ai](plugins/dotnet-ai-toolkit/skills/dotnet-ai/SKILL.md) | AI features in .NET services: Microsoft Agent Framework, Semantic Kernel, and Microsoft.Extensions.AI |
+| [dotnet-griffin](plugins/dotnet-ai-toolkit/skills/dotnet-griffin/SKILL.md) | Building services on the Griffin library: module registration, vertical-slice endpoints, CQRS behaviors, EF Core, Mongo, EventStoreDB, Wolverine, caching, JWT, observability, health checks, and integration tests |
 
 ## Install
 
@@ -56,15 +58,40 @@ codex plugin marketplace add meysamhadeli/dotnet-ai-toolkit
 
 Then open the Plugins Directory in the Codex app and install `dotnet-ai-toolkit` from this marketplace.
 
+## Evals
+
+The plugin ships a `claude plugin eval` suite under [plugins/dotnet-ai-toolkit/evals](plugins/dotnet-ai-toolkit/evals/README.md): 8 routing cases (one per skill root plus a negative case) and 21 quality cases with regex, rubric, and skill-fired graders.
+
+```bash
+# validate the plugin, then run the eval suite with a baseline arm
+claude plugin validate plugins/dotnet-ai-toolkit
+claude plugin eval plugins/dotnet-ai-toolkit --no-publish --trust-plugin --model sonnet -j 3 --threshold 0.7 --max-cost-usd 15
+
+# one case, one run, no baseline while tuning a skill
+claude plugin eval plugins/dotnet-ai-toolkit --case csharp-modern-field --runs 1 --ablation none --no-publish --trust-plugin --model sonnet
+```
+
+Evals call a paid model. The [evals README](plugins/dotnet-ai-toolkit/evals/README.md) covers single cases, tag filters, and how to add a case. In GitHub Actions, [evals.yml](.github/workflows/evals.yml) runs the full suite manually and [evals-pr.yml](.github/workflows/evals-pr.yml) runs the routing cases on pull requests; both need an `ANTHROPIC_API_KEY` repository secret.
+
 ## Documentation
 
-- [Plugin README](plugins/dotnet-ai-toolkit/README.md): usage examples and supported providers.
+- [Evals](plugins/dotnet-ai-toolkit/evals/README.md): eval cases, graders, and run commands.
 - [AGENTS.md](AGENTS.md): how to add, edit, and verify skill content.
+- [CONTRIBUTING.md](CONTRIBUTING.md): contribution workflow and checks.
+
+## Support
+
+If you like my work, feel free to:
+
+- ⭐ this repository. And we will be happy together :)
+
+Thanks a bunch for supporting me!
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the contribution workflow.
+Bug reports, feature requests and pull requests are welcome. Start with
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT License. See [LICENSE](LICENSE).
+[MIT © 2026 dotnet-ai-toolkit contributors](./LICENSE)

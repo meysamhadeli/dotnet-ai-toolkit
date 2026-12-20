@@ -2,7 +2,7 @@
 | --- | --- |
 | name | editorconfig |
 | description | .editorconfig for C# 14 and .NET 10: file structure and root setting, scope sections, language and naming rules, csharp_style options, dotnet_diagnostic severities, formatting enforcement with dotnet format, and sharing settings across a repository. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | .NET SDK (dotnet format), Roslyn analyzers |
@@ -113,8 +113,9 @@ dotnet_diagnostic.CA2000.severity = warning
 dotnet_diagnostic.CA2200.severity = error
 dotnet_diagnostic.IDE0072.severity = warning
 
+# underscores in test names are allowed
 [tests/**.cs]
-dotnet_diagnostic.CA1707.severity = none   # underscores in test names are allowed
+dotnet_diagnostic.CA1707.severity = none
 ```
 
 ## Sections and Precedence

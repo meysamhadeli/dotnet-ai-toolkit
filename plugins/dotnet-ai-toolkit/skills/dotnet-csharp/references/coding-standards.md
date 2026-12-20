@@ -2,7 +2,7 @@
 | --- | --- |
 | name | coding-standards |
 | description | Team coding standards for C# 14 and .NET 10: naming conventions, file and type layout, async method suffix, nullable and warning policy, public API documentation, error and logging conventions, and how standards are enforced through .editorconfig, analyzers, and CI. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | .NET SDK, Roslyn analyzers, dotnet format |
@@ -159,7 +159,7 @@ Set these in `Directory.Build.props` so analyzers run on every build:
 </PropertyGroup>
 ```
 
-Keep the list of standards in the repository (for example `CONTRIBUTION.md`) and link to the `.editorconfig` as the source of truth.
+Keep the list of standards in the repository (for example `CONTRIBUTING.md`) and link to the `.editorconfig` as the source of truth.
 
 ## Anti-Patterns to Avoid
 

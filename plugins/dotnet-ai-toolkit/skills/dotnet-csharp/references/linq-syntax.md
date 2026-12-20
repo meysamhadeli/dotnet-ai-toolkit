@@ -2,7 +2,7 @@
 | --- | --- |
 | name | linq-syntax |
 | description | LINQ in C# 14 and .NET 10: method versus query syntax, deferred and immediate execution, multiple enumeration, Any versus Count, GroupBy/ToLookup/CountBy/AggregateBy, Index/Chunk/Zip/SelectMany, Join/LeftJoin/RightJoin, custom comparers, ToDictionary pitfalls, IEnumerable versus IQueryable with EF Core translation, hot-path allocation costs, async LINQ, PLINQ caution, and testing queries. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | System.Linq (shared framework), System.Linq.AsyncEnumerable (async LINQ over IAsyncEnumerable), Microsoft.EntityFrameworkCore, Microsoft.EntityFrameworkCore.Sqlite (tests), xunit |
@@ -137,7 +137,7 @@ minimum = 500;                           // the query now uses 500
 Every enumeration runs the whole pipeline again, including database calls and any side effects. Materialize once when you need more than one pass.
 
 ```csharp
-public async Task<Report> BuildAsync(IEnumerable<Order> source)
+public Report Build(IEnumerable<Order> source)
 {
     var paid = source.Where(o => o.Status == OrderStatus.Paid).ToList();   // one pass
 
@@ -200,8 +200,7 @@ var revenue = orders.AggregateBy(
     seed: 0m,
     func: (total, o) => total + o.Total);
 
-// KeyValuePair sequences convert to a dictionary directly (.NET 8+)
-Dictionary<long, decimal> revenueByCustomer = revenue.ToDictionary();
+Dictionary<long, decimal> revenueByCustomer = revenue.ToDictionary(kv => kv.Key, kv => kv.Value);
 ```
 
 ## Joins
@@ -347,8 +346,6 @@ public static Func<Order, bool> OpenForFunc(long customerId) => o => o.CustomerI
 
 For the full EF Core guidance (migrations, indexes, tracking), see [ef-core-postgres](../../dotnet-api/references/ef-core-postgres.md).
 
-## Performance
-
 ## Async LINQ
 
 On .NET 10, operators for `IAsyncEnumerable<T>` come from `System.Linq.AsyncEnumerable`, so `Where`, `Select`, `Take`, `ToListAsync`, `FirstOrDefaultAsync`, and friends work on async streams without a third-party package. Terminal operators end in `Async` and take a `CancellationToken`; selectors and predicates have overloads that return `ValueTask` for async work.
@@ -419,7 +416,7 @@ public sealed class LinqBehaviorTests
             MakeOrder(3, 2, OrderStatus.Pending, Widget),
         };
 
-        var counts = orders.CountBy(o => o.Status).ToDictionary();
+        var counts = orders.CountBy(o => o.Status).ToDictionary(kv => kv.Key, kv => kv.Value);
 
         Assert.Equal(2, counts[OrderStatus.Paid]);
         Assert.Equal(1, counts[OrderStatus.Pending]);
@@ -435,7 +432,7 @@ public sealed class LinqBehaviorTests
             MakeOrder(3, 2, OrderStatus.Paid, Widget),                 // 20
         };
 
-        var revenue = orders.AggregateBy(o => o.CustomerId, 0m, (sum, o) => sum + o.Total).ToDictionary();
+        var revenue = orders.AggregateBy(o => o.CustomerId, 0m, (sum, o) => sum + o.Total).ToDictionary(kv => kv.Key, kv => kv.Value);
 
         Assert.Equal(50m, revenue[1]);
         Assert.Equal(20m, revenue[2]);
@@ -642,7 +639,7 @@ foreach (var l in CollectionsMarshal.AsSpan(lineList)) if (l.Quantity > threshol
 5. Agents add `.ToList()` before `.Select` on an `IQueryable`, forcing entity materialization instead of a column projection.
 6. Agents call `ToDictionary` on data with possible duplicate keys.
 7. Agents use `GroupBy(...).Select(g => new { g.Key, Count = g.Count() })` on .NET 9 and later where `CountBy` is simpler.
-8. Agents write `GroupJoin` + `DefaultIfEmpty` for a left join on .NET 10; use `LeftJoin`, but only if the EF Core version is 10 or later when the query goes to the database.
+8. Agents write `GroupJoin` + `DefaultIfEmpty` for a left join on .NET 10 with EF Core 10; use `LeftJoin` there. Earlier EF Core versions still need the `GroupJoin` form.
 9. Agents assume `OrderBy` followed by `OrderBy` combines keys, or sort strings without a comparer when locale differences matter.
 10. Agents add the `System.Linq.Async` package on .NET 10 projects, causing ambiguous overloads with the built-in async operators.
 11. Agents test EF queries with `UseInMemoryDatabase`, which hides translation failures that appear in production.
@@ -653,7 +650,7 @@ foreach (var l in CollectionsMarshal.AsSpan(lineList)) if (l.Quantity > threshol
 
 Paraphrased from Microsoft Learn (C# language reference, .NET API docs, what's new in C# 14 and .NET 9/10) and well-known community guidance (Stephen Toub, Jon Skeet, Mads Torgersen design notes).
 
-Not independently verified here: whether `System.Linq.AsyncEnumerable` is in the .NET 10 shared framework or must be added as a package reference in your project, the exact `Async` method names and overloads in the final release, and how `array.Reverse()` binds under C# 14 span conversions on your SDK; confirm against the version you install.
+Verified on Learn: `System.Linq.AsyncEnumerable` ships with .NET 10 (the `System.Linq.Async` package causes ambiguity); `LeftJoin` and `RightJoin` are .NET 10 APIs and EF Core 10 translates them. Not verified here: the exact overload set for `Select` with `CancellationToken` and how `array.Reverse()` binds under C# 14 span conversions; confirm against the SDK you install.
 
 ## Related Skills
 

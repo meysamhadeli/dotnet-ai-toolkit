@@ -2,7 +2,7 @@
 | --- | --- |
 | name | model-context-protocol |
 | description | Model Context Protocol (MCP) in .NET: build MCP servers with the official C# SDK (tools, prompts, resources, stdio and HTTP transports), consume MCP servers from a client, and govern tool exposure for security. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | ModelContextProtocol (client and server), ModelContextProtocol.AspNetCore (HTTP server), Microsoft.Extensions.AI |
@@ -50,6 +50,7 @@ Use MCP when a capability should be reusable by several hosts (a Copilot-style a
 | Server registration | `AddMcpServer()` | Builder for the server |
 | Stdio transport | `.WithStdioServerTransport()` | Console host |
 | HTTP transport | `.WithHttpTransport()` and `app.MapMcp()` | ASP.NET Core host |
+| Session mode | `HttpServerSessionMode.Stateless` | Default and recommended unless the server needs sampling or elicitation |
 | Tool discovery | `.WithToolsFromAssembly()` | Scans for attributed types |
 | Client | `McpClient.CreateAsync(transport)` | Connects and initializes |
 | Client transport | `StdioClientTransport`, `HttpClientTransport` | Choose per deployment |
@@ -129,11 +130,17 @@ Consume a server from a host and pass its tools to a chat client:
 
 ```csharp
 // Illustrative template
+// Inheriting the parent environment leaks secrets to the server; pass only what it needs.
 await using var transport = new StdioClientTransport(new StdioClientTransportOptions
 {
     Name = "booking",
     Command = "dotnet",
     Arguments = ["run", "--project", "../BookingMcpStdio"],
+    InheritEnvironmentVariables = false,
+    EnvironmentVariables = new Dictionary<string, string?>
+    {
+        ["PATH"] = Environment.GetEnvironmentVariable("PATH"),   // add only what the server needs
+    },
 });
 
 await using McpClient mcp = await McpClient.CreateAsync(transport);
@@ -171,6 +178,7 @@ Apply these to every MCP server, especially HTTP servers:
 - Use stdio only for local, single-user hosts. Use authenticated HTTP for shared servers.
 - Do not log full tool arguments or results by default.
 - Dispose `McpClient` and its transport; wrap them in `await using`.
+- Do not inherit the parent environment for third-party stdio servers (`InheritEnvironmentVariables = false`).
 
 ## Anti-Patterns to Avoid
 
@@ -234,7 +242,7 @@ await using var mcp = await McpClient.CreateAsync(transport);
 ## Prerequisites
 
 - .NET 10 SDK.
-- Packages: `ModelContextProtocol` (client and stdio server), `ModelContextProtocol.AspNetCore` (HTTP server). Preview packages may be required; check the current NuGet status.
+- Packages: `ModelContextProtocol` (client and stdio server), `ModelContextProtocol.AspNetCore` (HTTP server). Use one release for both packages. Context7 lists SDK releases through v2.4.0; the pinned version and its preview status are unverified, so check NuGet.
 - For deployed servers: ASP.NET Core authentication (see [authentication](../../dotnet-api/references/authentication.md)) and authorization (see [authorization](../../dotnet-api/references/authorization.md)).
 
 ## Knowledge Sources
@@ -243,6 +251,8 @@ await using var mcp = await McpClient.CreateAsync(transport);
 - Microsoft Learn, "Integrate an App Service app as an MCP server for GitHub Copilot Chat (.NET)": HTTP server hosting and tool attributes. https://learn.microsoft.com/azure/app-service/tutorial-ai-model-context-protocol-server-dotnet
 - MCP C# SDK repository (Microsoft, Anthropic, MCP organization). https://github.com/modelcontextprotocol/csharp-sdk
 - Model Context Protocol specification. https://modelcontextprotocol.io
+- MCP C# SDK transport docs (`StdioClientTransportOptions`, environment inheritance; checked): https://github.com/modelcontextprotocol/csharp-sdk/blob/main/docs/concepts/transports/transports.md
+- MCP C# SDK getting started (`AddMcpServer`, `WithStdioServerTransport`, `WithToolsFromAssembly`; checked): https://github.com/modelcontextprotocol/csharp-sdk/blob/main/docs/concepts/getting-started.md
 - Paraphrased guidance from these sources; code is illustrative.
 
 ## Related Skills

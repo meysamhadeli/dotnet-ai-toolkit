@@ -2,10 +2,10 @@
 | --- | --- |
 | name | ai-evaluation-safety |
 | description | Evaluating and securing LLM features in .NET: Microsoft.Extensions.AI.Evaluation (relevance, coherence, groundedness, equivalence, quality and safety evaluators), golden datasets and CI gates, reporting, and defenses against prompt injection, data leakage, and unsafe tool use. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
-| dependencies | Microsoft.Extensions.AI.Evaluation, Microsoft.Extensions.AI.Evaluation.Quality, Microsoft.Extensions.AI.Evaluation.Reporting, Microsoft.Extensions.AI.Evaluation.Safety (optional), xUnit or MSTest |
+| dependencies | Microsoft.Extensions.AI.Evaluation, Microsoft.Extensions.AI.Evaluation.Quality, Microsoft.Extensions.AI.Evaluation.Reporting, Microsoft.Extensions.AI.Evaluation.NLP (optional), Microsoft.Extensions.AI.Evaluation.Safety (optional, needs a Foundry project), MSTest, xUnit, or NUnit |
 | source | Microsoft Learn: The Microsoft.Extensions.AI.Evaluation libraries; Tutorial: Evaluate response quality with caching and reporting; Microsoft Foundry built-in evaluators; OWASP Top 10 for LLM Applications; paraphrased guidance |
 
 # AI Evaluation and Safety in .NET
@@ -37,7 +37,8 @@ Safety is a separate concern. Evaluation measures whether answers are good. Safe
 | Is the answer logically organized? | `CoherenceEvaluator` |
 | Is the answer supported by the provided context? | `GroundednessEvaluator` |
 | Does the answer match a known reference answer? | `EquivalenceEvaluator` |
-| Is the answer within length or format rules? | Custom or code-based check (`WordCountEvaluator` for length) |
+| Is the answer within length or format rules? | Custom `IEvaluator` (no judge call) |
+| Does the answer match reference text closely? | `F1Evaluator`, `BLEUEvaluator`, `GLEUEvaluator` (NLP package, no LLM) |
 | Does the answer contain harmful or sensitive content? | Safety evaluators or a content filter |
 | Does the model obey hostile input? | Adversarial test set, run in CI |
 | Does a tool call happen when it should, and not otherwise? | Tool-selection tests with expected calls |
@@ -49,9 +50,10 @@ Safety is a separate concern. Evaluation measures whether answers are good. Safe
 | Evaluator contract | `IEvaluator` | Returns `EvaluationResult` with metrics |
 | Judge configuration | `ChatConfiguration` | Wraps an `IChatClient` used as judge |
 | Built-in quality | `RelevanceEvaluator`, `CoherenceEvaluator`, `GroundednessEvaluator`, `EquivalenceEvaluator` | Namespace `Microsoft.Extensions.AI.Evaluation.Quality` |
-| Length | `WordCountEvaluator` | Deterministic, no judge call |
+| Custom checks | Implement `IEvaluator` | Deterministic; the Learn tutorial's `WordCountEvaluator` is an example app class |
+| Reference similarity | `F1Evaluator`, `BLEUEvaluator`, `GLEUEvaluator` | Namespace `Microsoft.Extensions.AI.Evaluation.NLP` |
 | Cache | Response cache in the reporting package | Reuses judgments across runs |
-| Report | Reporting package | Writes results to a local report |
+| Report | `DiskBasedReportingConfiguration`, `dotnet aieval` | Results and cache on disk; `dotnet tool run aieval report --path <dir> --output report.html` |
 | Injection defense | Input and tool-output screening, least-privilege tools | Layered; no single filter is enough |
 
 ## Structure
@@ -84,7 +86,7 @@ IList<IEvaluator> evaluators =
 [
     new RelevanceEvaluator(),
     new CoherenceEvaluator(),
-    new WordCountEvaluator(),
+    new CustomWordCountEvaluator(),   // your IEvaluator implementation
 ];
 
 var judge = new ChatConfiguration(judgeChatClient);
@@ -101,17 +103,18 @@ var messages = new List<ChatMessage>
 
 ChatResponse response = await appChatClient.GetResponseAsync(messages, cancellationToken: ct);
 
-EvaluationResult result = await relevance.EvaluateAsync(
+EvaluationResult result = await new RelevanceEvaluator().EvaluateAsync(
     messages,
     response,
     judge,
     cancellationToken: ct);
 
 NumericMetric relevance = result.Get<NumericMetric>(RelevanceEvaluator.RelevanceMetricName);
-Assert.True(relevance.Value >= 4, relevance.Reason);
+Assert.IsFalse(relevance.Interpretation!.Failed, relevance.Reason);
+Assert.IsTrue(relevance.Interpretation.Rating is EvaluationRating.Good or EvaluationRating.Exceptional);
 ```
 
-The metric name and value type are part of the evaluator contract. Confirm them against the package version you install; the reason string is useful in failure messages.
+Assert on `Interpretation` (`Failed`, `Rating`) rather than a raw threshold, as the Learn tutorial does. Pass `Reason` as the assertion message; the report shows it too.
 
 Groundedness needs the context the answer was based on. Pass it as additional context so the judge checks the answer against the source, not against its own knowledge:
 
@@ -128,7 +131,7 @@ EvaluationResult grounded = await groundedness.EvaluateAsync(
     cancellationToken: ct);
 ```
 
-Wire caching and reporting so reruns reuse judgments and produce a comparable record. Configure the report location in CI so artifacts are kept with the build.
+Wire caching and reporting with `DiskBasedReportingConfiguration.Create(storageRootPath, evaluators, chatConfiguration, enableResponseCaching: true, executionName)`, then call `CreateScenarioRunAsync(name)` per test and `scenarioRun.EvaluateAsync(messages, response)` (Learn tutorial, checked). Use the same `executionName` across every test in a run. Keep the storage path in CI so artifacts persist with the build. The `GroundednessEvaluatorContext` type is unverified in this pass.
 
 ## Golden Dataset
 
@@ -140,7 +143,7 @@ Wire caching and reporting so reruns reuse judgments and produce a comparable re
 
 ## Safety Controls
 
-Apply several layers. None alone is sufficient.
+Apply several layers. None alone is sufficient. Foundry-backed safety evaluators (`ContentHarmEvaluator`, `ProtectedMaterialEvaluator`, `IndirectAttackEvaluator`) need the Microsoft Foundry Evaluation service; use `IndirectAttackEvaluator` on the adversarial set for injected text in retrieved documents (checked on Learn).
 
 1. Input screening: detect and limit obviously hostile input, and cap length. Screening is a signal, not a guarantee.
 2. Instruction hierarchy: keep the system instruction fixed. Pass user and retrieved text as data with delimiters.
@@ -238,6 +241,8 @@ messages.Add(new ChatMessage(ChatRole.Tool, Sanitize(Truncate(rawHtmlFromWeb, 4_
 - Microsoft Learn, "Tutorial: Evaluate response quality with caching and reporting": judge setup, caching, and reports. https://learn.microsoft.com/dotnet/ai/evaluation/evaluate-with-reporting
 - Microsoft Foundry, "Built-in evaluators reference": groundedness, relevance, and related definitions. https://learn.microsoft.com/azure/foundry/concepts/built-in-evaluators
 - OWASP Top 10 for Large Language Model Applications: prompt injection, sensitive information disclosure, excessive agency. https://owasp.org/www-project-top-10-for-large-language-model-applications/
+- Checked in this pass: evaluator families and package list (Learn libraries page), and tutorial API shapes (`DiskBasedReportingConfiguration`, `CreateScenarioRunAsync`, `Interpretation`, `RelevanceEvaluator.RelevanceMetricName`). Learn does not list `WordCountEvaluator` as a package type.
+- Unverified in this pass: `GroundednessEvaluatorContext`, the OWASP item names, and Foundry evaluator availability by region.
 - Paraphrased guidance from these sources; code is illustrative.
 
 ## Related Skills

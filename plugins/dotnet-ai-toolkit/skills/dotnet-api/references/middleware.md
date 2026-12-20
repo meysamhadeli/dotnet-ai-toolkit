@@ -2,11 +2,11 @@
 | --- | --- |
 | name | middleware |
 | description | ASP.NET Core request pipeline middleware in .NET 10: pipeline order, Use, Run, and Map, custom middleware with a constructor and InvokeAsync, IMiddleware with per-request activation, short-circuiting, exception handling placement, and common ordering mistakes. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.App (shared framework) |
-| source | Microsoft Learn - ASP.NET Core middleware; paraphrased guidance. Not re-verified against the live page in this session; confirm before publishing. |
+| source | Microsoft Learn: "Write custom ASP.NET Core middleware" and "Factory-based middleware activation in ASP.NET Core" (checked against Learn, ASP.NET Core 11 pages, which cover .NET 10 behavior for these APIs). |
 
 # Middleware
 
@@ -124,7 +124,7 @@ builder.Services.AddScoped<TenantMiddleware>();
 app.UseMiddleware<TenantMiddleware>();
 ```
 
-Register `IMiddleware` implementations in the container. A type that is not registered fails at startup.
+Register `IMiddleware` implementations in the container. If the type is not registered, resolution fails at runtime when the middleware is invoked.
 
 ## Short-Circuiting
 
@@ -208,7 +208,7 @@ await Task.Delay(TimeSpan.FromSeconds(2), context.RequestAborted);
 
 ## Knowledge Sources
 
-Paraphrased from Microsoft Learn: "ASP.NET Core Middleware" and "Write custom ASP.NET Core middleware". This reference was not re-fetched and checked line by line in this session; confirm `IMiddleware` registration and `Map` path semantics against the live page before relying on them.
+Paraphrased from Microsoft Learn: "ASP.NET Core Middleware", "Write custom ASP.NET Core middleware" (middleware dependencies, per-request dependencies), and "Factory-based middleware activation in ASP.NET Core" (`IMiddleware` is activated per request and must be scoped or transient). Checked against the Learn pages in this revision. The exact `Map` prefix-stripping behavior is unverified; confirm before relying on it.
 
 ## Related Skills
 

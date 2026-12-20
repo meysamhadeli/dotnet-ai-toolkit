@@ -434,3 +434,6 @@ website/content/
 website/routes.json
 website/public/_pagefind/
 website/public/skills.tar.gz
+
+# plugin eval output
+**/evals/results/

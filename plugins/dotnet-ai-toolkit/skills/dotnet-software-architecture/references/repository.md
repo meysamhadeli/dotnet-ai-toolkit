@@ -2,11 +2,11 @@
 | --- | --- |
 | name | repository |
 | description | Data access design for EF Core on .NET 10: when a repository is worth it versus using DbContext directly, aggregate-scoped repositories, why generic repositories fail, the specification pattern, unit of work, read-side queries that bypass repositories, keyset pagination, and testing against a real database. Use when abstracting persistence for a domain aggregate or deciding whether to. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore, Ardalis.Specification (optional), Testcontainers.PostgreSql (tests) |
-| source | Microsoft Learn persistence layer and pagination docs; Milan Jovanovic; CodeWithMukesh; Anton Martyniuk; Ardalis; paraphrased guidance |
+| source | Microsoft Learn persistence layer and pagination docs; meysamhadeli (booking-microservices); CodeWithMukesh; Anton Martyniuk; Ardalis; paraphrased guidance |
 
 # Repository
 
@@ -447,7 +447,7 @@ This skill paraphrases the following. It does not copy their text.
 
 - Microsoft Learn, "Designing the infrastructure persistence layer" (.NET microservices architecture guide)
 - Microsoft Learn, "Pagination - EF Core" (offset versus keyset)
-- Milan Jovanovic, "Repository Pattern in C#" and "Specification Pattern in C#" (milanjovanovic.tech)
+- meysamhadeli/booking-monolith: repository and data access layout in a monolith (specific pattern details unverified).
 - Mukesh Murugan, "Repository Pattern: Do You Really Need It" (codewithmukesh.com)
 - Anton Martyniuk, "Why You Don't Need a Repository in EF Core" and specification pattern article (antondevtips.com)
 - Steve Smith (Ardalis), Ardalis.Specification (github.com/ardalis/Specification)

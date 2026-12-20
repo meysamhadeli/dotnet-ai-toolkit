@@ -2,7 +2,7 @@
 | --- | --- |
 | name | integration-testing |
 | description | Self-contained integration tests for .NET 10 services: WebApplicationFactory hosts the API in-process, Testcontainers runs PostgreSQL (and RabbitMQ or MongoDB when needed) shared through an xUnit collection fixture, Respawn resets data, a test authentication handler replaces real identity, external services are faked, FakeTimeProvider controls time, Verify snapshots responses, and Wolverine tracked sessions test message flows. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql 4.x, Testcontainers.RabbitMq 4.x, Respawn 7.x, xunit 2.9.3, Verify.Xunit, Microsoft.Extensions.TimeProvider.Testing, Npgsql.EntityFrameworkCore.PostgreSQL |
@@ -97,15 +97,16 @@ The test SDK and runner versions follow your repository's existing pins. The rep
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.*" />
-    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.*" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
-    <PackageReference Include="Respawn" Version="7.*" />
-    <PackageReference Include="Testcontainers.PostgreSql" Version="4.*" />
-    <PackageReference Include="Testcontainers.RabbitMq" Version="4.*" />
-    <PackageReference Include="Verify.Xunit" Version="*" />
+    <!-- Versions: confirm the latest patch on NuGet before pinning; Respawn and Testcontainers majors are the ones used here -->
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="<verify on NuGet>" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" Version="<verify on NuGet>" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="<verify on NuGet>" />
+    <PackageReference Include="Respawn" Version="7.x" />
+    <PackageReference Include="Testcontainers.PostgreSql" Version="4.x" />
+    <PackageReference Include="Testcontainers.RabbitMq" Version="4.x" />
+    <PackageReference Include="Verify.Xunit" Version="<verify on NuGet>" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="<verify on NuGet>" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\{Name}.Api\{Name}.Api.csproj" />
@@ -459,7 +460,7 @@ public sealed class GetOrderSnapshotTests(ApiFactory factory) : IntegrationTestB
 }
 ```
 
-Keep snapshots small and scrub non-deterministic values (ids, timestamps, tokens). Do not snapshot entire databases or huge payloads: reviewers stop reading them, and then approvals become rubber stamps. The `[UsesVerify]` attribute is required for xUnit 2 and not for xUnit v3.
+Keep snapshots small and scrub non-deterministic values (ids, timestamps, tokens). Do not snapshot entire databases or huge payloads: reviewers stop reading them, and then approvals become rubber stamps. The `[UsesVerify]` attribute is needed for xUnit 2 (confirm for your Verify version; unverified for xUnit v3).
 
 ## Messaging Tests
 
@@ -485,6 +486,7 @@ public sealed class OrderPlacedConsumerTests(ApiFactory factory) : IntegrationTe
     [Fact]
     public async Task Placing_an_order_publishes_OrderPlaced_and_reserves_stock()
     {
+        // Unverified: confirm the Wolverine host accessor for your version before using this call.
         var session = await Factory.Services.GetRequiredService<IHost>()
             .InvokeMessageAndWaitAsync(new PlaceOrder("ORD-5", "SKU-1", 2));
 

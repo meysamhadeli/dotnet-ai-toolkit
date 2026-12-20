@@ -2,7 +2,7 @@
 | --- | --- |
 | name | masstransit-outbox-messaging |
 | description | Transactional outbox and inbox with MassTransit and EF Core on .NET 10: bus outbox (UseBusOutbox) versus consumer outbox/inbox, PostgreSQL lock provider, delivery service and query delay, inbox cleanup and duplicate detection window, RabbitMQ, consumer idempotency, retry and redelivery ordering, fault consumers, v8 Apache-2.0 versus v9 commercial licensing, AddMassTransitTestHarness testing, and comparison with Wolverine. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | MassTransit, MassTransit.RabbitMQ, MassTransit.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.Extensions.Time.Testing |
@@ -309,7 +309,7 @@ The consumer-side outbox pairs an inbox row (`InboxState`) with outgoing `Outbox
 using MassTransit;
 using Microsoft.EntityFrameworkCore;
 
-public sealed class OrderPlacedConsumer(OrdersDbContext db, ILogger<OrderPlacedConsumer> logger)
+public sealed class OrderPlacedConsumer(OrdersDbContext db)
     : IConsumer<OrderPlaced>
 {
     public async Task Consume(ConsumeContext<OrderPlaced> context)
@@ -318,10 +318,7 @@ public sealed class OrderPlacedConsumer(OrdersDbContext db, ILogger<OrderPlacedC
 
         // Duplicates inside the detection window never reach here; this guard covers the rest
         if (await db.Shipments.AnyAsync(s => s.OrderId == message.OrderId, context.CancellationToken))
-        {
-            logger.LogInformation("Shipment for order {OrderId} already exists", message.OrderId);
-            return;
-        }
+            return;   // a consume filter logs every delivery; the consumer does not
 
         db.Shipments.Add(new Shipment { OrderId = message.OrderId });
 
@@ -371,12 +368,14 @@ public sealed class OrderPlacedConsumerDefinition : ConsumerDefinition<OrderPlac
             TimeSpan.FromMinutes(5),
             TimeSpan.FromMinutes(30)));
 
+        endpointConfigurator.UseConsumeFilter(typeof(ConsumeLoggingFilter<>), context);   // see Logging consumers
+
         endpointConfigurator.UseEntityFrameworkOutbox<OrdersDbContext>(context);
     }
 }
 ```
 
-Filter order, outermost to innermost: delayed redelivery, message retry, outbox. Redelivery re-sends the message later; the retry runs inside one delivery; the outbox sits closest to the consumer so every attempt gets a fresh transaction. Delayed redelivery needs the broker to support delayed messages (for RabbitMQ, the delayed message exchange plugin, or another scheduler); confirm for your broker and version.
+Filter order, outermost to innermost: delayed redelivery, message retry, logging, outbox. Redelivery re-sends the message later; the retry runs inside one delivery; the outbox sits closest to the consumer so every attempt gets a fresh transaction. Delayed redelivery needs the broker to support delayed messages (for RabbitMQ, the delayed message exchange plugin, or another scheduler); confirm for your broker and version.
 
 ### Idempotency and duplicate detection
 
@@ -403,7 +402,7 @@ try
 }
 catch (DbUpdateException ex) when (ex.InnerException is Npgsql.PostgresException { SqlState: PostgresErrorCodes.UniqueViolation })
 {
-    logger.LogInformation("Duplicate shipment for order {OrderId}; treating as processed", message.OrderId);
+    // Duplicate shipment for this order: treat as processed. The consume filter logs the delivery.
 }
 ```
 
@@ -414,18 +413,16 @@ Place this catch where the outbox lets the consumer exit successfully; re-throwi
 When a consumer throws, MassTransit applies the configured middleware. If all retries and redeliveries are exhausted, the message moves to the `_error` queue (named after the endpoint queue) with the exception stored in headers, and a `Fault<T>` event is produced. A fault is published unless the message carried a fault or response address, in which case it goes there.
 
 ```csharp
-public sealed class OrderPlacedFaultConsumer(ILogger<OrderPlacedFaultConsumer> logger)
+public sealed class OrderPlacedFaultConsumer(IOperationsAlerts alerts)
     : IConsumer<Fault<OrderPlaced>>
 {
     public Task Consume(ConsumeContext<Fault<OrderPlaced>> context)
     {
         var fault = context.Message;
-        logger.LogError(
-            "OrderPlaced {OrderId} failed: {Reason}",
-            fault.Message.OrderId,
-            fault.Exceptions.FirstOrDefault()?.Message);
 
-        return Task.CompletedTask; // notify, ticket, or compensate here
+        // Act on the failure (page, ticket, compensate). Logging of the failed delivery is done by the
+        // consume filter and MassTransit itself, so this consumer does not log it a third time.
+        return alerts.RaiseAsync("shipping.order_placed_failed", fault.Message.OrderId, context.CancellationToken);
     }
 }
 ```
@@ -489,6 +486,70 @@ x.UsingRabbitMq((context, cfg) =>
 - Prefetch above concurrency is fine; prefetch far above it starves other consumers and amplifies redelivery after a crash.
 - Use durable queues and persistent messages (the defaults); do not disable them for outbox-backed flows.
 - Quorum queues are supported by recent versions through configuration; check the transport docs for the setting on your version.
+
+### Logging consumers
+
+Consumers do not log "received", "processed", or "duplicate". That logging is the same for every message, so it lives in one `IFilter<ConsumeContext<T>>` registered on the endpoint, the messaging equivalent of a MediatR `LoggingBehavior`. MassTransit already logs bus and transport events under the `MassTransit` category; tune it with `Logging:LogLevel:MassTransit` instead of re-logging it. The filter adds what the framework does not: one scope per delivery (message type, message ID, correlation, conversation, retry attempt) and one outcome line with the duration. It logs the exception type and attempt, never the message body.
+
+```csharp
+using MassTransit;
+
+public sealed partial class ConsumeLoggingFilter<TMessage>(
+    ILogger<ConsumeLoggingFilter<TMessage>> logger,
+    TimeProvider clock) : IFilter<ConsumeContext<TMessage>>
+    where TMessage : class
+{
+    public void Probe(ProbeContext context) => context.CreateFilterScope("consumeLogging");
+
+    public async Task Send(ConsumeContext<TMessage> context, IPipe<ConsumeContext<TMessage>> next)
+    {
+        using var scope = logger.BeginScope(new Dictionary<string, object?>
+        {
+            ["MessageType"] = typeof(TMessage).Name,
+            ["MessageId"] = context.MessageId,
+            ["CorrelationId"] = context.CorrelationId,
+            ["ConversationId"] = context.ConversationId,
+            ["RetryAttempt"] = context.GetRetryAttempt()
+        });
+
+        var start = clock.GetTimestamp();
+        try
+        {
+            await next.Send(context);
+            Consumed(logger, clock.GetElapsedTime(start).TotalMilliseconds);
+        }
+        catch (OperationCanceledException) when (context.CancellationToken.IsCancellationRequested)
+        {
+            Cancelled(logger);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            AttemptFailed(logger, ex.GetType().Name, clock.GetElapsedTime(start).TotalMilliseconds);
+            throw;   // retry, redelivery, and the _error queue decide what happens next
+        }
+    }
+
+    [LoggerMessage(EventId = 7000, Level = LogLevel.Information, Message = "Consumed in {ElapsedMs:N0} ms")]
+    private static partial void Consumed(ILogger logger, double elapsedMs);
+
+    [LoggerMessage(EventId = 7001, Level = LogLevel.Warning, Message = "Consume attempt failed with {ExceptionType} after {ElapsedMs:N0} ms")]
+    private static partial void AttemptFailed(ILogger logger, string exceptionType, double elapsedMs);
+
+    [LoggerMessage(EventId = 7002, Level = LogLevel.Debug, Message = "Consume cancelled")]
+    private static partial void Cancelled(ILogger logger);
+}
+```
+
+Register it once per endpoint in the consumer definition, after retry and before the outbox, so each attempt is logged with its `RetryAttempt` and a rolled-back attempt never logs success:
+
+```csharp
+endpointConfigurator.UseMessageRetry(r => r.Intervals(/* ... */));
+endpointConfigurator.UseConsumeFilter(typeof(ConsumeLoggingFilter<>), context);   // open generic, resolved per message type
+endpointConfigurator.UseEntityFrameworkOutbox<OrdersDbContext>(context);
+```
+
+The attempt failure is a `Warning`, not an `Error`: the delivery may still succeed on retry. When retries and redeliveries are exhausted MassTransit moves the message to `_error` and publishes `Fault<T>`; alert from there (see [Retry, redelivery, and fault consumers](#retry-redelivery-and-fault-consumers)) rather than logging the same failure a second time.
 
 ### Observability
 
@@ -623,6 +684,7 @@ What to cover: commit publishes, rollback does not, duplicate delivery produces 
 10. Monitor outbox backlog age and `_error` depth. Silent backlogs are outages.
 11. Pin v8 explicitly or budget for v9. Do not accept a major upgrade from an automated PR without a license decision.
 12. Never use the in-memory outbox for flows that must survive a crash; it is not durable.
+13. Log deliveries in one consume filter registered on the endpoint. Consumers, including fault consumers, do not inject `ILogger` for received/processed/duplicate/failed lines, and never log message bodies.
 
 ## Anti-Patterns to Avoid
 
@@ -724,6 +786,7 @@ cfg.UseMessageRetry(r =>
 10. Do not publish interfaces or entities as contracts. Use small immutable records, versioned deliberately.
 11. Do not enable EF connection resiliency blindly. A retrying execution strategy can conflict with user-initiated transactions; test the outbox with your exact EF configuration.
 12. Do not describe the inbox as exactly-once. It deduplicates within a window per endpoint only.
+13. Do not add `ILogger<TConsumer>` to every consumer to log start, end, and duplicates. Register one `ConsumeLoggingFilter<>`; the consumer stays business logic.
 
 ## Prerequisites
 
@@ -741,7 +804,7 @@ cfg.UseMessageRetry(r =>
 - Massient license agreement, pricing, and license configuration pages for v9; community analyses of the license change and v8 support timeline, paraphrased.
 - Microservices patterns for transactional outbox and idempotent consumer (Chris Richardson), paraphrased.
 
-Not independently verified: default values of `QueryDelay`, `QueryMessageLimit`, and `DuplicateDetectionWindow`; the exact filter ordering semantics with delayed redelivery on your broker; the `UseBusOutbox` sub-options; whether the harness delivers bus-outbox messages exactly as sketched in the integration test; the interaction of EF retrying execution strategies with the outbox; v9 license wiring details (key file or environment variable) and current pricing; quorum-queue configuration names; the multi-bus support starting in 9.1.0 (taken from documentation text).
+Not independently verified: the exact `UseConsumeFilter(typeof(...<>), context)` signature and the filter execution order relative to `UseMessageRetry` and the outbox filter; `ConsumeContext.GetRetryAttempt()` availability on your version; default values of `QueryDelay`, `QueryMessageLimit`, and `DuplicateDetectionWindow`; the exact filter ordering semantics with delayed redelivery on your broker; the `UseBusOutbox` sub-options; whether the harness delivers bus-outbox messages exactly as sketched in the integration test; the interaction of EF retrying execution strategies with the outbox; v9 license wiring details (key file or environment variable) and current pricing; quorum-queue configuration names; the multi-bus support starting in 9.1.0 (taken from documentation text).
 
 ## Related Skills
 

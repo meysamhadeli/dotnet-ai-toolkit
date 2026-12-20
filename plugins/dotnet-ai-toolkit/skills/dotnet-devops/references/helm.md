@@ -2,10 +2,10 @@
 | --- | --- |
 | name | dotnet-helm |
 | description | Use when packaging a .NET 10 service as a Helm chart, templating its Kubernetes resources per environment, or installing and upgrading releases safely. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | YAML, Go templates, Bash |
 | framework | .NET 10 |
-| dependencies | Helm 3.14+ or 4.x, Kubernetes 1.29+ |
+| dependencies | Helm 4.x (`--rollback-on-failure`; Helm 3 uses `--atomic`), Kubernetes 1.29+ |
 | source | Helm docs (helm.sh), Helm 4 and Dec 2026 security notes, production guides (2026); paraphrased guidance |
 
 # Helm Charts for .NET 10 Services
@@ -280,7 +280,7 @@ Illustrative template, not sample code.
 }
 ```
 
-The schema rejects misspelled keys on install, upgrade, template, and lint. Keep the schema self-contained: recent Helm security releases stopped resolving external schema references, so a `$ref` to a remote URL now fails.
+The schema rejects misspelled keys on install, upgrade, template, and lint. Keep the schema self-contained: recent Helm security releases stopped resolving external schema references, so a `$ref` to a remote URL now fails (unverified).
 
 ### Commands
 
@@ -307,6 +307,8 @@ helm test myservice --namespace booking --logs
 - `--reuse-values` is off by default: an upgrade that passes only `--set` drops every override not passed again. Pass the full values file on every upgrade.
 - Use `--set-string image.tag=1.10` so the tag is not parsed as the number `1.1`.
 - `helm rollback` restores chart-managed objects only. It does not undo database migrations or data in volumes.
+- `--atomic` is the deprecated Helm 4 name for `--rollback-on-failure`. It still works but prints a deprecation warning and is scheduled for removal in Helm 5 (per the Helm project issue tracker); use the new flag.
+- `--wait` takes an optional strategy in Helm 4. Bare `--wait` means `watcher`, which needs `get`, `list`, and `watch` RBAC on the resources it waits for. With `--rollback-on-failure`, the default becomes `watcher`. If the runner lacks watch permissions, use `--wait=legacy` (polling) and confirm in your Helm version.
 
 ## Testing
 

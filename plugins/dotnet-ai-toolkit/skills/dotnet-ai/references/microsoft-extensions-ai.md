@@ -2,7 +2,7 @@
 | --- | --- |
 | name | microsoft-extensions-ai |
 | description | Microsoft.Extensions.AI for .NET 10: provider-neutral IChatClient and IEmbeddingGenerator, ChatClientBuilder middleware (function invocation, OpenTelemetry, logging, distributed cache), DI registration, tool calling with AIFunctionFactory, streaming, and testing with fake clients. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.AI, Microsoft.Extensions.AI.Abstractions, Microsoft.Extensions.AI.OpenAI or a provider adapter, Microsoft.Extensions.Http.Resilience (optional), OpenTelemetry.Extensions.Hosting |
@@ -86,13 +86,12 @@ Register a provider-neutral pipeline in DI. The provider adapter is the only ven
 ```csharp
 // Illustrative template
 builder.Services.AddChatClient(services =>
-    services.GetRequiredService<IOpenAiChatClientFactory>()
-        .CreateChatClient()
+    CreateProviderChatClient(services)      // your provider adapter, returns IChatClient
         .AsBuilder()
         .UseLogging()
         .UseFunctionInvocation()
         .UseOpenTelemetry(sourceName: "MyService.Ai")
-        .Build());
+        .Build(services));
 ```
 
 Make a single request, then stream a second one with the same client:
@@ -136,8 +135,7 @@ Expose a method as a tool. The description is what the model reads, so write it 
 using System.ComponentModel;
 using Microsoft.Extensions.AI;
 
-// Per-request factory: the store is captured in a closure, so the model only
-// sees the parameters it is meant to fill (reference), not the service.
+// The store is captured in a closure; the model fills only the delegate parameters.
 public static class BookingTools
 {
     public static AIFunction CreateStatusTool(IBookingReadStore store) =>
@@ -282,7 +280,9 @@ public static Task CancelAsync(string reference) => store.CancelAsync(reference)
 // Illustrative template
 [Description("Cancels a booking owned by the current user.")]
 public static Task CancelAsync(ICurrentUser user, string reference, CancellationToken ct)
-    => user.IsOwnerOf(reference) ? store.CancelAsync(reference, ct) : Task.CompletedTask;
+    => user.IsOwnerOf(reference)
+        ? store.CancelAsync(reference, ct)
+        : throw new UnauthorizedAccessException("Booking is not owned by the current user.");
 ```
 
 ❌ WRONG: Ignoring the cancellation token during streaming
@@ -306,6 +306,7 @@ await foreach (var u in chat.GetStreamingResponseAsync(prompt, cancellationToken
 - Streaming updates may arrive with empty `Text` for tool or metadata updates. Filter before writing to the UI.
 - Provider-specific options live in `AdditionalProperties` on `ChatOptions`. Relying on them ties code to one provider.
 - Do not share a mutable `ChatOptions` instance across concurrent requests.
+- A `DelegatingChatClient` override guards only the methods it overrides. The budget example above does not guard `GetStreamingResponseAsync`; override it too.
 
 ## Prerequisites
 
@@ -320,6 +321,8 @@ await foreach (var u in chat.GetStreamingResponseAsync(prompt, cancellationToken
 - Microsoft Learn, "Use the IChatClient interface": pipelines, `DelegatingChatClient`, telemetry, and tool calling. https://learn.microsoft.com/dotnet/ai/ichatclient
 - Microsoft Learn, "Use function calling" quickstart and "Handle invalid tool input". https://learn.microsoft.com/dotnet/ai/quickstarts/use-function-calling
 - OpenTelemetry Semantic Conventions for Generative AI. https://opentelemetry.io/docs/specs/semconv/gen-ai/
+- Checked in this pass: `AsIChatClient()` on the Azure OpenAI chat client and `ChatResponse.Text` (Learn evaluation tutorial).
+- Unverified in this pass: `AddChatClient` and `AddEmbeddingGenerator` signatures, `UseDistributedCache` and `UseFunctionInvocation` names, and `DelegatingChatClient` override signatures. Confirm against the installed Microsoft.Extensions.AI version.
 - Paraphrased guidance from these sources; code is illustrative.
 
 ## Related Skills

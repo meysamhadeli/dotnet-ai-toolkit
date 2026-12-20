@@ -2,7 +2,7 @@
 | --- | --- |
 | name | minimal-api-endpoint |
 | description | Production-grade ASP.NET Core Minimal API endpoints for .NET 10: IEndpoint modules, MapGroup, TypedResults unions, parameter binding, built-in AddValidation, endpoint filters, and WebApplicationFactory tests. Use when adding HTTP endpoints without controllers. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.AspNetCore.OpenApi, Microsoft.AspNetCore.Mvc.Testing (tests) |
@@ -50,7 +50,6 @@ src/Orders/
 │   │   ├── IEndpoint.cs
 │   │   └── EndpointExtensions.cs
 │   └── Filters/
-│       ├── RequestLoggingFilter.cs
 │       └── ValidationFilter.cs
 └── Program.cs
 ```
@@ -117,8 +116,7 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi();
 }
 
-var api = app.MapGroup("/api/v1")
-    .AddEndpointFilter<RequestLoggingFilter>();
+var api = app.MapGroup("/api/v1");
 
 app.MapEndpoints(api);
 app.Run();
@@ -216,20 +214,6 @@ Custom types bind through a static `TryParse` (route and query) or `BindAsync` (
 ## Template: Endpoint Filters
 
 ```csharp
-public sealed class RequestLoggingFilter(ILogger<RequestLoggingFilter> logger) : IEndpointFilter
-{
-    public async ValueTask<object?> InvokeAsync(EndpointFilterInvocationContext context, EndpointFilterDelegate next)
-    {
-        var path = context.HttpContext.Request.Path;
-        var started = Stopwatch.GetTimestamp();
-
-        var result = await next(context);
-
-        logger.LogInformation("Handled {Path} in {Elapsed}ms", path, Stopwatch.GetElapsedTime(started).TotalMilliseconds);
-        return result;
-    }
-}
-
 // FluentValidation variant for rules DataAnnotations cannot express
 public sealed class ValidationFilter<T>(IValidator<T> validator) : IEndpointFilter where T : class
 {
@@ -251,7 +235,7 @@ Filters run in registration order on the way in and reverse order on the way out
 
 `AddValidation()` makes the framework validate bound parameters with DataAnnotations before the handler runs. A failure produces a 400 problem response, and nested members use paths such as `Lines[0].Quantity`. A source generator builds metadata for the assembly that calls `AddValidation()`, including endpoint parameter types. Types declared in another assembly need extra registration (see Microsoft Learn, "Register validation across assemblies").
 
-- `[SkipValidation]` on a parameter, property, or type opts out.
+- `[SkipValidation]` on a property or type opts out.
 - Implement `IValidatableObject` or a custom `ValidationAttribute` for cross-field rules.
 - Unknown JSON properties are ignored by default. Set `JsonUnmappedMemberHandling.Disallow` on the JSON options when strict bodies are required.
 - Customize the error body with an `IProblemDetailsService` or `CustomizeProblemDetails`. See [problem-details](problem-details.md).
@@ -260,7 +244,7 @@ Filters run in registration order on the way in and reverse order on the way out
 
 - A `Results<...>` union accepts up to six result types. Split the endpoint if it needs more.
 - Return `TypedResults.ServerSentEvents(...)`, not a raw `IAsyncEnumerable<SseItem<T>>`; the raw form serializes as JSON.
-- Handlers that return only `string` or `IResult` carry no JSON metadata, so cookie auth redirects unauthenticated callers to login. Return a `TypedResults` type on API endpoints.
+- Return a `TypedResults` type on API endpoints. Handlers that return only `string` or `IResult` give the framework less metadata to tell API calls from page requests, which affects cookie auth redirects (exact rule unverified; see the .NET 10 breaking change on cookie login redirects).
 - On .NET 10, empty form strings bind to `null` for nullable value types inside `[FromForm]` complex models.
 
 ## Testing
@@ -331,7 +315,7 @@ app.MapPost("/orders", async (CreateOrderRequest r, AppDbContext db) =>
 
 // ✅ CORRECT: Handler method calls the service or command via MediatR
 app.MapPost("/orders", CreateOrder);
-private static async Task<Results<Created<OrderResponse>, ValidationProblem>> CreateOrder(
+private static async Task<Created<OrderResponse>> CreateOrder(
     CreateOrderRequest request, ISender sender, CancellationToken ct) =>
     TypedResults.Created("/orders", await sender.Send(new CreateOrderCommand(request), ct));
 

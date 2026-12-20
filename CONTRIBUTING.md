@@ -1,38 +1,93 @@
 # Contributing
 
-Contributions must help an AI assistant develop, test, secure, observe, or deliver a .NET application or library. Keep project types distinct from reusable concept templates; unrelated general-purpose agent collections are outside scope.
+This repository is markdown skills that teach AI coding agents .NET 10 and C# 14 practices. No build step, no dependencies. If you can edit markdown, you can contribute.
 
-1. Read [maintainer instructions](AGENTS.md) and [authoring rules](docs/authoring.md).
-2. Make a focused, original change. Do not copy prompts, scripts, source, or media from reference projects.
-3. Update catalog, examples, documentation, and changelog according to the maintenance matrix.
-4. Run `npm run check` with a supported Node.js version. Toolkit checks need no package installation. Website changes also require `npm --prefix website ci`, `npm run docs:build`, and `npm run docs:check`; see [website maintenance](docs/website.md).
-5. Propose a pull request with behavior, evidence, and remaining verification gaps. Never include credentials or personal data.
+## Quick start
 
-Installer tests must operate only in temporary directories and clean up their fixtures. Existing instructions and user changes must remain intact. New host configurations or MCP integrations need clear trust/permission boundaries.
+1. Fork and clone the repository.
+2. Create a branch, for example `docs/fix-async-example`.
+3. Edit markdown under `plugins/dotnet-ai-toolkit/skills/`.
+4. Run the checks below.
+5. Open a pull request with a conventional title such as `docs: fix async example`.
 
-For skills distribution, edit canonical `skills/`, `templates/`, and `knowledge/` sources rather than generated archives. Run `node --test tests/package-skills.test.mjs` and `npm run skills:pack`. Packaging checks verify adapted resource paths, deterministic archives, licenses, and Vercel download/extraction limits. A real CLI compatibility check must use temporary targets and supported Node.js, disable telemetry/security-audit requests for private/local payloads, and distinguish CLI installation from live assistant discovery. See [adoption](docs/adoption.md) for Vercel versus full-installer guarantees.
+## What to change
 
-Report defects with the command, expected/actual behavior, OS, Node.js version, and sanitized reproduction. Documentation improvements should distinguish recommendations from tested guarantees.
+| Goal | Edit |
+| --- | --- |
+| Fix a typo or wrong claim | The matching `skills/<root>/references/<concept>.md` |
+| Add a topic to an existing skill | A new reference, its row in `skills/<root>/SKILL.md`, and the root row in `README.md` |
+| Add a new skill root | `skills/<root>/SKILL.md` and `"./skills/<root>"` in `plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json` |
+| Report a bug or wrong guidance | Open an issue with the file, expected result, and actual result |
 
-## CI and Release Notes
+Layout:
 
-[CI](.github/workflows/ci.yml) runs `npm run check` on Windows and Linux with Node.js 22 and 24 for pushes and pull requests. Documentation changes are validated too. The Copilot setup workflow uses the same gate on Node.js 22. Neither workflow requires npm installation or .NET tooling.
+```text
+plugins/dotnet-ai-toolkit/
+  plugin.json                  manifests (version lives here, in .claude-plugin/plugin.json, and in .github/plugin/marketplace.json)
+  evals/cases/<case>/          prompt.md plus graders/*.md for claude plugin eval
+  skills/<root>/
+    SKILL.md                   router: frontmatter, routing table, scope
+    references/<concept>.md    one concept per file
+```
 
-[Documentation CI](.github/workflows/docs.yml) separately installs locked website dependencies, builds the Nextra static export, checks local routes/assets, and deploys reviewed `main` pushes to GitHub Pages. Pull requests build without deployment permissions. Configure Pages to use GitHub Actions before publishing. This is documentation hosting, not application deployment or package publication.
+The reference template, section order, research workflow, and full verification script are in [AGENTS.md](AGENTS.md). Read it before adding a file.
 
-[Release drafting](.github/workflows/release-drafter.yml) updates an unpublished draft after successful push CI on the repository's default branch. Maintainers may also run it manually from that branch; manual dispatch does not run or replace CI. Draft generation can include newer branch changes, so it is not proof that every proposed release commit passed validation.
+## Rules
 
-[PR labeling](.github/workflows/release-drafter-labeler.yml) uses `pull_request_target` for default-branch PRs, including forks. It reads trusted base-branch configuration through the action, has no checkout or shell steps, and must never execute PR code or consume untrusted build artifacts. Keep contents writes confined to the drafter job; the labeler only needs contents read and pull-request write permissions. The default `GITHUB_TOKEN` is sufficient when repository/organization policy allows those permissions; do not add a personal token as a workaround without review.
+- Follow the section order in [AGENTS.md](AGENTS.md). Bump the `version` row on every edit.
+- Keep every rule verifiable. Mark anything you could not check as "unverified".
+- Keep examples generic. Cite the source in the `source` row and the Knowledge Sources section.
+- ASCII English only, apart from folder-tree arrows and the Anti-Pattern cross/check markers.
+- One topic per pull request. Do not add changelog or summary files.
+- Never include credentials or personal data.
 
-Use conventional titles such as `feat:`, `fix:`, `docs:`, `ci:`, `test:`, `deps:`, `security:`, or `chore:`. The [configuration](.github/release-drafter.yml) groups merged PRs and resolves major/minor/patch suggestions. Breaking conventional titles or `major` request a major increment; features or `minor` request minor; otherwise patch is the fallback. `skip-changelog` excludes a PR from both notes and version resolution. Labels are additive; remove obsolete labels after retitling a PR.
+## Checks
 
-Before relying on automation, ensure the repository has these labels: `feature`, `bug`, `documentation`, `dependencies`, `ci`, `test`, `security`, `maintenance`, `major`, `minor`, `patch`, and `skip-changelog`. Optional aliases recognized by the configuration are `enhancement`, `fix`, `docs`, and `deps`. Use category labels for the type of change; maintainers choose version overrides deliberately. Do not include undisclosed security details in public PRs or drafts.
+Run from the repository root. Python 3 only; CI runs the same checks.
 
-Before manually publishing a release:
+```bash
+# JSON manifests parse
+for f in skills.sh.json .claude-plugin/marketplace.json .github/plugin/marketplace.json \
+  .agents/plugins/marketplace.json plugins/dotnet-ai-toolkit/plugin.json \
+  plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json; do
+  python -m json.tool "$f" > /dev/null || echo "BAD $f"
+done
 
-1. Review included PRs, labels, compatibility notes, and the proposed version. Initial releases need an explicit version decision; the action does not read the toolkit's package version.
-2. Synchronize `package.json`, `toolkit.json`, and `CHANGELOG.md` in a reviewed change. Drafting does not edit those files.
-3. Verify required CI for the intended release commit and review the draft's target and tag against that commit.
-4. Publish only with explicit maintainer authorization. There is no automatic npm/NuGet publishing, plugin distribution, application deployment, or release asset upload. Documentation has its own GitHub Pages workflow.
+# Every reference has a version and source row (no output means OK)
+grep -L '^| version | [0-9]*\.[0-9]*\.[0-9]* |' plugins/dotnet-ai-toolkit/skills/*/references/*.md
+grep -L '^| source |' plugins/dotnet-ai-toolkit/skills/*/references/*.md
 
-The local source guards and actionlint checks are not live GitHub execution results. Repository policy, available labels, bot behavior, and first-release versioning must be verified on GitHub after the workflows are adopted.
+# Skill count matches the manifest, and the three manifest versions match
+ls plugins/dotnet-ai-toolkit/skills/*/SKILL.md | wc -l
+grep -c '"./skills/' plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json
+grep -n '"version"' plugins/dotnet-ai-toolkit/plugin.json \
+  plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json .github/plugin/marketplace.json
+```
+
+Link check (same check as CI):
+
+```python
+import os, re
+link = re.compile(r'\]\(([^)\s]+\.md)(#[^)]*)?\)')
+broken = []
+for d, _, fs in os.walk("plugins/dotnet-ai-toolkit/skills"):
+    for f in fs:
+        if f.endswith(".md"):
+            p = os.path.join(d, f)
+            for m in link.finditer(open(p, encoding="utf-8").read()):
+                t = m.group(1)
+                if not t.startswith("http") and not os.path.exists(os.path.normpath(os.path.join(d, t))):
+                    broken.append((p, t))
+print("BROKEN:", len(broken))
+```
+
+Expect `BROKEN: 0`. CI ([ci.yml](.github/workflows/ci.yml)) also validates the plugin with the Claude Code CLI.
+
+Eval suite (optional; calls a paid model): `claude plugin eval plugins/dotnet-ai-toolkit --case route-dotnet-csharp --runs 1 --ablation none --no-publish --trust-plugin --model sonnet`. See [evals/README.md](plugins/dotnet-ai-toolkit/evals/README.md). In GitHub Actions, [evals.yml](.github/workflows/evals.yml) runs the whole suite manually and [evals-pr.yml](.github/workflows/evals-pr.yml) runs the routing cases on pull requests; both need an `ANTHROPIC_API_KEY` secret and skip without one.
+
+## Pull requests
+
+- Conventional title: `feat:`, `fix:`, `docs:`, `ci:`, `test:`, or `chore:`.
+- One topic per PR. Say what you verified and what remains unverified.
+
+Questions? Open an issue.

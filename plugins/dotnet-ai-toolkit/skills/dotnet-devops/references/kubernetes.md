@@ -2,11 +2,11 @@
 | --- | --- |
 | name | dotnet-kubernetes |
 | description | Use when writing or reviewing Kubernetes manifests for .NET 10 services: Deployments, probes, security context, config injection, Services, Ingress, autoscaling, and disruption budgets. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | YAML |
 | framework | .NET 10 |
 | dependencies | Kubernetes 1.29+, Gateway API implementation, metrics-server (for HPA) |
-| source | Kubernetes docs, Gateway API docs, Pulumi and OneEnv production checklists (2026); paraphrased guidance |
+| source | Kubernetes docs (Pod Security Admission labels, kubernetes.io), Gateway API docs, ingress-nginx retirement notices (March 2026, secondary reporting), Pulumi and OneEnv production checklists (2026); paraphrased guidance |
 
 # Kubernetes for .NET 10 Services
 
@@ -206,7 +206,7 @@ spec:
           port: 80
 ```
 
-The ingress-nginx controller is retired. New clusters should expose services through a Gateway API implementation; keep the `Ingress` template only for clusters that already run a supported ingress controller.
+The ingress-nginx project stopped releases and security fixes after March 2026. New clusters should expose services through a Gateway API implementation; keep the `Ingress` template only for clusters that already run a supported ingress controller.
 
 ### ConfigMap
 

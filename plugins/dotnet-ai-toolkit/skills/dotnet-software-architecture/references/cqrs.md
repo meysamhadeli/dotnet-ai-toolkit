@@ -2,11 +2,11 @@
 | --- | --- |
 | name | cqrs |
 | description | Command Query Responsibility Segregation for .NET 10: command and query handlers, MediatR or plain-handler dispatch, pipeline behaviors (validation, logging, transaction, idempotency), the Result pattern with ProblemDetails mapping, EF Core and Dapper read sides, separate read models and projections, eventual consistency, pagination, query caching with HybridCache, when NOT to use CQRS, and testing. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
-| dependencies | MediatR (12.5.x Apache 2.0 or 13+ dual license) or plain handlers, FluentValidation, Microsoft.EntityFrameworkCore, Npgsql, Dapper, Microsoft.Extensions.Caching.Hybrid, Testcontainers.PostgreSql |
-| source | Microsoft Learn CQRS pattern; Martin Fowler; Greg Young; Milan Jovanovic (CQRS, MediatR pipeline behaviors); Jimmy Bogard; Derek Comartin; Oskar Dudycz (Architecture Weekly); paraphrased guidance |
+| dependencies | MediatR (12.5.x Apache 2.0 or 13+ dual license) or plain handlers, FluentValidation, Microsoft.EntityFrameworkCore, Npgsql, Dapper, Microsoft.Extensions.Caching.Hybrid, Microsoft.Extensions.Diagnostics.Testing, Testcontainers.PostgreSql |
+| source | Microsoft Learn CQRS pattern, ASP.NET Core 10 exception handler diagnostics; Martin Fowler; Greg Young; meysamhadeli (booking-microservices, CQRS); Jimmy Bogard; Milan Jovanovic (MediatR pipeline behaviors, request logging with Result); Derek Comartin; Oskar Dudycz (Architecture Weekly); paraphrased guidance |
 
 # CQRS
 
@@ -122,7 +122,9 @@ namespace Orders.Common.Cqrs;
 
 public readonly record struct Unit;
 
-public interface ICommand<TResponse> : IRequest<Result<TResponse>>;
+public interface ICommandMarker;   // lets behaviors target commands only
+
+public interface ICommand<TResponse> : IRequest<Result<TResponse>>, ICommandMarker;
 
 public interface IQuery<TResponse> : IRequest<Result<TResponse>>;
 
@@ -135,7 +137,7 @@ public interface IQueryHandler<TQuery, TResponse> : IRequestHandler<TQuery, Resu
 
 ### Result pattern
 
-Expected failures (validation, not found, conflict) are values, not exceptions. Exceptions stay for unexpected faults. The static abstract factory lets generic behaviors build a failed result without reflection.
+Expected failures (validation, not found, conflict) are values, not exceptions. Exceptions stay for unexpected faults. The static abstract factory lets generic behaviors build a failed result without reflection, and `IResultOutcome` lets the logging and transaction behaviors read the outcome without knowing `T`.
 
 ```csharp
 namespace Orders.Common.Cqrs;
@@ -158,7 +160,13 @@ public interface IResultFactory<TSelf>
     static abstract TSelf Fail(Error error);
 }
 
-public sealed class Result<T> : IResultFactory<Result<T>>
+public interface IResultOutcome
+{
+    bool IsSuccess { get; }
+    Error? ErrorOrNull { get; }
+}
+
+public sealed class Result<T> : IResultFactory<Result<T>>, IResultOutcome
 {
     private readonly T? _value;
     private readonly Error? _error;
@@ -169,6 +177,7 @@ public sealed class Result<T> : IResultFactory<Result<T>>
     public bool IsSuccess => _error is null;
     public T Value => IsSuccess ? _value! : throw new InvalidOperationException("Result has no value.");
     public Error Error => _error ?? throw new InvalidOperationException("Result has no error.");
+    public Error? ErrorOrNull => _error;
 
     public static Result<T> Success(T value) => new(value);
     public static Result<T> Fail(Error error) => new(error);
@@ -421,6 +430,8 @@ public static class GetOrderSummaryEndpoint
 
 Order matters: logging (outermost), validation, idempotency, transaction (innermost). Behaviors apply only to commands by constraining on `ICommand<>` or on the marker interface. See [mediatr](../../dotnet-api/references/mediatr.md) for registration and the licensing note.
 
+Logging is a pipeline concern, not a handler concern. Handlers, validators, and endpoints do not inject `ILogger` to say "started" or "finished", and there are no per-feature log classes. `LoggingBehavior` is the single place that records every use case, so a new handler is logged the moment it is registered.
+
 ```csharp
 builder.Services.AddMediatR(cfg =>
 {
@@ -466,34 +477,102 @@ public sealed class ValidationBehavior<TRequest, TResponse>(IEnumerable<IValidat
 }
 ```
 
-**Logging behavior.** Log the request type and elapsed time, never the payload (it can hold PII). See [logging](../../dotnet-api/references/logging.md).
+**Logging behavior.** It is outermost, so it times the whole pipeline (validation, idempotency, transaction, handler) and sees every outcome. Three outcomes, three different log shapes:
+
+| Outcome | Level | What is logged |
+| --- | --- | --- |
+| Success | `Information` (`Warning` when slower than the threshold) | Request name, elapsed ms |
+| Expected failure (`Result` with an `Error`) | By `ErrorType`: `Information` for validation and not-found, `Warning` for conflict and forbidden, `Error` for `Failure` | Request name, error code, error type, elapsed ms |
+| Exception | `Error` with the exception | Request name, elapsed ms; the exception is rethrown |
+| Caller cancelled | `Debug` | Request name, elapsed ms; not a fault |
+
+Rules the behavior follows: it opens a scope (`UseCase`, `UseCaseKind`) so every log line written deeper in the call (EF Core, `HttpClient`, domain services) carries the use case; it logs the error **code**, never the description or the payload (both can hold PII); it uses `[LoggerMessage]` once, in this class, not per feature. The correlation and trace IDs come from the ambient `Activity`, so the behavior does not set them. See [logging](../../dotnet-api/references/logging.md).
 
 ```csharp
-using System.Diagnostics;
 using MediatR;
 
-public sealed class LoggingBehavior<TRequest, TResponse>(ILogger<LoggingBehavior<TRequest, TResponse>> logger, TimeProvider clock)
+namespace Orders.Common.Cqrs.Behaviors;
+
+public sealed partial class LoggingBehavior<TRequest, TResponse>
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : notnull
+    where TResponse : IResultOutcome
 {
+    private static readonly string UseCase = typeof(TRequest).Name;
+    private static readonly string UseCaseKind = typeof(ICommandMarker).IsAssignableFrom(typeof(TRequest)) ? "Command" : "Query";
+    private static readonly TimeSpan SlowThreshold = TimeSpan.FromSeconds(2);
+
+    private readonly ILogger _logger;
+    private readonly TimeProvider _clock;
+
+    public LoggingBehavior(ILogger<LoggingBehavior<TRequest, TResponse>> logger, TimeProvider clock)
+    {
+        _logger = logger;
+        _clock = clock;
+    }
+
     public async Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct)
     {
-        var name = typeof(TRequest).Name;
-        var start = clock.GetTimestamp();
+        using var scope = _logger.BeginScope(new Dictionary<string, object>
+        {
+            ["UseCase"] = UseCase,
+            ["UseCaseKind"] = UseCaseKind
+        });
+
+        var start = _clock.GetTimestamp();
         try
         {
             var response = await next(ct);
-            logger.LogInformation("Handled {Request} in {ElapsedMs} ms", name, clock.GetElapsedTime(start).TotalMilliseconds);
+            var elapsed = _clock.GetElapsedTime(start);
+
+            if (response.ErrorOrNull is { } error)
+                Rejected(LevelFor(error.Type), UseCase, error.Code, error.Type, elapsed.TotalMilliseconds);
+            else if (elapsed > SlowThreshold)
+                Slow(UseCase, elapsed.TotalMilliseconds);
+            else
+                Completed(UseCase, elapsed.TotalMilliseconds);
+
             return response;
         }
-        catch (Exception ex) when (ex is not OperationCanceledException)
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
         {
-            logger.LogError(ex, "Request {Request} failed after {ElapsedMs} ms", name, clock.GetElapsedTime(start).TotalMilliseconds);
+            Cancelled(UseCase, _clock.GetElapsedTime(start).TotalMilliseconds);
+            throw;
+        }
+        catch (Exception ex)
+        {
+            Faulted(ex, UseCase, _clock.GetElapsedTime(start).TotalMilliseconds);
             throw;
         }
     }
+
+    private static LogLevel LevelFor(ErrorType type) => type switch
+    {
+        ErrorType.Validation or ErrorType.NotFound => LogLevel.Information,
+        ErrorType.Conflict or ErrorType.Forbidden => LogLevel.Warning,
+        _ => LogLevel.Error
+    };
+
+    [LoggerMessage(EventId = 1000, Level = LogLevel.Information, Message = "{Request} completed in {ElapsedMs:N0} ms")]
+    private partial void Completed(string request, double elapsedMs);
+
+    [LoggerMessage(EventId = 1001, Level = LogLevel.Warning, Message = "{Request} completed slowly in {ElapsedMs:N0} ms")]
+    private partial void Slow(string request, double elapsedMs);
+
+    [LoggerMessage(EventId = 1002, Message = "{Request} rejected with {ErrorCode} ({ErrorType}) in {ElapsedMs:N0} ms")]
+    private partial void Rejected(LogLevel level, string request, string errorCode, ErrorType errorType, double elapsedMs);
+
+    [LoggerMessage(EventId = 1003, Level = LogLevel.Error, Message = "{Request} failed after {ElapsedMs:N0} ms")]
+    private partial void Faulted(Exception exception, string request, double elapsedMs);
+
+    [LoggerMessage(EventId = 1004, Level = LogLevel.Debug, Message = "{Request} cancelled after {ElapsedMs:N0} ms")]
+    private partial void Cancelled(string request, double elapsedMs);
 }
 ```
+
+Scopes appear only when the provider includes them (`IncludeScopes = true` on the console and OpenTelemetry log providers).
+
+**One log per fault.** The behavior logs the exception and rethrows. The global `IExceptionHandler` then writes the `ProblemDetails` response and returns `true`; since .NET 10 the exception handler middleware does not log a second `UnhandledException` entry when `TryHandleAsync` returns `true` (`ExceptionHandlerOptions.SuppressDiagnosticsCallback` controls this). On .NET 8 and 9 set the `Microsoft.AspNetCore.Diagnostics.ExceptionHandlerMiddleware` category to `None` to avoid the duplicate. Do not log the same exception again in the handler or in a `catch` block.
 
 **Transaction behavior.** Commands only. Commit when the handler succeeds, skip the commit when the Result is a failure. Use the execution strategy so transient faults retry the whole unit.
 
@@ -504,7 +583,7 @@ using Microsoft.EntityFrameworkCore;
 public sealed class TransactionBehavior<TRequest, TResponse>(AppDbContext db)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : ICommandMarker
-    where TResponse : IResultFactory<TResponse>, IHasSuccess
+    where TResponse : IResultFactory<TResponse>, IResultOutcome
 {
     public Task<TResponse> Handle(TRequest request, RequestHandlerDelegate<TResponse> next, CancellationToken ct) =>
         db.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
@@ -518,12 +597,9 @@ public sealed class TransactionBehavior<TRequest, TResponse>(AppDbContext db)
             return response;
         });
 }
-
-public interface ICommandMarker;                 // implemented by ICommand<T> so behaviors can target commands
-public interface IHasSuccess { bool IsSuccess { get; } }   // implemented by Result<T>
 ```
 
-Make `ICommand<T>` inherit `ICommandMarker` and `Result<T>` implement `IHasSuccess` for the constraints above to hold.
+`ICommand<T>` inherits `ICommandMarker` and `Result<T>` implements `IResultOutcome` (both shown above), so the constraints hold without extra interfaces.
 
 ### Idempotent commands
 
@@ -716,10 +792,12 @@ Fetch `size + 1` rows to know if another page exists without a `COUNT(*)`. Add a
 
 Cache on the read side only, with `HybridCache` (local L1 plus distributed L2, stampede protection). Tag entries so a projection or command can invalidate a group. Never cache per-user data under a shared key. See [caching](../../dotnet-api/references/caching.md).
 
+Cache the **DTO inside the query handler**, not the `Result<T>`. A `Result<T>` has no public constructor and is not serializer-friendly, which a distributed L2 cache needs, and failures must not be cached. This is also why there is no generic `CachingBehavior` here. Logging, validation, and transactions are the same for every request, so they are behaviors. A cache key, tags, and TTL are specific to each query, so they stay with the query.
+
 ```csharp
 using Microsoft.Extensions.Caching.Hybrid;
 
-public sealed class CachedGetOrderSummaryHandler(HybridCache cache, GetOrderSummaryHandler inner)
+public sealed class GetOrderSummaryHandler(AppDbContext db, HybridCache cache)
     : IQueryHandler<GetOrderSummary, OrderSummary>
 {
     private static readonly HybridCacheEntryOptions Options = new()
@@ -732,11 +810,10 @@ public sealed class CachedGetOrderSummaryHandler(HybridCache cache, GetOrderSumm
     {
         var summary = await cache.GetOrCreateAsync(
             $"orders:summary:{query.OrderId}",
-            async token =>
-            {
-                var result = await inner.Handle(query, token);
-                return result.IsSuccess ? result.Value : null;   // null is cached briefly; use a short TTL
-            },
+            async token => await db.OrderSummaries.AsNoTracking()
+                .Where(o => o.OrderId == query.OrderId)
+                .Select(o => new OrderSummary(o.OrderId, o.Status, o.LineCount, o.Total))
+                .SingleOrDefaultAsync(token),            // null is cached briefly; keep the TTL short
             Options,
             tags: ["orders", $"order:{query.OrderId}"],
             cancellationToken: ct);
@@ -783,7 +860,10 @@ builder.Services.Scan(s => s.FromAssemblyOf<Program>()
     .AddClasses(c => c.AssignableTo(typeof(ICommandHandler<,>)), publicOnly: false)
     .AsImplementedInterfaces().WithScopedLifetime());
 builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(ValidationDecorator<,>));
+builder.Services.Decorate(typeof(ICommandHandler<,>), typeof(LoggingDecorator<,>));   // registered last = outermost
 ```
+
+`LoggingDecorator<TCommand, TResponse>` has the same body as `LoggingBehavior` above (scope, timing, `Result` outcome to level mapping, rethrow), with `inner.Handle(command, ct)` in place of `next(ct)`. Same rule: the handlers themselves never log the start or end of a use case. Scrutor applies decorators in registration order, so the last `Decorate` call is the outermost.
 
 The endpoint then takes `ICommandHandler<PlaceOrder, Guid>` as a parameter. The trade-off is explicit wiring in exchange for no runtime request resolution and no extra dependency.
 
@@ -928,6 +1008,49 @@ public sealed class OrderSummaryProjectionTests(PostgresFixture fx) : IClassFixt
 
 Post the same `Idempotency-Key` twice through `WebApplicationFactory` and assert one order exists and the second response is 409. Assert that a bad body returns `application/problem+json` with status 400.
 
+### Logging behavior test
+
+Test the behavior once with `FakeLogger` (`Microsoft.Extensions.Diagnostics.Testing`). Handler tests then need no logger at all.
+
+```csharp
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Logging.Testing;
+using Microsoft.Extensions.Time.Testing;
+
+public sealed class LoggingBehaviorTests
+{
+    private static readonly PlaceOrder Request = new(Guid.NewGuid(), Guid.NewGuid(), []);
+
+    [Fact]
+    public async Task Not_found_is_logged_as_information_with_error_code_only()
+    {
+        var logger = new FakeLogger<LoggingBehavior<PlaceOrder, Result<Guid>>>();
+        var behavior = new LoggingBehavior<PlaceOrder, Result<Guid>>(logger, new FakeTimeProvider());
+
+        await behavior.Handle(Request, _ => Task.FromResult(Result<Guid>.Fail(Error.NotFound("customer.not_found", "Customer 42 not found."))), default);
+
+        var record = Assert.Single(logger.Collector.GetSnapshot());
+        Assert.Equal(LogLevel.Information, record.Level);
+        Assert.Contains("customer.not_found", record.Message);
+        Assert.DoesNotContain("Customer 42", record.Message);   // description may hold PII
+    }
+
+    [Fact]
+    public async Task Exception_is_logged_once_and_rethrown()
+    {
+        var logger = new FakeLogger<LoggingBehavior<PlaceOrder, Result<Guid>>>();
+        var behavior = new LoggingBehavior<PlaceOrder, Result<Guid>>(logger, new FakeTimeProvider());
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() =>
+            behavior.Handle(Request, _ => throw new InvalidOperationException("boom"), default));
+
+        var record = Assert.Single(logger.Collector.GetSnapshot());
+        Assert.Equal(LogLevel.Error, record.Level);
+        Assert.IsType<InvalidOperationException>(record.Exception);
+    }
+}
+```
+
 ## Critical Rules
 
 1. A command returns an identifier, a version, or nothing, never a read model. Mixing them couples the write path to read shapes.
@@ -941,7 +1064,7 @@ Post the same `Idempotency-Key` twice through `WebApplicationFactory` and assert
 9. State the consistency of each read endpoint in its contract. Hidden lag looks like data loss.
 10. Clamp page sizes, prefer keyset pagination for large or changing sets, and never return unbounded lists.
 11. Parameterize every SQL statement, including Dapper reads. Concatenated SQL is injection.
-12. Do not log command or query payloads by default. They hold personal data.
+12. Request logging lives in one `LoggingBehavior` (or `LoggingDecorator` without MediatR). Handlers, validators, and endpoints do not inject `ILogger` for start, end, or failure messages, and there are no per-feature log classes. Log the error code and type, never the payload or the error description.
 13. Pass `CancellationToken` through every handler and query. Abandoned requests must stop work.
 14. Start at level 1 or 2. Add a separate read store only when a measured read problem demands it.
 
@@ -993,6 +1116,19 @@ public sealed class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior
 // ✅ CORRECT: constrain the behavior to commands
 public sealed class TransactionBehavior<TRequest, TResponse> : IPipelineBehavior<TRequest, TResponse>
     where TRequest : ICommandMarker
+
+// ❌ WRONG: handler logs its own start and end, so every handler repeats it and drifts
+public sealed class PlaceOrderHandler(AppDbContext db, ILogger<PlaceOrderHandler> logger) : ICommandHandler<PlaceOrder, Guid>
+{
+    public async Task<Result<Guid>> Handle(PlaceOrder command, CancellationToken ct)
+    {
+        logger.LogInformation("Placing order for {CustomerId}", command.CustomerId);
+        // ...
+    }
+}
+
+// ✅ CORRECT: handler holds business logic only; LoggingBehavior logs name, outcome, error code, and duration
+public sealed class PlaceOrderHandler(AppDbContext db, TimeProvider clock) : ICommandHandler<PlaceOrder, Guid>
 
 // ❌ WRONG: handler commits mid-way and again in the behavior, giving partial writes on failure
 await db.SaveChangesAsync(ct);
@@ -1057,6 +1193,8 @@ await cache.GetOrCreateAsync($"orders:user:{userId}", _ => LoadOrdersAsync(userI
 12. Agents publish an integration event after `SaveChanges` with no outbox, so a crash loses events. Use the outbox.
 13. Agents put `TimeProvider`-less `DateTime.UtcNow` in handlers, which breaks tests. Inject `TimeProvider`.
 14. Agents claim "eventual consistency" and ignore the UI impact. Document the lag and offer `minVersion` or `202` flows.
+15. Agents inject `ILogger<PlaceOrderHandler>` and write "Placing order..." / "Order placed" lines, or generate a `[LoggerMessage]` class per feature. That repeats in every handler and drifts. Log in `LoggingBehavior` only; a handler logs nothing unless it records a domain fact that no outcome can express.
+16. Agents write the logging behavior without reading the `Result`, so every expected failure logs as a success or as an `Error`. Map `ErrorType` to level.
 
 ## Prerequisites
 
@@ -1067,17 +1205,19 @@ await cache.GetOrCreateAsync($"orders:user:{userId}", _ => LoadOrdersAsync(userI
 - `Dapper` 2.1.x and `Npgsql` 10.x (for `AddNpgsqlDataSource`)
 - `Microsoft.Extensions.Caching.Hybrid`
 - `Scrutor` (only for the plain-handler decorator approach)
-- Test: `xunit`, `Microsoft.Extensions.TimeProvider.Testing`, `Testcontainers.PostgreSql`, `Microsoft.AspNetCore.Mvc.Testing`
+- Test: `xunit`, `Microsoft.Extensions.TimeProvider.Testing`, `Microsoft.Extensions.Diagnostics.Testing` (`FakeLogger`), `Testcontainers.PostgreSql`, `Microsoft.AspNetCore.Mvc.Testing`
 
 ## Knowledge Sources
 
 - Microsoft Learn, Azure Architecture Center: CQRS pattern (separate models, materialized views, eventual consistency, when not to use)
 - Martin Fowler: CQRS bliki article (caution against applying it everywhere)
-- Milan Jovanovic: CQRS pattern with and without MediatR, MediatR pipeline behaviors, Result pattern
+- meysamhadeli/booking-microservices: CQRS commands and queries across vertical slices (MediatR and Result pattern details unverified)
 - Jimmy Bogard: vertical slices and request/handler separation
 - Derek Comartin (CodeOpinion): CQRS and messaging, queries versus commands boundaries
 - Oskar Dudycz (Architecture Weekly): vertical slices, CQRS, and semantic diffusion
-- Not independently verified: Scrutor `Decorate` with open generic handler registrations on the current release; `HybridCache.RemoveByTagAsync` behavior with every L2 provider; `Guid.CreateVersion7` ordering inside Npgsql indexes; Dapper support for tuple-comparison parameters on every Npgsql version.
+- Milan Jovanovic: MediatR pipeline behaviors, outermost logging behavior that reads the `Result` and pushes the error into the log context
+- Microsoft Learn, breaking changes in .NET 10: exception handler middleware suppresses its diagnostics when `IExceptionHandler.TryHandleAsync` returns `true` (`ExceptionHandlerOptions.SuppressDiagnosticsCallback`)
+- Not independently verified: `[LoggerMessage]` generation in a generic partial class that uses an explicit `ILogger` field on every supported SDK; Scrutor `Decorate` with open generic handler registrations on the current release; `HybridCache.RemoveByTagAsync` behavior with every L2 provider; `Guid.CreateVersion7` ordering inside Npgsql indexes; Dapper support for tuple-comparison parameters on every Npgsql version.
 
 ## Related Skills
 
@@ -1106,7 +1246,7 @@ await cache.GetOrCreateAsync($"orders:user:{userId}", _ => LoadOrdersAsync(userI
 - [Microsoft Learn: HybridCache in ASP.NET Core](https://learn.microsoft.com/en-us/aspnet/core/performance/caching/hybrid)
 - [Microsoft Learn: Handle errors in ASP.NET Core APIs](https://learn.microsoft.com/en-us/aspnet/core/fundamentals/error-handling-api)
 - [Martin Fowler: CQRS](https://martinfowler.com/bliki/CQRS.html)
-- [Milan Jovanovic: CQRS pattern with MediatR](https://www.milanjovanovic.tech/blog/cqrs-pattern-with-mediatr)
-- [Milan Jovanovic: MediatR pipeline behaviors](https://www.milanjovanovic.tech/blog/mediatr-pipeline-behaviors)
+- [meysamhadeli/booking-microservices](https://github.com/meysamhadeli/booking-microservices)
+- [meysamhadeli/booking-modular-monolith](https://github.com/meysamhadeli/booking-modular-monolith)
 - [Architecture Weekly: vertical slices, CQRS, and semantic diffusion](https://www.architecture-weekly.com/p/my-thoughts-on-vertical-slices-cqrs)
 - [MediatR on GitHub](https://github.com/LuckyPennySoftware/MediatR)

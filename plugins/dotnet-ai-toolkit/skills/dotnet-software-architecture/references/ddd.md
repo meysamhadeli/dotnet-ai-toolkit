@@ -2,11 +2,11 @@
 | --- | --- |
 | name | ddd |
 | description | Domain-driven design in .NET 10 and C# 14, strategic and tactical: bounded contexts, context mapping, ubiquitous language, anti-corruption layers, aggregates, entities, value objects, domain events, domain services, factories, specifications, invariants, Result and Error handling, EF Core aggregate mapping (complex types, backing fields, strongly-typed IDs, xmin concurrency), and aggregate unit tests. Use when a model has business rules that must always hold. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.EntityFrameworkCore 10, Npgsql.EntityFrameworkCore.PostgreSQL 10, xunit |
-| source | Microsoft Learn (DDD-oriented microservice, domain model, value objects, domain events, EF Core complex types); Eric Evans; Martin Fowler; Vladimir Khorikov; Milan Jovanovic; Jimmy Bogard; paraphrased guidance |
+| source | Microsoft Learn (DDD-oriented microservice, domain model, value objects, domain events, EF Core complex types); Eric Evans; Martin Fowler; Vladimir Khorikov; meysamhadeli (booking-modular-monolith); Jimmy Bogard; paraphrased guidance |
 
 # Domain-Driven Design
 
@@ -1030,7 +1030,7 @@ builder.HasIndex(c => c.Email).IsUnique();
 - Eric Evans, *Domain-Driven Design*: ubiquitous language, bounded context, context map, anti-corruption layer, aggregates, factories.
 - Martin Fowler: bounded context, aggregate, and anemic domain model articles.
 - Vladimir Khorikov (Enterprise Craftsmanship): always-valid model, value objects versus entities, deliberate domain event dispatch.
-- Milan Jovanovic: value objects, owned types for DDD, strongly-typed IDs, xmin concurrency.
+- meysamhadeli/booking-modular-monolith: DDD modelling inside modules (specific patterns unverified).
 - Jimmy Bogard: intention-revealing aggregate methods and event dispatch around `SaveChanges`.
 
 Not independently verified: Vaughn Vernon's aggregate rules (applied from memory); constructor binding of get-only complex types in EF Core 10 (examples add a private parameterless constructor, which works across versions); the `PostgresErrorCodes.UniqueViolation` constant name for your Npgsql version; the `HasColumnName("xmin")` plus snake-case interaction (see [ef-core-postgres](../../dotnet-api/references/ef-core-postgres.md)); `AutoInclude` with field access on an `IReadOnlyCollection<T>` navigation.
@@ -1062,5 +1062,5 @@ Not independently verified: Vaughn Vernon's aggregate rules (applied from memory
 - [EF Core: Owned entity types](https://learn.microsoft.com/en-us/ef/core/modeling/owned-entities)
 - [Martin Fowler: Anemic Domain Model](https://martinfowler.com/bliki/AnemicDomainModel.html)
 - [Martin Fowler: Bounded Context](https://martinfowler.com/bliki/BoundedContext.html)
-- [Milan Jovanovic: Value Objects in .NET](https://www.milanjovanovic.tech/blog/value-objects-in-dotnet-ddd-fundamentals)
-- [Milan Jovanovic: Owned types in EF Core for DDD](https://milanjovanovic.tech/blog/owned-types-ef-core-ddd)
+- [meysamhadeli/booking-modular-monolith](https://github.com/meysamhadeli/booking-modular-monolith)
+- [meysamhadeli/booking-microservices](https://github.com/meysamhadeli/booking-microservices)

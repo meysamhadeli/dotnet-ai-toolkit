@@ -2,7 +2,7 @@
 | --- | --- |
 | name | roslyn-analyzers |
 | description | Roslyn analyzers and code fixes for C# 14 and .NET 10: enabling built-in analyzers, analysis levels, severity configuration through .editorconfig, Microsoft.CodeAnalysis.NetAnalyzers, custom analyzers and code fixes, diagnostic IDs, suppression rules, and CI enforcement. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.CodeAnalysis.CSharp (Roslyn), Microsoft.CodeAnalysis.Analyzers, Microsoft.CodeAnalysis.Testing, xunit |
@@ -86,7 +86,7 @@ See [editorconfig](editorconfig.md) for full setup.
 | CA2200 | `throw ex;` resets the stack |
 | CA2016 | `CancellationToken` not forwarded |
 | CA1849 | Sync call inside async method |
-| CA1307 / CA1309 | Culture-sensitive string operation |
+| CA1307 / CA1309 | Missing `StringComparison` (CA1307) or non-ordinal comparison where ordinal is intended (CA1309) |
 | CA1305 | Missing `IFormatProvider` |
 | IDE0072 | Missing switch cases on enum |
 | IDE0051 / IDE0052 | Unused private members |
@@ -154,7 +154,7 @@ Rules for analyzers:
 - Keep analysis cheap; avoid walking the whole tree per node.
 - Use the semantic model to check symbols, not text matching on names alone.
 - Ship a code fix for mechanical corrections; for `TEAM0001` a fix would inject `TimeProvider`, which is a refactor, so report only.
-- Test with `Microsoft.CodeAnalysis.Testing`, which provides `CSharpAnalyzerVerifier`.
+- Test with `Microsoft.CodeAnalysis.Testing`; the example uses `CSharpAnalyzerTest<TAnalyzer, DefaultVerifier>`.
 
 ## Testing an Analyzer
 
@@ -203,7 +203,10 @@ var stream = File.OpenWrite(path);
 using var stream = File.OpenWrite(path);
 
 // ❌ WRONG: analyzer reports on generated code and noise
-// ✅ CORRECT: ConfigureGeneratedCodeAnalysis and skip generated files
+context.RegisterSyntaxNodeAction(Analyze, SyntaxKind.SimpleMemberAccessExpression);
+
+// ✅ CORRECT: skip generated code; ConfigureGeneratedCodeAnalysis controls the flags
+context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
 
 // ❌ WRONG: analyzer uses string matching on type names
 if (node.ToString().Contains("DateTime.UtcNow")) report();

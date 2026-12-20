@@ -2,7 +2,7 @@
 | --- | --- |
 | name | dependency-injection |
 | description | Dependency injection with Microsoft.Extensions.DependencyInjection in .NET 10: service lifetimes, captive dependencies, ValidateScopes and ValidateOnBuild, keyed services, IServiceScopeFactory in background services, factories and ActivatorUtilities, open generics, decorators and Scrutor pitfalls, TryAdd and TryAddEnumerable, options injection, avoiding the service locator, disposal ownership, constructor over-injection, and testing with ServiceCollection and WebApplicationFactory. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.Hosting, Microsoft.Extensions.Options, Scrutor (optional), Microsoft.AspNetCore.Mvc.Testing, xunit |

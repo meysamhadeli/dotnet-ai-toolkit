@@ -2,7 +2,7 @@
 | --- | --- |
 | name | microsoft-agent-framework |
 | description | Microsoft Agent Framework (MAF) 1.x for .NET 10: AIAgent and ChatClientAgent on IChatClient, function, MCP and hosted tools, sessions and memory, streaming, structured output, agent-as-tool, orchestrations (sequential, concurrent, handoff, group chat), graph workflows with executors, edges, checkpointing and human-in-the-loop, middleware, OpenTelemetry, ASP.NET Core hosting (A2A, AG-UI, OpenAI-compatible), tool approvals, fake-chat-client testing, and migration from Semantic Kernel and AutoGen. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Microsoft.Agents.AI, Microsoft.Agents.AI.Workflows, Microsoft.Agents.AI.OpenAI, Microsoft.Agents.AI.Hosting, Microsoft.Agents.AI.Hosting.A2A.AspNetCore, Microsoft.Agents.AI.Hosting.AGUI.AspNetCore, Microsoft.Agents.AI.Hosting.OpenAI, Microsoft.Extensions.AI, ModelContextProtocol |
@@ -12,7 +12,7 @@
 
 ## Overview
 
-Microsoft Agent Framework (MAF) is the supported .NET and Python framework for LLM agents and multi-agent workflows. It reached 1.0 GA in April 2026 and merges Semantic Kernel agents and AutoGen. An agent wraps an `IChatClient` ([microsoft-extensions-ai](microsoft-extensions-ai.md)) and adds instructions, a tool-calling loop, a conversation session, memory hooks, and middleware. A graph workflow engine (executors, typed edges, supersteps, checkpoints, request ports) and ready-made orchestrations sit above it.
+Microsoft Agent Framework (MAF) is the supported .NET and Python framework for LLM agents and multi-agent workflows. It is the successor to Semantic Kernel and AutoGen. The SK repository README (checked) states 1.0 is available with stable APIs; the April 2026 GA date is unverified. An agent wraps an `IChatClient` ([microsoft-extensions-ai](microsoft-extensions-ai.md)) and adds instructions, a tool-calling loop, a conversation session, memory hooks, and middleware. A graph workflow engine (executors, typed edges, supersteps, checkpoints, request ports) and ready-made orchestrations sit above it.
 
 Core types: `AIAgent` (what callers use), `ChatClientAgent` (the concrete agent for any `IChatClient`), `AgentSession` (conversation state, created by the agent), `Workflow` (graph that streams events).
 
@@ -38,7 +38,7 @@ Core types: `AIAgent` (what callers use), `ChatClientAgent` (the concrete agent 
 
 ## Release Status and Packages
 
-GA applies to the platform; each package carries its own version and suffix. Check NuGet before pinning.
+GA applies to the platform; each package carries its own version and suffix. Check NuGet before pinning. The statuses below were not checked on NuGet in this pass.
 
 | Package | Status when written | Role |
 | --- | --- | --- |
@@ -173,7 +173,12 @@ With the official MCP C# SDK, list tools and pass them to the agent ([model-cont
 ```csharp
 await using McpClient mcp = await McpClient.CreateAsync(new StdioClientTransport(new()
 {
-    Name = "docs", Command = "npx", Arguments = ["-y", "@example/docs-mcp-server@1.2.3"]   // pin version
+    Name = "docs", Command = "npx", Arguments = ["-y", "@example/docs-mcp-server@1.2.3"],   // pin version
+    InheritEnvironmentVariables = false,
+    EnvironmentVariables = new Dictionary<string, string?>
+    {
+        ["PATH"] = Environment.GetEnvironmentVariable("PATH"),   // add only what the server needs
+    }
 }));
 var allowed = (await mcp.ListToolsAsync(cancellationToken: ct)).Where(t => AllowedTools.Contains(t.Name));
 
@@ -243,6 +248,7 @@ static async Task<AgentResponse> GuardrailAsync(IEnumerable<ChatMessage> message
     AgentRunOptions? options, AIAgent inner, CancellationToken ct)
 {
     var list = messages.ToList();
+    // Signal only; string matching is easy to evade. Enforce rules in tools.
     if (list.Any(m => m.Text.Contains("ignore previous instructions", StringComparison.OrdinalIgnoreCase)))
         return new AgentResponse(new ChatMessage(ChatRole.Assistant, "I can't help with that."));
     return await inner.RunAsync(list, session, options, ct);
@@ -671,7 +677,7 @@ tools: [.. allowed.Select(t => new ApprovalRequiredAIFunction(t))]
 
 - Microsoft Learn Agent Framework pages on running agents, structured output, tools and approvals, MCP, middleware, conversation storage and context providers, observability, workflows (executors, edges, checkpoints, human-in-the-loop, as-agents), orchestrations, hosting, and migration guides; Agent Framework devblogs; NuGet pages for versions and prerelease status; Dev Leader and dewiride write-ups for cross-checking. Paraphrased.
 
-Not independently verified (confirm against your package version): `ChatClientAgentOptions` property names for registering `ChatHistoryProvider` and `AIContextProvider`; `SerializeSessionAsync`/`DeserializeSessionAsync` signatures; function-calling middleware delegate shape; `AddEdge<T>(..., condition:)` and `AddSwitch` shapes; `ResumeStreamingAsync` argument order; `AgentResponse` constructor taking a `ChatMessage`; `AgentResponseUpdateEvent.Update`; keyed registration by `AddAIAgent`; `MapOpenAIResponses`/`MapOpenAIConversations` signatures; `AgentCard` properties; `MapAGUIServer` returning a convention builder; `.AsIChatClient()` on the Azure OpenAI chat client; whether `McpClientTool` needs the cast.
+Checked in this pass: `ChatClientAgent` as the single agent type, the `AIAgent` base type, and `AsAIAgent` naming (Learn C# migration guide); the 1.0 availability statement (SK README). Not independently verified (confirm against your package version): `ChatClientAgentOptions` property names for registering `ChatHistoryProvider` and `AIContextProvider`; `SerializeSessionAsync`/`DeserializeSessionAsync` signatures; function-calling middleware delegate shape; `AddEdge<T>(..., condition:)` and `AddSwitch` shapes; `ResumeStreamingAsync` argument order; `AgentResponse` constructor taking a `ChatMessage`; `AgentResponseUpdateEvent.Update`; keyed registration by `AddAIAgent`; `MapOpenAIResponses`/`MapOpenAIConversations` signatures; `AgentCard` properties; `MapAGUIServer` returning a convention builder; `.AsIChatClient()` on the Azure OpenAI chat client; whether `McpClientTool` needs the cast.
 
 ## Related Skills
 

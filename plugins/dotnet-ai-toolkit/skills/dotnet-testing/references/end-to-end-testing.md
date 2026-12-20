@@ -2,7 +2,7 @@
 | --- | --- |
 | name | end-to-end-testing |
 | description | End-to-end tests for .NET 10 distributed apps: Aspire.Hosting.Testing with DistributedApplicationTestingBuilder, API journey tests across services, Playwright for .NET UI tests, Testcontainers fallbacks, API-driven data seeding, eventual-consistency waits, flaky-test avoidance, parallelism, and CI. Use when verifying a critical user journey across service boundaries. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Aspire.Hosting.Testing, xunit 2.9.3 (or xunit.v3), Microsoft.Playwright, Testcontainers, Respawn |
@@ -69,12 +69,13 @@ tests/
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.Testing" Version="*" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.*" />
-    <PackageReference Include="Microsoft.Playwright" Version="*" />
-    <PackageReference Include="Respawn" Version="7.*" />
+    <!-- Pin Aspire.Hosting.Testing to the same version as the AppHost's Aspire packages. Verify all versions on NuGet. -->
+    <PackageReference Include="Aspire.Hosting.Testing" Version="<match AppHost Aspire version>" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="<verify on NuGet>" />
+    <PackageReference Include="Microsoft.Playwright" Version="<verify on NuGet>" />
+    <PackageReference Include="Respawn" Version="<verify on NuGet>" />
     <PackageReference Include="xunit" Version="2.9.3" />
-    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.*" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="<verify on NuGet>" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Aspire\src\AppHost\AppHost.csproj" />
@@ -139,7 +140,7 @@ Notes:
 - `WaitFor(...)` in the AppHost orders startup; `WaitForResourceHealthyAsync` in the test confirms health checks pass before the first request. Both are needed.
 - A resource without a health check reports healthy once running, so add readiness endpoints in [observability](../../dotnet-api/references/open-telemetry.md).
 - Pass arguments to the AppHost through `CreateAsync<T>(args)` to change configuration for tests, for example to disable persistent volumes or randomize ports.
-- In `xunit.v3` the lifecycle methods return `ValueTask`; the rest is unchanged.
+- Unverified: the `xunit.v3` lifecycle signature (`ValueTask`) for this fixture; confirm against the xunit.v3 version in use.
 
 ## API Journey Test
 

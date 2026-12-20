@@ -2,7 +2,7 @@
 | --- | --- |
 | name | problem-details |
 | description | RFC 9457 problem details for ASP.NET Core .NET 10: AddProblemDetails, chained IExceptionHandler implementations for validation, domain and unexpected errors, IProblemDetailsService, CustomizeProblemDetails, status code pages, and tests for error contracts. Use when standardizing error responses. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | None (FluentValidation optional) |
@@ -20,7 +20,7 @@ Rules of the design:
 - Return `TypedResults.Problem` or `ValidationProblem` for expected failures that the caller should branch on.
 - Never expose stack traces or internal messages for 5xx responses.
 
-Version facts: `IExceptionHandler` arrived in .NET 8. .NET 10 adds `ExceptionHandlerOptions.SuppressDiagnosticsCallback` to stop the middleware logging exceptions that a handler already dealt with, and minimal API validation failures now flow through `IProblemDetailsService`, so one customization covers them too.
+Version facts: `IExceptionHandler` arrived in .NET 8. From .NET 10 the exception handler middleware no longer logs or emits diagnostics for exceptions that an `IExceptionHandler` handles (returns `true`). `ExceptionHandlerOptions.SuppressDiagnosticsCallback` restores the .NET 8 and 9 behavior. Minimal API validation error responses can be customized through `IProblemDetailsService` too.
 
 Related: validation rules in [fluent-validation](fluent-validation.md), endpoint result types in [minimal-api-endpoint](minimal-api-endpoint.md), logging in [logging](../../dotnet-api/references/logging.md).
 
@@ -86,11 +86,7 @@ builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
 
-app.UseExceptionHandler(new ExceptionHandlerOptions
-{
-    // .NET 10: skip the middleware's own error log and metrics for handled exceptions
-    SuppressDiagnosticsCallback = context => context.Exception is DomainException or ValidationException,
-});
+app.UseExceptionHandler();
 app.UseStatusCodePages();
 ```
 
@@ -127,7 +123,7 @@ public sealed class ValidationExceptionHandler(IProblemDetailsService problems) 
     }
 }
 
-public sealed class DomainExceptionHandler(IProblemDetailsService problems, ILogger<DomainExceptionHandler> logger) : IExceptionHandler
+public sealed class DomainExceptionHandler(IProblemDetailsService problems) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
     {
@@ -139,7 +135,6 @@ public sealed class DomainExceptionHandler(IProblemDetailsService problems, ILog
             _ => (StatusCodes.Status422UnprocessableEntity, "Business rule violated"),
         };
 
-        logger.LogWarning("Domain error {Code}: {Message}", domain.Code, domain.Message);
         httpContext.Response.StatusCode = status;
 
         return await problems.TryWriteAsync(new ProblemDetailsContext
@@ -222,9 +217,9 @@ return Problem(title: "Invalid order", detail: "Lines cannot be empty.", statusC
 
 - If the response has already started, the handler cannot change the status. Check `httpContext.Response.HasStarted` and rethrow or abort.
 - Handlers run in registration order. A broad `Exception` handler registered first shadows all others.
-- `UseExceptionHandler()` clears the response before invoking handlers, so headers set earlier are lost. Set CORS headers via middleware that runs before it.
+- Set CORS headers in middleware that runs before the exception handler, so error responses keep them.
 - `OperationCanceledException` from an aborted request is not a server fault. Return `true` without writing a body and log at debug.
-- The writer honors the `Accept` header. A client that only accepts `text/html` gets no problem body from the default writer.
+- Behavior for clients with unusual `Accept` headers is unverified. Test the body for each client type.
 - `ProblemDetails.Extensions` serialization depends on the JSON options in `ConfigureHttpJsonOptions`, so custom converters apply.
 - Do not put `exception.Message` in `Detail` for 5xx. Domain messages written for end users are fine for 4xx.
 
@@ -283,7 +278,7 @@ public sealed class ErrorContractTests(WebApplicationFactory<Program> factory)
 2. Chain focused `IExceptionHandler` classes and end with a fallback, so each exception type has one owner.
 3. Write through `IProblemDetailsService`, so customization and content negotiation always apply.
 4. Never include stack traces, SQL, or `exception.Message` in 5xx responses, because they leak internals.
-5. Log with the exception object and structured fields, so the stack trace reaches telemetry.
+5. Log unhandled exceptions with the exception object in the fallback handler. On .NET 10 the middleware does not log handled exceptions.
 6. Add `traceId` through `CustomizeProblemDetails`, so support can correlate a response with logs.
 7. Place `UseExceptionHandler` first in the pipeline, so it catches errors from later middleware.
 8. Use typed results for expected outcomes and exceptions for the unexpected, to keep the hot path cheap.
@@ -300,7 +295,7 @@ return TypedResults.Problem(title: "Invalid order", statusCode: StatusCodes.Stat
 // ❌ WRONG: Exception details leaked to the client
 return Results.Problem(ex.ToString(), statusCode: 500);
 
-// ✅ CORRECT: Generic message, details stay in logs
+// ✅ CORRECT: In the fallback IExceptionHandler, generic message, details stay in logs
 logger.LogError(ex, "Unhandled error for {Path}", path);
 return TypedResults.Problem(title: "Unexpected error", statusCode: 500);
 
@@ -348,7 +343,7 @@ if (exception is OperationCanceledException && httpContext.RequestAborted.IsCanc
 5. Agents return `400` for business rule failures. Use `422` for semantic rule violations and `409` for state conflicts.
 6. Agents hand-build `type` as a random string. Use an absolute URI you control, or the RFC 9110 link for generic statuses.
 7. Agents add `app.UseDeveloperExceptionPage()` in all environments. Only enable it in development.
-8. Agents forget `SuppressDiagnosticsCallback` on .NET 10 and then see duplicate error logs for handled exceptions.
+8. Agents add a `LogLevel.None` override for `ExceptionHandlerMiddleware` on .NET 10. The default already suppresses diagnostics for handled exceptions, so remove that override.
 
 ## Prerequisites
 
@@ -360,7 +355,9 @@ if (exception is OperationCanceledException && httpContext.RequestAborted.IsCanc
 
 This skill paraphrases the following. It does not copy their text.
 
-- Microsoft Learn, "Handle errors in ASP.NET Core" and "Handle errors in ASP.NET Core APIs" (ASP.NET Core 10)
+- Microsoft Learn, "Handle errors in ASP.NET Core" (IExceptionHandler, SuppressDiagnosticsCallback; checked against the live page)
+- Microsoft Learn, "Breaking change: Exception diagnostics are suppressed when IExceptionHandler.TryHandleAsync returns true" (.NET 10)
+- Microsoft Learn, "Handle errors in ASP.NET Core APIs" (ASP.NET Core 10)
 - Milan Jovanovic, "Global Error Handling in ASP.NET Core" (milanjovanovic.tech)
 - IETF, RFC 9457 "Problem Details for HTTP APIs"
 - Code Maze, "Using the ProblemDetails Class in ASP.NET Core Web API" (code-maze.com)

@@ -2,7 +2,7 @@
 | --- | --- |
 | name | grpc |
 | description | Production gRPC services and clients for ASP.NET Core .NET 10: proto contract design, deadlines and cancellation propagation, interceptors, Status and rich error model, client factory, built-in retries, health checks, JSON transcoding, gRPC-Web, and in-memory tests. Use when calling another service synchronously over binary RPC. |
-| version | 1.0.0 |
+| version | 1.1.0 |
 | language | C# 14 |
 | framework | .NET 10 |
 | dependencies | Grpc.AspNetCore, Grpc.Net.ClientFactory, Grpc.Tools, Grpc.AspNetCore.HealthChecks, Microsoft.AspNetCore.Grpc.JsonTranscoding, Microsoft.AspNetCore.Mvc.Testing (tests) |
@@ -18,7 +18,7 @@ Use gRPC for internal service-to-service calls where typed contracts and low lat
 
 Boundaries: a gRPC service class is a transport adapter. Map the request to a command or query, call the handler, map the result back. Business rules stay in the application layer. See [mediatr](mediatr.md).
 
-Versions: .NET 10 uses `Grpc.AspNetCore` 2.7x and `Grpc.Net.ClientFactory`. JSON transcoding ships as `Microsoft.AspNetCore.Grpc.JsonTranscoding` (it replaced the experimental gRPC HTTP API package). Transcoding supports unary and server streaming only.
+Versions: .NET 10 uses `Grpc.AspNetCore` (package version: <verify on NuGet>) and `Grpc.Net.ClientFactory`. JSON transcoding ships as `Microsoft.AspNetCore.Grpc.JsonTranscoding` (it replaced the experimental gRPC HTTP API package). Transcoding supports unary and server streaming only (verify against the Learn transcoding page before relying on it).
 
 ## Quick Reference
 
@@ -127,8 +127,7 @@ The service project compiles the contract for the server, callers compile it for
 
 ```csharp
 // Features/Orders/V1/OrderGrpcService.cs
-public sealed class OrderGrpcService(ISender sender, ILogger<OrderGrpcService> logger)
-    : OrderService.OrderServiceBase
+public sealed class OrderGrpcService(ISender sender) : OrderService.OrderServiceBase
 {
     public override async Task<OrderReply> GetOrder(GetOrderRequest request, ServerCallContext context)
     {
@@ -163,8 +162,6 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddGrpc(options =>
 {
-    // Registration order is execution order: logging outermost, exception mapping inside it.
-    options.Interceptors.Add<RequestLoggingInterceptor>();
     options.Interceptors.Add<ExceptionMappingInterceptor>();
     options.EnableDetailedErrors = builder.Environment.IsDevelopment();
     options.MaxReceiveMessageSize = 1 * 1024 * 1024;
@@ -218,7 +215,7 @@ public sealed class ExceptionMappingInterceptor(ILogger<ExceptionMappingIntercep
         }
     }
 
-    // Streaming handlers need their own override; unhandled call types bypass the interceptor.
+    // Override each call type; the unary override does not cover streaming.
     public override async Task ServerStreamingServerHandler<TRequest, TResponse>(
         TRequest request,
         IServerStreamWriter<TResponse> responseStream,
@@ -386,33 +383,11 @@ Add `Microsoft.AspNetCore.Grpc.JsonTranscoding` and call `AddGrpc().AddJsonTrans
 
 gRPC-Web lets browsers call gRPC through HTTP/1.1 with the `Grpc.AspNetCore.Web` package. Enable it per service with `EnableGrpcWeb()` (or `DefaultEnabled = true`). Clients use `Grpc.Net.Client.Web` and its `GrpcWebHandler`. It supports unary and server streaming only, so prefer transcoding when the browser team wants plain `fetch`.
 
-## Template: Health Checks and Interceptor Logging
-
-```csharp
-public sealed class RequestLoggingInterceptor(ILogger<RequestLoggingInterceptor> logger) : Interceptor
-{
-    public override async Task<TResponse> UnaryServerHandler<TRequest, TResponse>(
-        TRequest request,
-        ServerCallContext context,
-        UnaryServerMethod<TRequest, TResponse> continuation)
-    {
-        var started = Stopwatch.GetTimestamp();
-        try
-        {
-            return await continuation(request, context);
-        }
-        finally
-        {
-            logger.LogInformation(
-                "gRPC {Method} finished in {ElapsedMs:F1} ms",
-                context.Method,
-                Stopwatch.GetElapsedTime(started).TotalMilliseconds);
-        }
-    }
-}
-```
+## Template: Health Checks
 
 Map health checks per service name if probes should target one service: `AddGrpcHealthChecks(o => o.Services.MapService("orders.v1.OrderService", r => r.Tags.Contains("orders")))`. Kubernetes can probe with the native gRPC probe on the pod.
+
+Call logging is not added at the transport layer. Use-case outcomes are logged once by the `LoggingBehavior` in [cqrs](../../dotnet-software-architecture/references/cqrs.md#pipeline-behaviors); the transport interceptor logs only unhandled faults.
 
 ## Testing
 
@@ -533,7 +508,7 @@ throw new RpcException(new Status(StatusCode.NotFound, "Order not found."));
 // ❌ WRONG: Raw exception text and stack trace sent to the client
 throw new RpcException(new Status(StatusCode.Internal, ex.ToString()));
 
-// ✅ CORRECT: Generic message with a trace id, details logged
+// ✅ CORRECT: In ExceptionMappingInterceptor, generic message with a trace id, details logged
 logger.LogError(ex, "Unhandled in {Method}", context.Method);
 throw new RpcException(new Status(StatusCode.Internal, $"Internal error. Trace: {traceId}"));
 
