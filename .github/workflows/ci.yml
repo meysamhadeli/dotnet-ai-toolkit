@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate plugin and skills
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate JSON manifests
+        shell: bash
+        run: |
+          for file in \
+            skills.sh.json \
+            .claude-plugin/marketplace.json \
+            .github/plugin/marketplace.json \
+            .agents/plugins/marketplace.json \
+            plugins/dotnet-ai-toolkit/plugin.json \
+            plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json; do
+            python -m json.tool "$file" > /dev/null
+          done
+
+      - name: Check skill frontmatter and reference versions
+        shell: python
+        run: |
+          import pathlib, re, sys
+
+          root = pathlib.Path("plugins/dotnet-ai-toolkit/skills")
+          errors = []
+
+          for skill in sorted(root.glob("*/SKILL.md")):
+              text = skill.read_text(encoding="utf-8")
+              for key in ("name", "description"):
+                  if not re.search(rf"^{key}:\s*\S+", text, re.M):
+                      errors.append(f"{skill}: missing {key}")
+
+          for ref in sorted(root.glob("*/references/*.md")):
+              text = ref.read_text(encoding="utf-8")
+              if not re.search(r"^\| version \| \d+\.\d+\.\d+ \|", text, re.M):
+                  errors.append(f"{ref}: missing semantic version row")
+              if not re.search(r"^\| source \|", text, re.M):
+                  errors.append(f"{ref}: missing source row")
+
+          for error in errors:
+              print(f"::error::{error}")
+          if errors:
+              sys.exit(1)
+          print(f"Checked {len(list(root.glob('*/references/*.md')))} references.")
+
+      - name: Check internal markdown links
+        shell: python
+        run: |
+          import os, re, sys
+
+          link = re.compile(r'\]\(([^)\s]+\.md)(#[^)]*)?\)')
+          broken = []
+
+          for directory, _, files in os.walk("plugins/dotnet-ai-toolkit/skills"):
+              for name in files:
+                  if not name.endswith(".md"):
+                      continue
+                  path = os.path.join(directory, name)
+                  with open(path, encoding="utf-8") as handle:
+                      for match in link.finditer(handle.read()):
+                          target = match.group(1)
+                          if target.startswith("http"):
+                              continue
+                          if not os.path.exists(os.path.normpath(os.path.join(directory, target))):
+                              broken.append((path, target))
+
+          for path, target in broken:
+              print(f"::error file={path}::Broken link to {target}")
+          if broken:
+              sys.exit(1)
+          print("No broken links.")
