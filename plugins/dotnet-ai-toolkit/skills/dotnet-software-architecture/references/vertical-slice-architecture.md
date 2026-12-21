@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | vertical-slice-architecture |
-| description | Vertical slice architecture for .NET 10: organize by feature instead of layer, one slice per use case (endpoint, request, validator, handler, response), MapGroup per feature, minimal-API and MediatR slice templates, shared kernel rules, cross-slice communication through domain events and integration events, architecture tests with NetArchTest and ArchUnitNET, slice versioning, evolving to a modular monolith, and testing slices. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Vertical slice architecture for .NET 10+: organize by feature instead of layer, one slice per use case (endpoint, request, validator, handler, response), MapGroup per feature, minimal-API and MediatR slice templates, shared kernel rules, cross-slice communication through domain events and integration events, architecture tests with NetArchTest and ArchUnitNET, slice versioning, evolving to a modular monolith, and testing slices. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | ASP.NET Core minimal APIs, FluentValidation, Microsoft.EntityFrameworkCore, MediatR, Microsoft.Extensions.Diagnostics.Testing, Asp.Versioning.Http, NetArchTest.Rules or TngTech.ArchUnitNET.xUnit, Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql |
 | source | Jimmy Bogard (vertical slice architecture, "Contoso University" slices); meysamhadeli (booking-microservices, booking-modular-monolith: vertical slices, feature folders); Derek Comartin (CodeOpinion); Oskar Dudycz (Architecture Weekly); Steve Smith (Ardalis, architecture tests and feature folders); Microsoft Learn (minimal APIs route groups, organizing endpoints); paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Vertical Slice Architecture
 
@@ -921,7 +923,7 @@ public static RouteGroupBuilder MapPlaceOrder(this RouteGroupBuilder group) => g
 
 ## Prerequisites
 
-- .NET 10 SDK, C# 14
+- .NET 10+ SDK, C# 14++
 - `FluentValidation.DependencyInjectionExtensions` 12.x (or the built-in `AddValidation()` for DataAnnotations)
 - `Microsoft.EntityFrameworkCore` 10.x and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.x
 - `MediatR` 12.5.x or 13+ with a license decision (default; omit only for the mediator-free variant)

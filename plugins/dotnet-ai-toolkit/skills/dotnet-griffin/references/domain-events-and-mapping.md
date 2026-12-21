@@ -2,11 +2,13 @@
 | --- | --- |
 | name | domain-events-and-mapping |
 | description | Raising domain events from Griffin aggregates, the IEvent defaults and their pitfalls, mapping with IEventMapper into integration events or internal commands, and dispatch through IEventDispatcher with the dispatch timing of the EF Core and EventStoreDB paths. Use when an aggregate change must notify other slices or services. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.Core, Griffin.EFCore, Griffin.EventStoreDB, Griffin.Wolverine, MediatR |
 | source | Griffin src/Core/Event (IEvent, IDomainEvent, IIntegrationEvent, IInternalCommand), src/Core/IEventDispatcher.cs, src/EFCore/AppDbContextBase.cs (GetDomainEvents), src/EFCore/EfTxBehavior.cs, src/EventStoreDB/Events/IEventHandler.cs, src/EventStoreDB/Repository/EventStoreDBRepository.cs, src/Wolverine/EventDispatcher.cs |
+| verified_with | Griffin source (local checkout); Wolverine; MediatR; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Domain Events and Mapping
 

@@ -1,0 +1,105 @@
+{
+  "dotnet": {
+    "verified_major": 10,
+    "references": [
+      "all references (.NET SDK baseline)"
+    ]
+  },
+  "packages": [
+    {
+      "id": "Microsoft.Extensions.AI",
+      "verified_major": 10,
+      "references": ["dotnet-ai/references/microsoft-extensions-ai.md"]
+    },
+    {
+      "id": "Microsoft.Agents.AI",
+      "verified_major": 1,
+      "references": ["dotnet-ai/references/microsoft-agent-framework.md"]
+    },
+    {
+      "id": "Microsoft.Agents.AI.Workflows",
+      "verified_major": 1,
+      "references": ["dotnet-ai/references/microsoft-agent-framework.md"]
+    },
+    {
+      "id": "Aspire.AppHost.Sdk",
+      "verified_major": 13,
+      "references": ["dotnet-devops/references/aspire.md"]
+    },
+    {
+      "id": "Aspire.Hosting.PostgreSQL",
+      "verified_major": 13,
+      "references": ["dotnet-devops/references/aspire.md"]
+    },
+    {
+      "id": "Aspire.Hosting.Testing",
+      "verified_major": 13,
+      "references": ["dotnet-devops/references/aspire.md"]
+    },
+    {
+      "id": "Aspire.Npgsql.EntityFrameworkCore.PostgreSQL",
+      "verified_major": 13,
+      "references": ["dotnet-devops/references/aspire.md"]
+    },
+    {
+      "id": "Microsoft.EntityFrameworkCore",
+      "verified_major": 10,
+      "references": ["dotnet-api/references/ef-core-postgres.md"]
+    },
+    {
+      "id": "Npgsql.EntityFrameworkCore.PostgreSQL",
+      "verified_major": 10,
+      "references": ["dotnet-api/references/ef-core-postgres.md"]
+    },
+    {
+      "id": "EFCore.NamingConventions",
+      "verified_major": 10,
+      "references": ["dotnet-api/references/ef-core-postgres.md"]
+    },
+    {
+      "id": "MongoDB.EntityFrameworkCore",
+      "verified_major": 10,
+      "references": ["dotnet-api/references/ef-core-mongo.md"]
+    },
+    {
+      "id": "MongoDB.Driver",
+      "verified_major": 3,
+      "references": ["dotnet-api/references/ef-core-mongo.md"]
+    },
+    {
+      "id": "MediatR",
+      "verified_major": 13,
+      "references": ["dotnet-api/references/mediatr.md", "dotnet-software-architecture/references/cqrs.md"]
+    },
+    {
+      "id": "FluentValidation",
+      "verified_major": 12,
+      "references": ["dotnet-api/references/validation.md"]
+    },
+    {
+      "id": "Microsoft.SemanticKernel",
+      "verified_major": 1,
+      "references": ["dotnet-ai/references/semantic-kernel.md"]
+    },
+    {
+      "id": "ModelContextProtocol",
+      "verified_major": 2,
+      "references": ["dotnet-ai/references/model-context-protocol.md"]
+    },
+    {
+      "id": "WolverineFx",
+      "verified_major": 7,
+      "references": ["dotnet-software-architecture/references/wolverine-outbox-messaging.md"]
+    },
+    {
+      "id": "MassTransit",
+      "verified_major": 9,
+      "references": ["dotnet-software-architecture/references/masstransit-outbox-messaging.md"]
+    },
+    {
+      "id": "Testcontainers",
+      "verified_major": 4,
+      "references": ["dotnet-testing/references/integration-testing.md"]
+    }
+  ]
+}

@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | roslyn-analyzers |
-| description | Roslyn analyzers and code fixes for C# 14 and .NET 10: enabling built-in analyzers, analysis levels, severity configuration through .editorconfig, Microsoft.CodeAnalysis.NetAnalyzers, custom analyzers and code fixes, diagnostic IDs, suppression rules, and CI enforcement. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Roslyn analyzers and code fixes for C# 14+ and .NET 10+: enabling built-in analyzers, analysis levels, severity configuration through .editorconfig, Microsoft.CodeAnalysis.NetAnalyzers, custom analyzers and code fixes, diagnostic IDs, suppression rules, and CI enforcement. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.CodeAnalysis.CSharp (Roslyn), Microsoft.CodeAnalysis.Analyzers, Microsoft.CodeAnalysis.Testing, xunit |
 | source | Microsoft Learn - .NET code analysis overview, Roslyn analyzer and code fix tutorial; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Roslyn Analyzers
 
@@ -225,7 +227,7 @@ if (node.ToString().Contains("DateTime.UtcNow")) report();
 
 ## Prerequisites
 
-- .NET 10 SDK with the built-in analyzers enabled by default
+- .NET 10+ SDK with the built-in analyzers enabled by default
 - For custom analyzers: `Microsoft.CodeAnalysis.CSharp` and an analyzer project targeting `netstandard2.0`
 
 ## Knowledge Sources

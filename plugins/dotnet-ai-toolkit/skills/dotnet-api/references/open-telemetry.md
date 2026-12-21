@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | open-telemetry |
-| description | Application-side OpenTelemetry for .NET 10: SDK setup for traces, metrics and logs, ASP.NET Core, HttpClient, runtime, EF Core, Npgsql, gRPC and SqlClient instrumentation, OTLP export and environment variables, custom ActivitySource spans, W3C context propagation across message brokers, baggage, System.Diagnostics.Metrics instruments with IMeterFactory, semantic conventions, cardinality, sampling, exemplars, health checks, and tests with in-memory exporters. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Application-side OpenTelemetry for .NET 10+: SDK setup for traces, metrics and logs, ASP.NET Core, HttpClient, runtime, EF Core, Npgsql, gRPC and SqlClient instrumentation, OTLP export and environment variables, custom ActivitySource spans, W3C context propagation across message brokers, baggage, System.Diagnostics.Metrics instruments with IMeterFactory, semantic conventions, cardinality, sampling, exemplars, health checks, and tests with in-memory exporters. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol, OpenTelemetry.Instrumentation.AspNetCore, OpenTelemetry.Instrumentation.Http, OpenTelemetry.Instrumentation.Runtime, OpenTelemetry.Instrumentation.EntityFrameworkCore, Npgsql.OpenTelemetry, OpenTelemetry.Instrumentation.GrpcNetClient, OpenTelemetry.Instrumentation.SqlClient, OpenTelemetry.Exporter.Prometheus.AspNetCore, OpenTelemetry.Exporter.InMemory, Microsoft.Extensions.Diagnostics.Testing |
 | source | Microsoft Learn - .NET distributed tracing and metrics instrumentation; OpenTelemetry .NET documentation and repository READMEs; OpenTelemetry semantic conventions; community write-ups on trace propagation through message brokers; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # OpenTelemetry
 
@@ -960,7 +962,7 @@ meter.CreateHistogram<double>("shop.orders.place.duration", unit: "s");
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Exporter.OpenTelemetryProtocol`, and the instrumentation packages you use (EF Core, Prometheus exporter and others are pre-release; add `--prerelease` and pin versions)
 - `Npgsql.OpenTelemetry` for PostgreSQL driver spans
 - `AspNetCore.HealthChecks.NpgSql` and `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` for the readiness checks shown

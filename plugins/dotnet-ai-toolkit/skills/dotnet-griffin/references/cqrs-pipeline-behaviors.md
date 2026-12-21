@@ -2,11 +2,13 @@
 | --- | --- |
 | name | cqrs-pipeline-behaviors |
 | description | Griffin.Core CQRS contracts (ICommand, IQuery, IInternalCommand, handler interfaces) on MediatR and the ordered pipeline behaviors a Griffin service registers: validation, logging, EF Core transaction, caching, cache invalidation. Use when writing handlers or changing pipeline registration. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.Core, Griffin.Validation, Griffin.Log, Griffin.EFCore, Griffin.Caching, MediatR |
 | source | Griffin src/Core/README.md, src/Core/Event/InternalCommand.cs, src/Caching/README.md |
+| verified_with | Griffin source (local checkout); MediatR; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # CQRS and Pipeline Behaviors
 

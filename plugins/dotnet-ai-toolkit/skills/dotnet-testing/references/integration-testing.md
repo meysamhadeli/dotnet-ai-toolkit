@@ -1,18 +1,24 @@
 | Field | Value |
 | --- | --- |
 | name | integration-testing |
-| description | Self-contained integration tests for .NET 10 services: WebApplicationFactory hosts the API in-process, Testcontainers runs PostgreSQL (and RabbitMQ or MongoDB when needed) shared through an xUnit collection fixture, Respawn resets data, a test authentication handler replaces real identity, external services are faked, FakeTimeProvider controls time, Verify snapshots responses, and Wolverine tracked sessions test message flows. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
-| dependencies | Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql 4.x, Testcontainers.RabbitMq 4.x, Respawn 7.x, xunit 2.9.3, Verify.Xunit, Microsoft.Extensions.TimeProvider.Testing, Npgsql.EntityFrameworkCore.PostgreSQL |
-| source | Microsoft Learn - Integration tests in ASP.NET Core; Testcontainers for .NET; Respawn (jbogard/Respawn); xUnit shared context; Milan Jovanovic; Verify (Simon Cropp); Wolverine testing docs; paraphrased guidance |
+| description | Self-contained integration tests for .NET 10+ services: WebApplicationFactory hosts the API in-process, Testcontainers runs PostgreSQL (and RabbitMQ or MongoDB when needed) shared through an xUnit collection fixture, Respawn resets data, a test authentication handler replaces real identity, external services are faked, FakeTimeProvider controls time, Verify snapshots responses, and Wolverine tracked sessions test message flows. |
+| language | C# 14+ |
+| framework | .NET 10+ |
+| dependencies | Microsoft.AspNetCore.Mvc.Testing, Testcontainers.PostgreSql 4+, Testcontainers.RabbitMq 4+, Respawn 7+, xunit 2.9+, Verify.Xunit, Microsoft.Extensions.TimeProvider.Testing, Npgsql.EntityFrameworkCore.PostgreSQL |
+| source | Microsoft Learn - Integration tests in ASP.NET Core; Testcontainers for .NET; Respawn (jbogard/Respawn); xUnit shared context; Milan Jovanovic; Verify (Simon Cropp); Wolverine testing docs; NuGet package pages (checked 2026-12-21); paraphrased guidance |
+| verified_with | Testcontainers 4.x (4.17.0 latest stable); Respawn 7.0.0; xunit 2.9.3; Microsoft.Extensions.TimeProvider.Testing 11.1.0 (NuGet checked 2026-12-21); .NET SDK 10.0.103 |
+| last_verified | 2026-12-21 |
+| verification_status | partially-verified |
 
 # Integration Testing
 
 ## Overview
 
 Integration tests call the API over HTTP and run it against real infrastructure. The host is `WebApplicationFactory<Program>`, Testcontainers starts Docker containers, a collection fixture shares one set of containers across test classes, and Respawn clears tables before each test. Authentication and third-party calls are replaced with test doubles; everything else is real, so routing, binding, validation, DI wiring, EF Core translation, and constraints are all exercised together.
+
+### Version Compatibility
+
+See [version-aware workflow](../../../version-awareness.md) before changing test infrastructure packages. `Microsoft.AspNetCore.Mvc.Testing` must match the project's ASP.NET Core major (10.x for .NET 10). Testcontainers 4.x, Respawn 7.x, and the xUnit major should match the project; the package versions in `verified_with` were checked on NuGet on 2026-12-21. Confirm unverified APIs noted below against the installed versions.
 
 ### Benefits
 
@@ -656,7 +662,7 @@ await Verifier.VerifyJson(json);
 
 ## Prerequisites
 
-- .NET 10 SDK and Docker (or compatible runtime) available to the test runner
+- .NET 10+ SDK and Docker (or compatible runtime) available to the test runner
 - An API project exposing `Program` and registering `TimeProvider` and its external ports for substitution
 - EF Core migrations for the database under test
 - For message tests: Wolverine (or the broker client) referenced by the API project

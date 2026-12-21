@@ -2,11 +2,13 @@
 | --- | --- |
 | name | vertical-slice-feature-layout |
 | description | Folder and file layout for vertical slice features in Griffin services: Features/<Action>/V1 use case files, the marker type for assembly scanning, mapping registration, and read-model side files. Use when adding a feature or use case to a Griffin service. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.Core, Griffin.Web, Mapster, FluentValidation, MediatR |
 | source | Griffin src/Core (ICommand, IQuery, IInternalCommand), src/Web/MinimalApiExtensions.cs; the Griffin reference layout for slices |
+| verified_with | Griffin source (local checkout); Mapster; FluentValidation; MediatR; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Vertical Slice Feature Layout
 

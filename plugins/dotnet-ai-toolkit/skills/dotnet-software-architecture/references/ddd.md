@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | ddd |
-| description | Domain-driven design in .NET 10 and C# 14, strategic and tactical: bounded contexts, context mapping, ubiquitous language, anti-corruption layers, aggregates, entities, value objects, domain events, domain services, factories, specifications, invariants, Result and Error handling, EF Core aggregate mapping (complex types, backing fields, strongly-typed IDs, xmin concurrency), and aggregate unit tests. Use when a model has business rules that must always hold. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
-| dependencies | Microsoft.EntityFrameworkCore 10, Npgsql.EntityFrameworkCore.PostgreSQL 10, xunit |
+| description | Domain-driven design in .NET 10+ and C# 14+, strategic and tactical: bounded contexts, context mapping, ubiquitous language, anti-corruption layers, aggregates, entities, value objects, domain events, domain services, factories, specifications, invariants, Result and Error handling, EF Core aggregate mapping (complex types, backing fields, strongly-typed IDs, xmin concurrency), and aggregate unit tests. Use when a model has business rules that must always hold. |
+| language | C# 14+ |
+| framework | .NET 10+ |
+| dependencies | Microsoft.EntityFrameworkCore 10+, Npgsql.EntityFrameworkCore.PostgreSQL 10+, xunit |
 | source | Microsoft Learn (DDD-oriented microservice, domain model, value objects, domain events, EF Core complex types); Eric Evans; Martin Fowler; Vladimir Khorikov; meysamhadeli (booking-modular-monolith); Jimmy Bogard; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Domain-Driven Design
 

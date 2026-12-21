@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | masstransit-outbox-messaging |
-| description | Transactional outbox and inbox with MassTransit and EF Core on .NET 10: bus outbox (UseBusOutbox) versus consumer outbox/inbox, PostgreSQL lock provider, delivery service and query delay, inbox cleanup and duplicate detection window, RabbitMQ, consumer idempotency, retry and redelivery ordering, fault consumers, v8 Apache-2.0 versus v9 commercial licensing, AddMassTransitTestHarness testing, and comparison with Wolverine. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Transactional outbox and inbox with MassTransit and EF Core on .NET 10+: bus outbox (UseBusOutbox) versus consumer outbox/inbox, PostgreSQL lock provider, delivery service and query delay, inbox cleanup and duplicate detection window, RabbitMQ, consumer idempotency, retry and redelivery ordering, fault consumers, v8 Apache-2.0 versus v9 commercial licensing, AddMassTransitTestHarness testing, and comparison with Wolverine. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | MassTransit, MassTransit.RabbitMQ, MassTransit.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.Extensions.Time.Testing |
 | source | MassTransit documentation (transactional outbox, outbox configuration, exceptions, test harness); Massient license and pricing pages; community write-ups on the v9 license change; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # MassTransit Outbox Messaging
 
@@ -790,7 +792,7 @@ cfg.UseMessageRetry(r =>
 
 ## Prerequisites
 
-- .NET 10 SDK, C# 14
+- .NET 10+ SDK, C# 14++
 - `MassTransit`, `MassTransit.RabbitMQ`, `MassTransit.EntityFrameworkCore`, all on the same version line (8.5.x if staying on Apache-2.0)
 - `Npgsql.EntityFrameworkCore.PostgreSQL` matching EF Core 10
 - `Microsoft.Extensions.Time.Testing`, `Testcontainers.PostgreSql`, xUnit for tests

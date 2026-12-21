@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | linq-syntax |
-| description | LINQ in C# 14 and .NET 10: method versus query syntax, deferred and immediate execution, multiple enumeration, Any versus Count, GroupBy/ToLookup/CountBy/AggregateBy, Index/Chunk/Zip/SelectMany, Join/LeftJoin/RightJoin, custom comparers, ToDictionary pitfalls, IEnumerable versus IQueryable with EF Core translation, hot-path allocation costs, async LINQ, PLINQ caution, and testing queries. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | LINQ in C# 14+ and .NET 10+: method versus query syntax, deferred and immediate execution, multiple enumeration, Any versus Count, GroupBy/ToLookup/CountBy/AggregateBy, Index/Chunk/Zip/SelectMany, Join/LeftJoin/RightJoin, custom comparers, ToDictionary pitfalls, IEnumerable versus IQueryable with EF Core translation, hot-path allocation costs, async LINQ, PLINQ caution, and testing queries. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | System.Linq (shared framework), System.Linq.AsyncEnumerable (async LINQ over IAsyncEnumerable), Microsoft.EntityFrameworkCore, Microsoft.EntityFrameworkCore.Sqlite (tests), xunit |
 | source | Microsoft Learn - LINQ overview, what's new in .NET 9 and .NET 10 libraries, EF Core query translation, client versus server evaluation; Ian Griffiths on System.Linq.AsyncEnumerable; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # LINQ Syntax and Practices
 

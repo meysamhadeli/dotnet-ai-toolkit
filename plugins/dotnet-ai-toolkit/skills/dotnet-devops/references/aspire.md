@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | dotnet-aspire |
-| description | Use when orchestrating .NET 10 services and their dependencies locally with the Aspire AppHost, wiring service discovery, or writing Aspire-based integration tests. |
-| version | 1.1.0 |
+| description | Use when orchestrating .NET 10+ services and their dependencies locally with the Aspire AppHost, wiring service discovery, or writing Aspire-based integration tests. |
 | language | C# |
-| framework | .NET 10 |
-| dependencies | Aspire.AppHost.Sdk 13.0.0 (Learn upgrade guide), Aspire.Hosting.PostgreSQL, Aspire.Hosting.Redis, Aspire.Hosting.Testing |
-| source | aspire.dev CLI reference (`aspire publish`, `aspire deploy`), Microsoft Learn Aspire 13.0 upgrade and deployment articles; paraphrased guidance |
+| framework | .NET 10+ |
+| dependencies | Aspire.AppHost.Sdk 13+ (Learn upgrade guide), Aspire.Hosting.PostgreSQL, Aspire.Hosting.Redis, Aspire.Hosting.Testing, Aspire.Npgsql.EntityFrameworkCore.PostgreSQL, Aspire.StackExchange.Redis.DistributedCaching, Microsoft.Extensions.ServiceDiscovery |
+| source | aspire.dev CLI reference (`aspire publish`, `aspire deploy`), Microsoft Learn Aspire 13.0 upgrade and deployment articles, NuGet package versions checked 2026-12-21; paraphrased guidance |
+| verified_with | Aspire.AppHost.Sdk 13.6.5; Aspire.Hosting.PostgreSQL 13.6.5; Aspire.Hosting.Redis 13.6.5; Aspire.Hosting.Testing 13.6.5; Aspire.Npgsql.EntityFrameworkCore.PostgreSQL 13.6.5; Aspire.StackExchange.Redis.DistributedCaching 13.6.5; Aspire.Hosting.Docker 13.6.5; Aspire.Hosting.Azure.AppContainers 13.6.5; Microsoft.Extensions.ServiceDiscovery 10.8.0; .NET SDK 10.0.103 |
+| last_verified | 2026-12-21 |
+| verification_status | partially-verified |
 
 # .NET Aspire for Local and Test Orchestration
 
@@ -30,6 +32,12 @@ Aspire's AppHost is a C# project that declares every service and dependency of a
 | Test host | `DistributedApplicationTestingBuilder.CreateAsync<Projects.X>(args)` |
 | Publish | `aspire publish -o <dir>` runs the publishing pipeline and writes artifacts (default `aspire-output`, `--environment Production`) |
 | Deploy | `aspire deploy` runs the `deploy` pipeline step and its dependent publish step; preview, needs `DOTNET_ASPIRE_ENABLE_DEPLOY_COMMAND=true`; Azure Container Apps flow provisions the environment and pushes images |
+
+## Version Compatibility
+
+See [version-aware workflow](../../../version-awareness.md) before changing an AppHost. The examples here were verified against Aspire 13.6.5 (see `verified_with`); use the project's Aspire major and do not upgrade to match the examples. On NuGet at verification time the latest stable Aspire line was 17.0.2, which can change the AppHost SDK and hosting APIs; follow the release upgrade guide before moving majors.
+
+Prefer the latest compatible 13.x patch: the 13.0.0 packages raised NuGet audit advisories during earlier validation (for example `Aspire.Hosting` and `Aspire.Dashboard.Sdk`). For an existing project, ask before upgrading.
 
 ## Structure
 
@@ -55,14 +63,14 @@ my-solution/
 Illustrative template, not sample code.
 
 ```xml
-<Project Sdk="Aspire.AppHost.Sdk/13.0.0">
+<Project Sdk="Aspire.AppHost.Sdk/13.6.5">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net10.0</TargetFramework>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.0.0" />
-    <PackageReference Include="Aspire.Hosting.Redis" Version="13.0.0" />
+    <PackageReference Include="Aspire.Hosting.PostgreSQL" Version="13.6.5" />
+    <PackageReference Include="Aspire.Hosting.Redis" Version="13.6.5" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\MyService.Api\MyService.Api.csproj" />
@@ -75,8 +83,8 @@ The SDK replaces the explicit `Aspire.Hosting.AppHost` package (Aspire 13.0). Pi
 Single-file AppHost (VS Code or CLI only; not supported in Visual Studio):
 
 ```csharp
-#:sdk Aspire.AppHost.Sdk@13.0.0
-#:package Aspire.Hosting.Redis@13.0.0
+#:sdk Aspire.AppHost.Sdk@13.6.5
+#:package Aspire.Hosting.Redis@13.6.5
 
 var builder = DistributedApplication.CreateBuilder(args);
 var cache = builder.AddRedis("cache");
@@ -126,7 +134,7 @@ With service discovery, an HTTP client can call another project by its resource 
 
 ### Integration test with the testing builder
 
-Illustrative template, not sample code. The `ResourceNotifications` and `CreateHttpClient` member names are unverified for the pinned `Aspire.Hosting.Testing` version; confirm with IntelliSense.
+Illustrative template, not sample code. `ResourceNotifications`, `WaitForResourceHealthyAsync`, and `CreateHttpClient` verified against `Aspire.Hosting.Testing` 13.6.5; confirm member names on other Aspire versions.
 
 ```csharp
 using Aspire.Hosting.Testing;
@@ -168,12 +176,11 @@ DOTNET_ASPIRE_ENABLE_DEPLOY_COMMAND=true aspire deploy --deployment-param enviro
 
 ### Compose or Azure Container Apps environment
 
-Illustrative template, not sample code.
+Illustrative template, not sample code. `AddDockerComposeEnvironment` and `AddAzureContainerAppEnvironment` verified against `Aspire.Hosting.Docker` 13.6.5 and `Aspire.Hosting.Azure.AppContainers` 13.6.5; match the project's Aspire release and confirm with IntelliSense on other versions.
 
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);
 
-// Method names unverified for your Aspire version; confirm with IntelliSense
 builder.AddDockerComposeEnvironment("compose");
 // or: builder.AddAzureContainerAppEnvironment("env");
 ```

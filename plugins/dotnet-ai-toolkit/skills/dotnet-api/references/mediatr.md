@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | mediatr |
-| description | In-process request dispatch with MediatR on .NET 10: commands, queries, notifications, streaming, pipeline behaviors for logging, validation and transactions, the Result pattern, handler testing, the MediatR 13+ dual license and its alternatives, and mediator anti-patterns. Use when separating endpoints from handlers inside one service. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | In-process request dispatch with MediatR on .NET 10+: commands, queries, notifications, streaming, pipeline behaviors for logging, validation and transactions, the Result pattern, handler testing, the MediatR 13+ dual license and its alternatives, and mediator anti-patterns. Use when separating endpoints from handlers inside one service. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | MediatR (12.5.x Apache 2.0, or 13+ dual-licensed), FluentValidation (optional), Microsoft.EntityFrameworkCore (transaction behavior) |
-| source | Lucky Penny Software and MediatR docs; Jimmy Bogard; Milan Jovanovic; CodeWithMukesh; Jeremy Miller; paraphrased guidance |
+| source | Lucky Penny Software and MediatR docs; Jimmy Bogard; Milan Jovanovic; CodeWithMukesh; Jeremy Miller; NuGet package pages (checked 2026-12-21); paraphrased guidance |
+| verified_with | MediatR 13.0.0 (and 12.5.0); Microsoft.Extensions.DependencyInjection 10.0.0; .NET SDK 10.0.103 |
+| last_verified | 2026-12-21 |
+| verification_status | verified |
 
 # MediatR
 
@@ -17,6 +19,10 @@ MediatR is an in-process mediator. A request goes to exactly one handler and ret
 What it gives you: thin endpoints, one class per use case, and a single place to attach cross-cutting behavior. What it costs: indirection (a call to `Send` hides the handler), runtime resolution, and since version 13 a license decision. It does not give you messaging between services, durability or retries. For cross-service events use a broker with an outbox. See [wolverine-outbox-messaging](../../dotnet-software-architecture/references/wolverine-outbox-messaging.md) and [masstransit-outbox-messaging](../../dotnet-software-architecture/references/masstransit-outbox-messaging.md).
 
 This repository already uses Wolverine for messaging. Pick one in-process dispatch mechanism per service and do not mix two mediators in the same slice.
+
+### Version Compatibility
+
+See [version-aware workflow](../../../version-awareness.md) before changing MediatR. The behavior templates here were verified against MediatR 13.0.0 (`next(ct)`) and MediatR 12.5.0 (`next()`), so the delegate signature depends on the installed major. NuGet listed MediatR 15.0.0 as latest stable on 2026-12-21; check that major's license and behavior signatures before generating code.
 
 ## Quick Reference
 
@@ -486,7 +492,7 @@ public sealed record CreateOrder(string CustomerId, IReadOnlyList<OrderLineDto> 
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - `MediatR` (pin to 12.5.x for Apache 2.0, or 13+ after a license decision)
 - `FluentValidation` for the validation behavior
 - xUnit and `Microsoft.Extensions.TimeProvider.Testing` for tests
@@ -501,6 +507,8 @@ This skill paraphrases the following. It does not copy their text.
 - Mukesh Murugan, "CQRS Without MediatR" and validation-with-pipeline-behavior (codewithmukesh.com)
 - Jeremy D. Miller, "Wolverine for MediatR Users" (jeremydmiller.com)
 - Coding Droplets, "MediatR vs Wolverine vs Brighter in .NET" (2026 comparison)
+
+Verified on 2026-12-21: `AddMediatR`, `RegisterServicesFromAssemblyContaining`, `AddOpenBehavior`, `IPipelineBehavior<,>`, and `IRequestHandler<,>` with MediatR 13.0.0 (`next(ct)`), and `IPipelineBehavior<,>` with MediatR 12.5.0 (`next()`). The MediatR 15.0.0 latest stable was checked on NuGet on 2026-12-21.
 
 ## Related Skills
 

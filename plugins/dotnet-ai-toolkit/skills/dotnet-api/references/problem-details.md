@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | problem-details |
-| description | RFC 9457 problem details for ASP.NET Core .NET 10: AddProblemDetails, chained IExceptionHandler implementations for validation, domain and unexpected errors, IProblemDetailsService, CustomizeProblemDetails, status code pages, and tests for error contracts. Use when standardizing error responses. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | RFC 9457 problem details for ASP.NET Core .NET 10+: AddProblemDetails, chained IExceptionHandler implementations for validation, domain and unexpected errors, IProblemDetailsService, CustomizeProblemDetails, status code pages, and tests for error contracts. Use when standardizing error responses. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | None (FluentValidation optional) |
 | source | Microsoft Learn ASP.NET Core 10 error handling docs; Milan Jovanovic; RFC 9457; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Problem Details
 
@@ -347,7 +349,7 @@ if (exception is OperationCanceledException && httpContext.RequestAborted.IsCanc
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - Logging configured, see [logging](../../dotnet-api/references/logging.md)
 - A domain exception hierarchy or a result type
 

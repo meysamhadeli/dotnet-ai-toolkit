@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | collections |
-| description | Choosing and using collections in C# 14 and .NET 10: List, Dictionary, HashSet, SortedSet, Queue, Stack, PriorityQueue, OrderedDictionary, ImmutableArray, FrozenDictionary, ConcurrentDictionary, collection expressions and spread, read-only return types, capacity, equality comparers, and thread safety. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Choosing and using collections in C# 14+ and .NET 10+: List, Dictionary, HashSet, SortedSet, Queue, Stack, PriorityQueue, OrderedDictionary, ImmutableArray, FrozenDictionary, ConcurrentDictionary, collection expressions and spread, read-only return types, capacity, equality comparers, and thread safety. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | System.Collections.Immutable, System.Collections.Frozen, System.Collections.Concurrent (shared framework), xunit |
 | source | Microsoft Learn - collections overview, collection expressions, frozen collections, thread-safe collections; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Collections
 
@@ -281,7 +283,7 @@ static readonly FrozenDictionary<string, Country> Countries = LoadCountries().To
 
 ## Prerequisites
 
-- .NET 10 SDK with C# 14
+- .NET 10+ SDK with C# 14++
 - `System.Collections.Immutable` and `System.Collections.Frozen` ship in the shared framework for modern targets; older targets need the NuGet package
 
 ## Knowledge Sources

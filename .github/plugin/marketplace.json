@@ -8,7 +8,7 @@
       "name": "dotnet-ai-toolkit",
       "source": "./plugins/dotnet-ai-toolkit",
       "description": "Agent skills for building .NET services: APIs, C#, architecture, testing, DevOps, and AI.",
-      "version": "1.1.0"
+      "version": "1.2.0"
     }
   ]
 }

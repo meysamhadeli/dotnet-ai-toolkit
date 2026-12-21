@@ -2,11 +2,13 @@
 | --- | --- |
 | name | ef-core-write-model |
 | description | Griffin.EFCore write model on PostgreSQL: AppDbContextBase, AddCustomDbContext and UseMigration, EfTxBehavior transactions with domain event dispatch, soft delete filter, snake_case naming, seeding with IDataSeeder, and concurrency handling. Use when a service stores its write model in EF Core. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.EFCore, Griffin.Core, Griffin.Polly, Griffin.Web, MediatR |
 | source | Griffin src/EFCore/README.md |
+| verified_with | Griffin source (local checkout); MediatR; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # EF Core Write Model
 

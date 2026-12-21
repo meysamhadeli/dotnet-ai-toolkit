@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | pattern-matching |
-| description | Pattern matching in C# 14 and .NET 10: type, constant, declaration, property, extended property, relational, logical, positional, tuple, and list patterns; switch expressions, when guards, exhaustiveness, sealed record hierarchies as discriminated-union style models, and deconstruction. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Pattern matching in C# 14+ and .NET 10+: type, constant, declaration, property, extended property, relational, logical, positional, tuple, and list patterns; switch expressions, when guards, exhaustiveness, sealed record hierarchies as discriminated-union style models, and deconstruction. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | System.Diagnostics (UnreachableException, shared framework), xunit |
 | source | Microsoft Learn - pattern matching, patterns reference, switch expression, deconstruction; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Pattern Matching
 
@@ -243,7 +245,7 @@ var result = invoice switch { { Total: > 0 } => Save(invoice) ? "saved" : "skipp
 
 ## Prerequisites
 
-- .NET 10 SDK with C# 14
+- .NET 10+ SDK with C# 14++
 
 ## Knowledge Sources
 

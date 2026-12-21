@@ -2,11 +2,13 @@
 | --- | --- |
 | name | validation-behavior |
 | description | FluentValidation in Griffin services through the ValidationBehavior MediatR step: validator placement, registration, first-error behavior, and the response shape. Use when adding input rules to a command or query. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.Validation, FluentValidation, FluentValidation.DependencyInjectionExtensions, MediatR |
 | source | Griffin src/Validation/README.md; Griffin.Core ValidationException (CustomException) |
+| verified_with | Griffin source (local checkout); FluentValidation; MediatR; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Validation Behavior
 

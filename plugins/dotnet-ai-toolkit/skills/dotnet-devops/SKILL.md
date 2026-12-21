@@ -1,6 +1,6 @@
 ---
 name: dotnet-devops
-description: Build, containerize, orchestrate, and run .NET 10 services with CI/CD pipelines, Docker, Kubernetes, and .NET Aspire. Use when setting up pipelines, images, cluster manifests, or local multi-service orchestration.
+description: Build, containerize, orchestrate, and run modern .NET (10+) services with CI/CD pipelines, Docker, Kubernetes, and .NET Aspire. Use when setting up pipelines, images, cluster manifests, or local multi-service orchestration.
 user-invocable: true
 ---
 
@@ -19,6 +19,10 @@ Routes build and deployment requests to the matching reference file. Load only t
 | Aspire | [references/aspire.md](references/aspire.md) | Local and test orchestration of services and dependencies with the AppHost |
 | Observability | [references/observability.md](references/observability.md) | OpenTelemetry Collector, Grafana Tempo, Loki, Prometheus, and Grafana wiring |
 | YARP | [references/yarp.md](references/yarp.md) | API gateway routes, clusters, load balancing, and health checks with YARP |
+
+## Version-Aware Workflow
+
+For version-sensitive work, follow the shared [version-aware workflow](../../version-awareness.md). It covers project version detection, API verification, reference metadata, and the version notes for this skill.
 
 ## Scope
 

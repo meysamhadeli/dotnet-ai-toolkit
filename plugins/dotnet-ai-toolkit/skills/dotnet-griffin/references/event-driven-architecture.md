@@ -2,11 +2,13 @@
 | --- | --- |
 | name | event-driven-architecture |
 | description | End-to-end event-driven design on Griffin: domain events inside a service, internal commands, integration events between services through the Wolverine outbox and inbox, EventStoreDB subscriptions feeding projections, and the delivery, idempotency, and versioning rules that make the flow safe. Use when a change must reach another service or another part of the same service asynchronously. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.Core, Griffin.Wolverine, Griffin.EFCore, Griffin.EventStoreDB, Griffin.Mongo, Wolverine, MediatR |
 | source | Griffin src/Core (IEvent.cs, IIntegrationEvent.cs, IInternalCommand.cs, InternalCommand.cs, IHaveIntegrationEvent.cs, IntegrationEventWrapper.cs, IEventMapper.cs), src/Wolverine (Extensions.cs, EventDispatcher.cs, DurableInternalCommand.cs, README.md), src/EventStoreDB (Subscriptions/EventStoreDBSubscriptionToAll.cs, Projections/IProjectionProcessor.cs, README.md), src/EFCore/EfTxBehavior.cs |
+| verified_with | Griffin source (local checkout); Wolverine; MediatR; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Event-Driven Architecture on Griffin
 

@@ -1,6 +1,6 @@
 ---
 name: dotnet-api
-description: ASP.NET Core API design for .NET 10 covering controllers and minimal APIs, middleware, background services, OpenAPI, RFC 9457 problem details, versioning, gRPC, HTTP clients, rate limiting, caching, authentication, authorization, request validation with FluentValidation, configuration, EF Core on PostgreSQL and MongoDB, logging, OpenTelemetry, and audit records. Use when adding or changing endpoints, securing an API, wiring settings, or persisting data.
+description: ASP.NET Core API design for modern .NET (10+) covering controllers and minimal APIs, middleware, background services, OpenAPI, RFC 9457 problem details, versioning, gRPC, HTTP clients, rate limiting, caching, authentication, authorization, request validation with FluentValidation, configuration, EF Core on PostgreSQL and MongoDB, logging, OpenTelemetry, and audit records. Use when adding or changing endpoints, securing an API, wiring settings, or persisting data.
 user-invocable: true
 ---
 
@@ -33,6 +33,10 @@ Routes ASP.NET Core API requests to the matching reference file. Load only the f
 | Logging | [references/logging.md](references/logging.md) | Structured logs with `ILogger` and message templates |
 | OpenTelemetry | [references/open-telemetry.md](references/open-telemetry.md) | Traces, metrics, and OTLP export from the application |
 | Audit | [references/audit.md](references/audit.md) | Who changed what, and when, for regulated or traceable data |
+
+## Version-Aware Workflow
+
+For version-sensitive work, follow the shared [version-aware workflow](../../version-awareness.md). It covers project version detection, API verification, reference metadata, and the version notes for this skill.
 
 ## Scope
 

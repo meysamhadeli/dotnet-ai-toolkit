@@ -2,11 +2,13 @@
 | --- | --- |
 | name | mongo-read-model |
 | description | Griffin.Mongo read model: AddMongoDbContext, MongoDbContext conventions, IMongoRepository reads and writes, transactional commands through AddCommand and IMongoUnitOfWork, and known limits such as DeleteRangeAsync deleting one document and RawQuery not implemented. Use when queries are served from MongoDB. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.Mongo, Griffin.Core, Griffin.Web, MongoDB.Driver |
 | source | Griffin src/Mongo/README.md, Extensions.cs, IMongoRepository.cs, MongoDbContext.cs |
+| verified_with | Griffin source (local checkout); MongoDB.Driver; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Mongo Read Model
 

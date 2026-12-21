@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | middleware |
-| description | ASP.NET Core request pipeline middleware in .NET 10: pipeline order, Use, Run, and Map, custom middleware with a constructor and InvokeAsync, IMiddleware with per-request activation, short-circuiting, exception handling placement, and common ordering mistakes. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | ASP.NET Core request pipeline middleware in .NET 10+: pipeline order, Use, Run, and Map, custom middleware with a constructor and InvokeAsync, IMiddleware with per-request activation, short-circuiting, exception handling placement, and common ordering mistakes. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.AspNetCore.App (shared framework) |
 | source | Microsoft Learn: "Write custom ASP.NET Core middleware" and "Factory-based middleware activation in ASP.NET Core" (checked against Learn, ASP.NET Core 11 pages, which cover .NET 10 behavior for these APIs). |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Middleware
 
@@ -203,7 +205,7 @@ await Task.Delay(TimeSpan.FromSeconds(2), context.RequestAborted);
 
 ## Prerequisites
 
-- .NET 10 SDK with ASP.NET Core
+- .NET 10+ SDK with ASP.NET Core
 - Understanding of the endpoint routing model (see [minimal-api-endpoint](minimal-api-endpoint.md))
 
 ## Knowledge Sources

@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | authentication |
-| description | Authentication for ASP.NET Core .NET 10 APIs: JWT bearer validation parameters, JWKS key rotation, issuing short-lived tokens, refresh token rotation and reuse detection, cookie and OpenID Connect sessions, multiple schemes, token handling security, and tests with signed test tokens. Use when securing an API with tokens from an identity provider. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Authentication for ASP.NET Core .NET 10+ APIs: JWT bearer validation parameters, JWKS key rotation, issuing short-lived tokens, refresh token rotation and reuse detection, cookie and OpenID Connect sessions, multiple schemes, token handling security, and tests with signed test tokens. Use when securing an API with tokens from an identity provider. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.AspNetCore.Authentication.JwtBearer, Microsoft.AspNetCore.Authentication.OpenIdConnect (optional), Microsoft.AspNetCore.TestHost (tests) |
 | source | Microsoft Learn ASP.NET Core 10 docs; OWASP guidance; Mukesh Murugan; Duende; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Authentication
 
@@ -518,7 +520,7 @@ OnAuthenticationFailed = ctx => { logger.LogWarning("JWT rejected: {Type}", ctx.
 
 ## Prerequisites
 
-- .NET 10 SDK, `Microsoft.AspNetCore.Authentication.JwtBearer`
+- .NET 10+ SDK, `Microsoft.AspNetCore.Authentication.JwtBearer`
 - An identity provider that publishes OpenID Connect metadata and JWKS
 - HTTPS everywhere, with certificates managed by the platform
 - Secret storage such as user-secrets locally and a vault in production

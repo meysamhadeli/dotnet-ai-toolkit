@@ -2,11 +2,13 @@
 | --- | --- |
 | name | ai-evaluation-safety |
 | description | Evaluating and securing LLM features in .NET: Microsoft.Extensions.AI.Evaluation (relevance, coherence, groundedness, equivalence, quality and safety evaluators), golden datasets and CI gates, reporting, and defenses against prompt injection, data leakage, and unsafe tool use. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.AI.Evaluation, Microsoft.Extensions.AI.Evaluation.Quality, Microsoft.Extensions.AI.Evaluation.Reporting, Microsoft.Extensions.AI.Evaluation.NLP (optional), Microsoft.Extensions.AI.Evaluation.Safety (optional, needs a Foundry project), MSTest, xUnit, or NUnit |
 | source | Microsoft Learn: The Microsoft.Extensions.AI.Evaluation libraries; Tutorial: Evaluate response quality with caching and reporting; Microsoft Foundry built-in evaluators; OWASP Top 10 for LLM Applications; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # AI Evaluation and Safety in .NET
 
@@ -230,7 +232,7 @@ messages.Add(new ChatMessage(ChatRole.Tool, Sanitize(Truncate(rawHtmlFromWeb, 4_
 
 ## Prerequisites
 
-- .NET 10 SDK and C# 14.
+- .NET 10+ SDK and C# 14+.
 - Evaluation packages matching one version set. Check NuGet for current preview status.
 - A judge model configured through options, with a separate key from production where possible.
 - A golden dataset under source control.

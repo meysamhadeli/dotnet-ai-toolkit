@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | dotnet-helm |
-| description | Use when packaging a .NET 10 service as a Helm chart, templating its Kubernetes resources per environment, or installing and upgrading releases safely. |
-| version | 1.1.0 |
+| description | Use when packaging a .NET 10+ service as a Helm chart, templating its Kubernetes resources per environment, or installing and upgrading releases safely. |
 | language | YAML, Go templates, Bash |
-| framework | .NET 10 |
-| dependencies | Helm 4.x (`--rollback-on-failure`; Helm 3 uses `--atomic`), Kubernetes 1.29+ |
+| framework | .NET 10+ |
+| dependencies | Helm 4+ (`--rollback-on-failure`; Helm 3 uses `--atomic`), Kubernetes 1.29+ |
 | source | Helm docs (helm.sh), Helm 4 and Dec 2026 security notes, production guides (2026); paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Helm Charts for .NET 10 Services
 

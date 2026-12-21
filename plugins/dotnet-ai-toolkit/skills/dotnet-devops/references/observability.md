@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | observability |
-| description | Observability backend stack for .NET 10 services: OpenTelemetry Collector (receivers, processors, memory_limiter, tail_sampling, k8sattributes, spanmetrics, agent vs gateway), Grafana Tempo, Loki, Prometheus, and Grafana provisioning with log-trace-metric correlation, RED metrics, SLO burn-rate alerts, security, sizing, and validation. |
-| version | 1.1.0 |
-| language | YAML, C# 14, Bash |
-| framework | .NET 10 |
+| description | Observability backend stack for .NET 10+ services: OpenTelemetry Collector (receivers, processors, memory_limiter, tail_sampling, k8sattributes, spanmetrics, agent vs gateway), Grafana Tempo, Loki, Prometheus, and Grafana provisioning with log-trace-metric correlation, RED metrics, SLO burn-rate alerts, security, sizing, and validation. |
+| language | YAML, C# 14+, Bash |
+| framework | .NET 10+ |
 | dependencies | OpenTelemetry Collector (contrib), Grafana Tempo, Grafana Loki, Prometheus, Grafana, Docker Compose, Kubernetes or Helm (optional), telemetrygen |
 | source | OpenTelemetry Collector documentation and component READMEs; Grafana Tempo, Loki, and Grafana documentation; Prometheus OpenTelemetry guide; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Observability Backend Stack
 
@@ -930,7 +932,7 @@ counter.Add(1, new KeyValuePair<string, object?>("outcome", "success"));
 - Docker with Compose v2, or Kubernetes with Helm 3
 - Contrib build of the OpenTelemetry Collector (`tail_sampling`, `k8sattributes`, `spanmetrics`, `loadbalancing`)
 - Prometheus 3.x (OTLP receiver, UTF-8 names), Loki 3.x, Tempo 2.x or 3.x, a current Grafana
-- .NET 10 SDK with `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Exporter.OpenTelemetryProtocol`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http`, `OpenTelemetry.Instrumentation.Runtime`
+- .NET 10+ SDK with `OpenTelemetry.Extensions.Hosting`, `OpenTelemetry.Exporter.OpenTelemetryProtocol`, `OpenTelemetry.Instrumentation.AspNetCore`, `OpenTelemetry.Instrumentation.Http`, `OpenTelemetry.Instrumentation.Runtime`
 - `promtool` (in the Prometheus image) and optionally `telemetrygen`
 
 ## Knowledge Sources

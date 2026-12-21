@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | globalization |
-| description | Globalization and localization in .NET 10: CultureInfo and InvariantGlobalization, culture-sensitive versus ordinal comparisons, string formatting with IFormatProvider, date, time, and time zones with TimeZoneInfo and TimeProvider, resource files with IStringLocalizer, and ICU behavior. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Globalization and localization in .NET 10+: CultureInfo and InvariantGlobalization, culture-sensitive versus ordinal comparisons, string formatting with IFormatProvider, date, time, and time zones with TimeZoneInfo and TimeProvider, resource files with IStringLocalizer, and ICU behavior. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.Localization, xunit |
 | source | Microsoft Learn - globalization overview, CultureInfo, TimeZoneInfo, ASP.NET Core localization; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Globalization
 
@@ -175,7 +177,7 @@ var local = TimeZoneInfo.ConvertTime(utc, zone);
 
 ## Prerequisites
 
-- .NET 10 SDK; ICU libraries on Linux containers unless `InvariantGlobalization` is set
+- .NET 10+ SDK; ICU libraries on Linux containers unless `InvariantGlobalization` is set
 - `Microsoft.Extensions.Localization` for `IStringLocalizer`
 
 ## Knowledge Sources

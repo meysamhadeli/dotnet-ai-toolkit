@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | dependency-injection |
-| description | Dependency injection with Microsoft.Extensions.DependencyInjection in .NET 10: service lifetimes, captive dependencies, ValidateScopes and ValidateOnBuild, keyed services, IServiceScopeFactory in background services, factories and ActivatorUtilities, open generics, decorators and Scrutor pitfalls, TryAdd and TryAddEnumerable, options injection, avoiding the service locator, disposal ownership, constructor over-injection, and testing with ServiceCollection and WebApplicationFactory. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Dependency injection with Microsoft.Extensions.DependencyInjection in .NET 10+: service lifetimes, captive dependencies, ValidateScopes and ValidateOnBuild, keyed services, IServiceScopeFactory in background services, factories and ActivatorUtilities, open generics, decorators and Scrutor pitfalls, TryAdd and TryAddEnumerable, options injection, avoiding the service locator, disposal ownership, constructor over-injection, and testing with ServiceCollection and WebApplicationFactory. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.DependencyInjection.Abstractions, Microsoft.Extensions.Hosting, Microsoft.Extensions.Options, Scrutor (optional), Microsoft.AspNetCore.Mvc.Testing, xunit |
 | source | Microsoft Learn - .NET dependency injection overview, DI guidelines, keyed services, scope validation, IHttpClientFactory keyed DI, .NET 10 breaking change for AnyKey; Mark Seemann on captive dependencies; Scrutor documentation and community pitfall write-ups; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Dependency Injection
 
@@ -745,7 +747,7 @@ public sealed class Poller(IOptionsMonitor<PollOptions> options) { }
 
 ## Prerequisites
 
-- .NET 10 SDK (`Microsoft.Extensions.DependencyInjection` 10.x is part of the default host)
+- .NET 10+ SDK (`Microsoft.Extensions.DependencyInjection` 10+ is part of the default host)
 - `Microsoft.Extensions.DependencyInjection.Abstractions` in class libraries that only register services
 - `Scrutor` only if you adopt assembly scanning or `Decorate`
 - `Microsoft.AspNetCore.Mvc.Testing` and `Microsoft.Extensions.TimeProvider.Testing` in test projects

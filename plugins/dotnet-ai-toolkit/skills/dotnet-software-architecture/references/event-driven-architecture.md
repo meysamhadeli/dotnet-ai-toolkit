@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | event-driven-architecture |
-| description | Event-driven design for .NET 10 services: domain events versus integration events, event notification versus event-carried state transfer, choreography versus orchestration, sagas and process managers, transactional outbox and inbox, idempotent consumers, ordering and partitioning, contract versioning, retries and dead-letter handling, eventual-consistency UX, correlation and trace propagation, broker choice (RabbitMQ, Kafka, Azure Service Bus), CloudEvents, AsyncAPI, and testing. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
-| dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, RabbitMQ.Client 7.x, Confluent.Kafka, Azure.Messaging.ServiceBus, CloudNative.CloudEvents, Testcontainers |
+| description | Event-driven design for .NET 10+ services: domain events versus integration events, event notification versus event-carried state transfer, choreography versus orchestration, sagas and process managers, transactional outbox and inbox, idempotent consumers, ordering and partitioning, contract versioning, retries and dead-letter handling, eventual-consistency UX, correlation and trace propagation, broker choice (RabbitMQ, Kafka, Azure Service Bus), CloudEvents, AsyncAPI, and testing. |
+| language | C# 14+ |
+| framework | .NET 10+ |
+| dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, RabbitMQ.Client 7+, Confluent.Kafka, Azure.Messaging.ServiceBus, CloudNative.CloudEvents, Testcontainers |
 | source | Microsoft Learn event-driven architecture style, idempotent consumer, competing consumers; Chris Richardson (transactional outbox, saga); Martin Fowler (event notification, event-carried state transfer); meysamhadeli (booking-microservices); Oskar Dudycz; Gregor Hohpe; CloudEvents and AsyncAPI specifications; broker documentation; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Event-Driven Architecture
 
@@ -1304,7 +1306,7 @@ return TypedResults.Accepted($"/api/v1/orders/{orderId}/status", new { orderId }
 
 ## Prerequisites
 
-- .NET 10 SDK, C# 14
+- .NET 10+ SDK, C# 14++
 - `Microsoft.EntityFrameworkCore` and `Npgsql.EntityFrameworkCore.PostgreSQL` for the outbox and inbox examples
 - `EFCore.NamingConventions` with `UseSnakeCaseNamingConvention()` so the raw SQL column names (`processed_on`, `occurred_on`) match the mapped columns
 - One broker client: `RabbitMQ.Client` (7.x), `Confluent.Kafka`, or `Azure.Messaging.ServiceBus`

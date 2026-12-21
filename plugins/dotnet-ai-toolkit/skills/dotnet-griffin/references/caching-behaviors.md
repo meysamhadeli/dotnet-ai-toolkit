@@ -2,11 +2,13 @@
 | --- | --- |
 | name | caching-behaviors |
 | description | Griffin.Caching MediatR behaviors: opt-in query caching with ICacheRequest, cache eviction after successful commands with IInvalidateCacheRequest, the required EasyCaching provider named mem, per-process limits of the in-memory provider, and the known TimeOfDay expiration bug. Use when a query result is cached or a write must evict a cached entry. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
-| dependencies | Griffin.Caching, EasyCaching.Core 1.9.2, MediatR |
+| language | C# 14+ |
+| framework | .NET 10+ |
+| dependencies | Griffin.Caching, EasyCaching.Core 1.9+, MediatR |
 | source | Griffin src/Caching/README.md |
+| verified_with | Griffin source (local checkout); EasyCaching.Core 1.9.2; MediatR; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Caching Behaviors
 

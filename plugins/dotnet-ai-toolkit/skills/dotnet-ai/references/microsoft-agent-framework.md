@@ -1,18 +1,20 @@
 | Field | Value |
 | --- | --- |
 | name | microsoft-agent-framework |
-| description | Microsoft Agent Framework (MAF) 1.x for .NET 10: AIAgent and ChatClientAgent on IChatClient, function, MCP and hosted tools, sessions and memory, streaming, structured output, agent-as-tool, orchestrations (sequential, concurrent, handoff, group chat), graph workflows with executors, edges, checkpointing and human-in-the-loop, middleware, OpenTelemetry, ASP.NET Core hosting (A2A, AG-UI, OpenAI-compatible), tool approvals, fake-chat-client testing, and migration from Semantic Kernel and AutoGen. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Microsoft Agent Framework (MAF) 1.x for .NET 10+: AIAgent and ChatClientAgent on IChatClient, function, MCP and hosted tools, sessions and memory, streaming, structured output, agent-as-tool, orchestrations (sequential, concurrent, handoff, group chat), graph workflows with executors, edges, checkpointing and human-in-the-loop, middleware, OpenTelemetry, ASP.NET Core hosting (A2A, AG-UI, OpenAI-compatible), tool approvals, fake-chat-client testing, and migration from Semantic Kernel and AutoGen. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Agents.AI, Microsoft.Agents.AI.Workflows, Microsoft.Agents.AI.OpenAI, Microsoft.Agents.AI.Hosting, Microsoft.Agents.AI.Hosting.A2A.AspNetCore, Microsoft.Agents.AI.Hosting.AGUI.AspNetCore, Microsoft.Agents.AI.Hosting.OpenAI, Microsoft.Extensions.AI, ModelContextProtocol |
-| source | Microsoft Learn Agent Framework documentation; Agent Framework devblogs; NuGet package pages; community write-ups; paraphrased guidance |
+| source | Microsoft Learn Agent Framework documentation; Agent Framework devblogs; NuGet package pages (checked 2026-12-21); community write-ups; paraphrased guidance |
+| verified_with | Microsoft.Agents.AI 1.0.0; Microsoft.Agents.AI.Workflows 1.0.0; Microsoft.Extensions.AI.Abstractions 10.4.0; .NET SDK 10.0.103; NuGet package status checked 2026-12-21 |
+| last_verified | 2026-12-21 |
+| verification_status | partially-verified |
 
 # Microsoft Agent Framework
 
 ## Overview
 
-Microsoft Agent Framework (MAF) is the supported .NET and Python framework for LLM agents and multi-agent workflows. It is the successor to Semantic Kernel and AutoGen. The SK repository README (checked) states 1.0 is available with stable APIs; the April 2026 GA date is unverified. An agent wraps an `IChatClient` ([microsoft-extensions-ai](microsoft-extensions-ai.md)) and adds instructions, a tool-calling loop, a conversation session, memory hooks, and middleware. A graph workflow engine (executors, typed edges, supersteps, checkpoints, request ports) and ready-made orchestrations sit above it.
+Microsoft Agent Framework (MAF) is the supported .NET and Python framework for LLM agents and multi-agent workflows. It is the successor to Semantic Kernel and AutoGen. NuGet lists stable 1.x packages (1.29.0 on 2026-12-21) plus prerelease hosting packages; the April 2026 GA date is unverified. An agent wraps an `IChatClient` ([microsoft-extensions-ai](microsoft-extensions-ai.md)) and adds instructions, a tool-calling loop, a conversation session, memory hooks, and middleware. A graph workflow engine (executors, typed edges, supersteps, checkpoints, request ports) and ready-made orchestrations sit above it.
 
 Core types: `AIAgent` (what callers use), `ChatClientAgent` (the concrete agent for any `IChatClient`), `AgentSession` (conversation state, created by the agent), `Workflow` (graph that streams events).
 
@@ -38,19 +40,23 @@ Core types: `AIAgent` (what callers use), `ChatClientAgent` (the concrete agent 
 
 ## Release Status and Packages
 
-GA applies to the platform; each package carries its own version and suffix. Check NuGet before pinning. The statuses below were not checked on NuGet in this pass.
+GA applies to the platform; each package carries its own version and suffix. Statuses below were checked on NuGet on 2026-12-21; check again before pinning.
 
-| Package | Status when written | Role |
+| Package | Status (checked 2026-12-21) | Role |
 | --- | --- | --- |
-| `Microsoft.Agents.AI`, `.Abstractions` | Stable 1.x | Agents, middleware, observability |
-| `Microsoft.Agents.AI.Workflows` | Stable 1.x | Graph engine, `AgentWorkflowBuilder`, checkpoints |
-| `Microsoft.Agents.AI.OpenAI` | Stable 1.x | OpenAI and Azure OpenAI |
-| `Microsoft.Agents.AI.Foundry` | Prerelease | Foundry agents |
-| `Microsoft.Agents.AI.Hosting` | Prerelease | `AddAIAgent`, `AddWorkflow`, session stores |
-| `...Hosting.A2A.AspNetCore`, `...Hosting.AGUI.AspNetCore` | Prerelease | A2A and AG-UI endpoints |
-| `Microsoft.Agents.AI.Hosting.OpenAI` | Alpha | OpenAI-compatible endpoints |
+| `Microsoft.Agents.AI`, `.Abstractions` | Stable 1.x (1.29.0) | Agents, middleware, observability |
+| `Microsoft.Agents.AI.Workflows` | Stable 1.x (1.29.0) | Graph engine, `AgentWorkflowBuilder`, checkpoints |
+| `Microsoft.Agents.AI.OpenAI` | Stable 1.x (1.29.0) | OpenAI and Azure OpenAI |
+| `Microsoft.Agents.AI.Foundry` | Stable 1.x (1.5.0); newer preview (1.29.0-preview.261207.1) | Foundry agents |
+| `Microsoft.Agents.AI.Hosting` | Prerelease (1.29.0-preview.261207.1) | `AddAIAgent`, `AddWorkflow`, session stores |
+| `...Hosting.A2A.AspNetCore`, `...Hosting.AGUI.AspNetCore` | Prerelease (1.29.0-preview.261207.1) | A2A and AG-UI endpoints |
+| `Microsoft.Agents.AI.Hosting.OpenAI` | Alpha (1.29.0-alpha.261207.1) | OpenAI-compatible endpoints |
 
 Pin all `Microsoft.Agents.AI.*` packages to one version (lockstep releases). Prerelease packages need `--prerelease`. Wrap the alpha package behind your own configuration so it can be swapped.
+
+## Version Compatibility
+
+See [version-aware workflow](../../../version-awareness.md) before changing agent packages. The templates here were verified against `Microsoft.Agents.AI` 1.0.0 with `Microsoft.Extensions.AI.Abstractions` 10.4.0. Package requirements move: `Microsoft.Agents.AI` 1.29.0 requires `Microsoft.Extensions.AI.Abstractions` 11.0.1 or later on NuGet (checked 2026-12-21), so an explicit older `Microsoft.Extensions.AI` reference can fail restore with NU1605. Align versions with the installed release and verify signatures there.
 
 ## Decision Guide
 
@@ -677,7 +683,7 @@ tools: [.. allowed.Select(t => new ApprovalRequiredAIFunction(t))]
 
 - Microsoft Learn Agent Framework pages on running agents, structured output, tools and approvals, MCP, middleware, conversation storage and context providers, observability, workflows (executors, edges, checkpoints, human-in-the-loop, as-agents), orchestrations, hosting, and migration guides; Agent Framework devblogs; NuGet pages for versions and prerelease status; Dev Leader and dewiride write-ups for cross-checking. Paraphrased.
 
-Checked in this pass: `ChatClientAgent` as the single agent type, the `AIAgent` base type, and `AsAIAgent` naming (Learn C# migration guide); the 1.0 availability statement (SK README). Not independently verified (confirm against your package version): `ChatClientAgentOptions` property names for registering `ChatHistoryProvider` and `AIContextProvider`; `SerializeSessionAsync`/`DeserializeSessionAsync` signatures; function-calling middleware delegate shape; `AddEdge<T>(..., condition:)` and `AddSwitch` shapes; `ResumeStreamingAsync` argument order; `AgentResponse` constructor taking a `ChatMessage`; `AgentResponseUpdateEvent.Update`; keyed registration by `AddAIAgent`; `MapOpenAIResponses`/`MapOpenAIConversations` signatures; `AgentCard` properties; `MapAGUIServer` returning a convention builder; `.AsIChatClient()` on the Azure OpenAI chat client; whether `McpClientTool` needs the cast.
+Verified against `Microsoft.Agents.AI` 1.0.0, `Microsoft.Agents.AI.Workflows` 1.0.0, and `Microsoft.Extensions.AI.Abstractions` 10.4.0: `AsAIAgent`, `new ChatClientAgent(...)`, `CreateSessionAsync`, `RunAsync`, `RunStreamingAsync`, `SerializeSessionAsync`/`DeserializeSessionAsync`, `AgentResponse(ChatMessage)`, `ToolApprovalRequestContent.CreateResponse`, `AgentWorkflowBuilder.BuildSequential`, `InProcessExecution.RunStreamingAsync`, `TurnToken`, `WorkflowOutputEvent`, `AgentResponseUpdateEvent.Update`, and `AgentResponseUpdate.Text`. `ChatClientAgent` as the single agent type, the `AIAgent` base type, and the `AsAIAgent` name were checked on Learn; package status and minimum dependencies were checked on NuGet on 2026-12-21. Not independently verified (confirm against your package version): `ChatHistoryProvider` and `AIContextProvider` property/override shapes; function-calling middleware delegate shape; `AddEdge<T>(..., condition:)` and `AddSwitch` shapes; `ResumeStreamingAsync` argument order; keyed registration by `AddAIAgent`; `MapOpenAIResponses`/`MapOpenAIConversations` signatures; `AgentCard` properties; `MapAGUIServer` returning a convention builder; `.AsIChatClient()` on the Azure OpenAI chat client; whether `McpClientTool` needs the cast.
 
 ## Related Skills
 

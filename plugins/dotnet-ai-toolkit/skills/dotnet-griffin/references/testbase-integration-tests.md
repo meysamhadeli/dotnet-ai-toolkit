@@ -2,11 +2,13 @@
 | --- | --- |
 | name | testbase-integration-tests |
 | description | Griffin.TestBase integration testing: TestWriteFixture, TestReadFixture, and TestFixture over WebApplicationFactory with container-backed PostgreSQL, MongoDB, RabbitMQ, and EventStoreDB, ITestDataSeeder, RegisterServices, SendAsync, Publish, and the fixed fake JWT claims. Use when writing integration tests for a Griffin service. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10, xUnit |
+| language | C# 14+ |
+| framework | .NET 10+, xUnit |
 | dependencies | Griffin.TestBase, Griffin.Core, Griffin.EFCore, Griffin.Mongo, Griffin.Web, xUnit, Testcontainers |
 | source | Griffin src/TestBase/README.md, TestBase.cs |
+| verified_with | Griffin source (local checkout); xUnit; Testcontainers; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # TestBase Integration Tests
 

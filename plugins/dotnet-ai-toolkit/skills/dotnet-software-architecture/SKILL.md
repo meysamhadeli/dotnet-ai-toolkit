@@ -1,6 +1,6 @@
 ---
 name: dotnet-software-architecture
-description: Architecture styles and messaging patterns for .NET 10 systems, including clean architecture, vertical slices, monoliths, modular monoliths, microservices, CQRS, MediatR, event-driven design, outbox messaging with Wolverine or MassTransit, and event sourcing with EventStoreDB. Use when choosing or changing system structure.
+description: Architecture styles and messaging patterns for modern .NET (10+) systems, including clean architecture, vertical slices, monoliths, modular monoliths, microservices, CQRS, MediatR, event-driven design, outbox messaging with Wolverine or MassTransit, and event sourcing with EventStoreDB. Use when choosing or changing system structure.
 user-invocable: true
 ---
 
@@ -25,6 +25,10 @@ Routes architecture requests to the matching reference file. Load only the file 
 | DDD | [references/ddd.md](references/ddd.md) | Aggregates, value objects, and invariants |
 | Data entities | [references/data-entity.md](references/data-entity.md) | CRUD entities without DDD |
 | Repository | [references/repository.md](references/repository.md) | Persistence abstraction over aggregates and queries |
+
+## Version-Aware Workflow
+
+For version-sensitive work, follow the shared [version-aware workflow](../../version-awareness.md). It covers project version detection, API verification, reference metadata, and the version notes for this skill.
 
 ## Scope
 

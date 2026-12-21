@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | eventstore |
-| description | Event sourcing and event stores for .NET 10: when to use it, decider-style aggregates (Decide/Evolve), stream naming, optimistic concurrency, rehydration, snapshots, projections and catch-up subscriptions with checkpoints, idempotent read models, upcasting, crypto-shredding for GDPR, event metadata, outbox publishing, and testing. Covers KurrentDB (EventStoreDB) client, Marten on PostgreSQL, and a hand-rolled PostgreSQL event table. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Event sourcing and event stores for .NET 10+: when to use it, decider-style aggregates (Decide/Evolve), stream naming, optimistic concurrency, rehydration, snapshots, projections and catch-up subscriptions with checkpoints, idempotent read models, upcasting, crypto-shredding for GDPR, event metadata, outbox publishing, and testing. Covers KurrentDB (EventStoreDB) client, Marten on PostgreSQL, and a hand-rolled PostgreSQL event table. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | KurrentDB.Client, Marten, Npgsql, System.Text.Json, Microsoft.Extensions.Hosting, Testcontainers.PostgreSql, xunit |
 | source | Kurrent documentation (appending, subscriptions, checkpoints); Marten documentation (events, FetchForWriting, projections, versioning, multi-tenancy, optimizing); Microsoft Learn Event Sourcing pattern; Oskar Dudycz (event-driven.io, event versioning); JasperFx blog posts on consistency; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Event Store and Event Sourcing
 
@@ -1185,7 +1187,7 @@ GRANT SELECT, INSERT ON events TO ordering_app;
 
 ## Prerequisites
 
-- .NET 10 SDK, C# 14
+- .NET 10+ SDK, C# 14++
 - `KurrentDB.Client` (current stable) when using KurrentDB; server version recent enough for catch-up subscriptions with `CaughtUp` and checkpoint messages
 - `Marten` 8.x or later (includes `FetchForWriting`, async daemon, JasperFx event types) and PostgreSQL 14+; `Npgsql` 9+ for hand-rolled code (`xid8` and `pg_snapshot_xmin` need PostgreSQL 13+)
 - `Testcontainers.PostgreSql`, `xunit` (v3 style `IAsyncLifetime` with `ValueTask` shown), Docker for tests

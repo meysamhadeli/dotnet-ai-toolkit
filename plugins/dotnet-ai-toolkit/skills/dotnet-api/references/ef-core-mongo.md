@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | ef-core-mongo |
-| description | MongoDB as a read store on .NET 10: the official EF Core provider and its documented limits, when to drop to MongoDB.Driver for projections and indexes, document modeling (embed vs reference), idempotent read models projected from events, transactions and the replica-set requirement, and Testcontainers tests. Use when persisting query-side documents or read models in MongoDB. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | MongoDB as a read store on .NET 10+: the official EF Core provider and its documented limits, when to drop to MongoDB.Driver for projections and indexes, document modeling (embed vs reference), idempotent read models projected from events, transactions and the replica-set requirement, and Testcontainers tests. Use when persisting query-side documents or read models in MongoDB. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | MongoDB.EntityFrameworkCore, MongoDB.Driver, Testcontainers.MongoDb (tests) |
 | source | MongoDB EF Core provider docs (limitations, transactions); MongoDB blog on the GA provider; MongoDB schema design guidance; Testcontainers .NET docs; paraphrased guidance |
+| verified_with | MongoDB.EntityFrameworkCore 10.1.0; MongoDB.Driver 3.14.2; Microsoft.EntityFrameworkCore 10.0.15; .NET SDK 10.0.103 |
+| last_verified | 2026-12-21 |
+| verification_status | partially-verified |
 
 # EF Core and MongoDB
 
@@ -20,6 +22,10 @@ Two access options exist and they are complementary:
 - **MongoDB.Driver** directly: full Query API, projections, index management, aggregation, bulk writes, sessions. Use it where the provider documents a gap.
 
 The provider is official but not feature-equal to relational EF Core. The docs list these as unsupported: migrations, database-first, foreign keys, table splitting, temporal tables, spatial data, time series collections, and Atlas Search. The same page lists `Select()` projections as unsupported. Re-check that limits page against your provider version before designing around either route.
+
+### Version Compatibility
+
+See [version-aware workflow](../../../version-awareness.md) before changing persistence packages. The `DbContext` template here was verified against `MongoDB.EntityFrameworkCore` 10.1.0 (which brought `Microsoft.EntityFrameworkCore` 10.0.15) and `MongoDB.Driver` 3.14.2; NuGet listed `MongoDB.EntityFrameworkCore` 11.0.0 and `MongoDB.Driver` 3.14.2 as latest on 2026-12-21. The provider major tracks the EF Core major; match the provider to the project's EF Core version and confirm provider limitations on the docs page for that version.
 
 ## Quick Reference
 
@@ -86,6 +92,8 @@ Modeling rules of thumb:
 Use the provider for tracked reads and writes when LINQ over whole documents is enough.
 
 ```csharp
+using MongoDB.EntityFrameworkCore.Extensions;
+
 public sealed class OrdersReadDbContext(DbContextOptions<OrdersReadDbContext> options) : DbContext(options)
 {
     public DbSet<OrderReadModel> Orders => Set<OrderReadModel>();
@@ -492,7 +500,7 @@ new MongoDbBuilder("mongo:8.0").WithReplicaSet().Build();
 
 ## Prerequisites
 
-- .NET 10 SDK and a MongoDB 6+ deployment (replica set if you use transactions).
+- .NET 10+ SDK and a MongoDB 6+ deployment (replica set if you use transactions).
 - Packages: `MongoDB.EntityFrameworkCore` (version matching your EF Core major), `MongoDB.Driver`, `Testcontainers.MongoDb`.
 - Docker for container-based tests.
 
@@ -504,6 +512,8 @@ This skill paraphrases these sources and does not copy them.
 - MongoDB .NET/C# team: "MongoDB Provider for EF Core: The Latest Updates", GA and value-converter notes. https://mongodb.com/company/blog/technical/mongodb-provider-ef-core-latest-updates
 - MongoDB documentation team: C# driver docs for indexes, projections, and sessions. https://www.mongodb.com/docs/drivers/csharp/current/
 - Testcontainers for .NET maintainers: MongoDB module and `WithReplicaSet()`. https://dotnet.testcontainers.org/modules/mongodb/
+
+Verified on 2026-12-21 with `MongoDB.EntityFrameworkCore` 10.1.0 and `MongoDB.Driver` 3.14.2: `UseMongoDB`, `ToCollection` (requires `using MongoDB.EntityFrameworkCore.Extensions;`), `HasKey`, `IsConcurrencyToken`, and `OwnsMany`. Runtime behavior of `HasIndex` and provider limitations were not checked against a live MongoDB instance in this pass.
 
 ## Related Skills
 

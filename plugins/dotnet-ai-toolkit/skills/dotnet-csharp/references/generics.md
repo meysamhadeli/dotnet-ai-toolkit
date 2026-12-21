@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | generics |
-| description | Generic type parameters in C# 14 and .NET 10: constraints (notnull, class, struct, unmanaged, new, allows ref struct), static abstract interface members and generic math (INumber of T), and variance (out and in) on interfaces and delegates. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Generic type parameters in C# 14+ and .NET 10+: constraints (notnull, class, struct, unmanaged, new, allows ref struct), static abstract interface members and generic math (INumber of T), and variance (out and in) on interfaces and delegates. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | System.Numerics (shared framework), xunit |
 | source | Microsoft Learn - constraints on type parameters, covariance and contravariance, generic math, what's new in C# 13; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Generics
 
@@ -214,7 +216,7 @@ public static T Sum<T>(ReadOnlySpan<T> v) where T : INumber<T> { var t = T.Zero;
 
 ## Prerequisites
 
-- .NET 10 SDK with C# 14
+- .NET 10+ SDK with C# 14++
 - `allows ref struct` requires C# 13 or later
 
 ## Knowledge Sources

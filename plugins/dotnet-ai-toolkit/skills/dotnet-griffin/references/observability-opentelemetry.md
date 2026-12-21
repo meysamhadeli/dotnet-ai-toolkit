@@ -2,11 +2,13 @@
 | --- | --- |
 | name | observability-opentelemetry |
 | description | Griffin.OpenTelemetryCollector setup: AddCustomObservability and UseCustomObservability, ObservabilityOptions for metrics, tracing, logging, and exporters (Prometheus, OTLP, Aspire, Jaeger, Zipkin, Grafana, console), built-in instrumentation, and the default-true OTLP pitfall. Use when a Griffin service must emit traces, metrics, or logs. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.OpenTelemetryCollector, Griffin.Core, Griffin.Web, OpenTelemetry.* packages |
 | source | Griffin src/OpenTelemetryCollector/README.md, Extensions.cs |
+| verified_with | Griffin source (local checkout); OpenTelemetry.*; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Observability with OpenTelemetry
 

@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | dotnet-docker |
-| description | Use when writing or reviewing Dockerfiles, container publish settings, or Compose services for .NET 10 ASP.NET Core apps. |
-| version | 1.1.0 |
+| description | Use when writing or reviewing Dockerfiles, container publish settings, or Compose services for .NET 10+ ASP.NET Core apps. |
 | language | Dockerfile, YAML, Bash |
-| framework | .NET 10 |
+| framework | .NET 10+ |
 | dependencies | mcr.microsoft.com/dotnet/sdk:10.0, mcr.microsoft.com/dotnet/aspnet:10.0, Docker Compose, BuildKit |
 | source | Microsoft Learn .NET container docs, Docker docs, 2026 .NET container guides; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Docker for .NET 10 Services
 

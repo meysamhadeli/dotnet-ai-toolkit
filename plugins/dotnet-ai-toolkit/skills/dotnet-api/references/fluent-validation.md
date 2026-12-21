@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | fluent-validation |
-| description | Request validation with FluentValidation 12 on .NET 10: validators, rule composition, async and custom rules, DI auto-registration, minimal API endpoint filters, MediatR pipeline integration, ProblemDetails mapping, comparison with .NET 10 built-in AddValidation, localization, and validator tests. Use when validating commands or request DTOs before handling them. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Request validation with FluentValidation 12 on .NET 10+: validators, rule composition, async and custom rules, DI auto-registration, minimal API endpoint filters, MediatR pipeline integration, ProblemDetails mapping, comparison with .NET 10+ built-in AddValidation, localization, and validator tests. Use when validating commands or request DTOs before handling them. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | FluentValidation, FluentValidation.DependencyInjectionExtensions, Microsoft.AspNetCore.Mvc.Testing (tests) |
 | source | FluentValidation official docs; Milan Jovanovic; CodeWithMukesh; Ivan Gechev; Coding Droplets; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14; FluentValidation 12.x (12.2.0 latest stable on NuGet 2026-12-21) |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # FluentValidation
 
@@ -463,7 +465,7 @@ var result = await new CreateOrderValidator(clock, catalog).TestValidateAsync(in
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - `FluentValidation` and `FluentValidation.DependencyInjectionExtensions` (12.x)
 - `MediatR` only if using the pipeline behavior
 - `Microsoft.Extensions.TimeProvider.Testing` and `Microsoft.AspNetCore.Mvc.Testing` for tests

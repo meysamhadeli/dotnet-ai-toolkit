@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | monolith |
-| description | Well-structured monolith for .NET 10: one deployable, one database, layered or vertical-slice organization inside, module boundaries enforced by architecture tests (NetArchTest, ArchUnitNET), schema discipline per module, background jobs, HybridCache, horizontal scaling, performance tuning, migration-safe deployment, and the evolution path to a modular monolith. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Well-structured monolith for .NET 10+: one deployable, one database, layered or vertical-slice organization inside, module boundaries enforced by architecture tests (NetArchTest, ArchUnitNET), schema discipline per module, background jobs, HybridCache, horizontal scaling, performance tuning, migration-safe deployment, and the evolution path to a modular monolith. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.AspNetCore.App, Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.Extensions.Caching.Hybrid, Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore, NetArchTest.Rules, TngTech.ArchUnitNET.xUnit, Microsoft.AspNetCore.Mvc.Testing |
 | source | Microsoft Learn - common web application architectures, HybridCache, EF Core, hosted services, health checks, data protection; Martin Fowler (MonolithFirst); meysamhadeli (booking-monolith, ecommerce-monolith); paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Monolith
 
@@ -927,7 +929,7 @@ Assert.True(result.IsSuccessful);
 
 ## Prerequisites
 
-- .NET 10 SDK, C# 14
+- .NET 10+ SDK, C# 14++
 - `Microsoft.EntityFrameworkCore` and `Npgsql.EntityFrameworkCore.PostgreSQL` (or your provider); `dotnet-ef` tool for bundles
 - `Microsoft.Extensions.Caching.Hybrid` for `HybridCache`; optional Redis L2 package
 - `Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore` for readiness

@@ -2,11 +2,13 @@
 | --- | --- |
 | name | problem-details-errors |
 | description | Griffin.ProblemDetails and Griffin.Core exceptions: which exception maps to which HTTP status, the RFC 7807 response shape, gRPC exception mapping, and known limits such as AppException always returning 400. Use when a handler needs to return an error to a client. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.ProblemDetails, Griffin.Core |
 | source | Griffin src/ProblemDetails/README.md and src/Core/README.md |
+| verified_with | Griffin source (local checkout); .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Problem Details and Errors
 

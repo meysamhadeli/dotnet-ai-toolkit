@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | microservice |
-| description | Microservice architecture for .NET 10: service boundaries from bounded contexts, database per service, synchronous versus asynchronous communication, YARP API gateway and BFF, service discovery, resilience with Microsoft.Extensions.Http.Resilience, sagas, transactional outbox, idempotent consumers, distributed tracing, contract versioning, contract tests, health checks, independent deployment, team topology, the distributed monolith smell, and strangler fig migration. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Microservice architecture for .NET 10+: service boundaries from bounded contexts, database per service, synchronous versus asynchronous communication, YARP API gateway and BFF, service discovery, resilience with Microsoft.Extensions.Http.Resilience, sagas, transactional outbox, idempotent consumers, distributed tracing, contract versioning, contract tests, health checks, independent deployment, team topology, the distributed monolith smell, and strangler fig migration. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.Http.Resilience, Microsoft.Extensions.ServiceDiscovery, Yarp.ReverseProxy, Grpc.AspNetCore, Npgsql.EntityFrameworkCore.PostgreSQL, OpenTelemetry.Extensions.Hosting, AspNetCore.HealthChecks.NpgSql, Aspire.Hosting, PactNet |
 | source | Microsoft Learn - .NET microservices architecture guide, HTTP resilience, YARP, health checks; Martin Fowler and James Lewis on microservices; Chris Richardson (microservices.io patterns); Sam Newman; Team Topologies; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Microservice
 
@@ -1169,7 +1171,7 @@ var item = await catalogClient.GetItemAsync(new GetItemRequest { Id = id },
 
 ## Prerequisites
 
-- .NET 10 SDK, C# 14
+- .NET 10+ SDK, C# 14++
 - `Microsoft.Extensions.Http.Resilience` 10.x for `AddStandardResilienceHandler`, `AddResilienceHandler`, `AddStandardHedgingHandler`
 - `Microsoft.Extensions.ServiceDiscovery` (and its YARP integration package for gateway destinations)
 - `Yarp.ReverseProxy` for the gateway

@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | semantic-kernel |
-| description | Semantic Kernel for .NET 10: Kernel and DI setup, plugins ([KernelFunction], [Description]), prompt templates (SK, Handlebars, Liquid, YAML) and execution settings, FunctionChoiceBehavior and auto function invocation, filters for logging, approval and PII, vector connectors on Microsoft.Extensions.VectorData, Process Framework, Microsoft.Extensions.AI interop, OpenTelemetry GenAI telemetry, testing, and the honest status of SK agents versus Microsoft Agent Framework. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Semantic Kernel for .NET 10+: Kernel and DI setup, plugins ([KernelFunction], [Description]), prompt templates (SK, Handlebars, Liquid, YAML) and execution settings, FunctionChoiceBehavior and auto function invocation, filters for logging, approval and PII, vector connectors on Microsoft.Extensions.VectorData, Process Framework, Microsoft.Extensions.AI interop, OpenTelemetry GenAI telemetry, testing, and the honest status of SK agents versus Microsoft Agent Framework. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.SemanticKernel, Microsoft.SemanticKernel.PromptTemplates.Handlebars, Microsoft.SemanticKernel.Yaml, Microsoft.Extensions.VectorData.Abstractions, CommunityToolkit.VectorData.InMemory, Microsoft.Extensions.AI, OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol |
 | source | Microsoft Learn Semantic Kernel docs; microsoft/semantic-kernel README; Agent Framework and SK team blogs; community migration write-ups; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Semantic Kernel
 
@@ -669,7 +671,7 @@ var chat = new AgentGroupChat(reviewer, writer);
 
 ## Prerequisites
 
-- .NET 10 SDK, C# 14.
+- .NET 10+ SDK, C# 14+.
 - `Microsoft.SemanticKernel` (1.x; check NuGet for the current patch) and a connector for your provider.
 - Templates: `Microsoft.SemanticKernel.PromptTemplates.Handlebars`, `...Liquid`, `Microsoft.SemanticKernel.Yaml`.
 - Vector data: `Microsoft.Extensions.VectorData.Abstractions`, a provider package, `CommunityToolkit.VectorData.InMemory` for tests.

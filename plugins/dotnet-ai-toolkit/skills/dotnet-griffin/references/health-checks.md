@@ -2,11 +2,13 @@
 | --- | --- |
 | name | health-checks |
 | description | Griffin.HealthCheck: AddCustomHealthCheck and UseCustomHealthCheck, the /health, /alive, and /health-ui endpoints, the checks added for PostgreSQL, MongoDB, EventStoreDB, and RabbitMQ, and known limits such as the unescaped RabbitMQ URI and in-memory UI history. Use when a service needs liveness, readiness, or a health dashboard. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.HealthCheck, Griffin.EFCore, Griffin.Mongo, Griffin.EventStoreDB, Griffin.Wolverine, Griffin.Web |
 | source | Griffin src/HealthCheck/README.md, Extensions.cs |
+| verified_with | Griffin source (local checkout); .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Health Checks
 

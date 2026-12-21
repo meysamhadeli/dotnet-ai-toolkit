@@ -1,6 +1,6 @@
 # Contributing
 
-This repository is markdown skills that teach AI coding agents .NET 10 and C# 14 practices. No build step, no dependencies. If you can edit markdown, you can contribute.
+This repository is markdown skills that teach AI coding agents modern .NET (10+) and C# practices. No build step, no dependencies. If you can edit markdown, you can contribute.
 
 ## Quick start
 
@@ -24,9 +24,11 @@ Layout:
 ```text
 plugins/dotnet-ai-toolkit/
   plugin.json                  manifests (version lives here, in .claude-plugin/plugin.json, and in .github/plugin/marketplace.json)
+  version-awareness.md         shared version-aware workflow for all skills
+  release-tracking.json        tracked .NET and package majors for release monitoring
   evals/cases/<case>/          prompt.md plus graders/*.md for claude plugin eval
   skills/<root>/
-    SKILL.md                   router: frontmatter, routing table, scope
+    SKILL.md                   router: frontmatter, routing table, scope, version-aware pointer
     references/<concept>.md    one concept per file
 ```
 
@@ -34,8 +36,10 @@ The reference template, section order, research workflow, and full verification 
 
 ## Rules
 
-- Follow the section order in [AGENTS.md](AGENTS.md). Bump the `version` row on every edit.
+- Follow the section order in [AGENTS.md](AGENTS.md). References carry no `version` row; the plugin version lives in the three manifests and git tags.
 - Keep every rule verifiable. Mark anything you could not check as "unverified".
+- Follow the [version-aware workflow](plugins/dotnet-ai-toolkit/version-awareness.md): keep skill descriptions version-neutral, verify APIs against the project's installed versions, and record `verified_with`, `last_verified`, and `verification_status` on every reference.
+- Use `+` baselines for framework, language, and library versions (`.NET 10+`, `C# 14+`, `EF Core 10+`) and exact versions only in `verified_with` or version-gated facts. A `+` label is the minimum baseline, not a compatibility guarantee for newer majors.
 - Keep examples generic. Cite the source in the `source` row and the Knowledge Sources section.
 - ASCII English only, apart from folder-tree arrows and the Anti-Pattern cross/check markers.
 - One topic per pull request. Do not add changelog or summary files.
@@ -53,9 +57,12 @@ for f in skills.sh.json .claude-plugin/marketplace.json .github/plugin/marketpla
   python -m json.tool "$f" > /dev/null || echo "BAD $f"
 done
 
-# Every reference has a version and source row (no output means OK)
-grep -L '^| version | [0-9]*\.[0-9]*\.[0-9]* |' plugins/dotnet-ai-toolkit/skills/*/references/*.md
+# Every reference has source and verification metadata rows, and no version row (no output means OK)
+grep -l '^| version |' plugins/dotnet-ai-toolkit/skills/*/references/*.md
 grep -L '^| source |' plugins/dotnet-ai-toolkit/skills/*/references/*.md
+grep -L '^| verified_with |' plugins/dotnet-ai-toolkit/skills/*/references/*.md
+grep -L '^| last_verified | [0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\} |' plugins/dotnet-ai-toolkit/skills/*/references/*.md
+grep -L '^| verification_status | \(verified\|partially-verified\|unverified\) |' plugins/dotnet-ai-toolkit/skills/*/references/*.md
 
 # Skill count matches the manifest, and the three manifest versions match
 ls plugins/dotnet-ai-toolkit/skills/*/SKILL.md | wc -l

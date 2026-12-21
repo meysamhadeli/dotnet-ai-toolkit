@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | caching |
-| description | Caching for ASP.NET Core .NET 10: HybridCache with stampede protection and tags, output caching policies and tag eviction, IMemoryCache, response caching headers, distributed L2 with Redis, key design, invalidation, and tests. Use when reducing repeated reads or setting cache headers. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Caching for ASP.NET Core .NET 10+: HybridCache with stampede protection and tags, output caching policies and tag eviction, IMemoryCache, response caching headers, distributed L2 with Redis, key design, invalidation, and tests. Use when reducing repeated reads or setting cache headers. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.Caching.Hybrid, Microsoft.Extensions.Caching.StackExchangeRedis (optional L2), Microsoft.AspNetCore.TestHost (tests) |
 | source | Microsoft Learn ASP.NET Core 10 docs; Mukesh Murugan; NashTech; pacyfist.dev; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Caching
 
@@ -458,7 +460,7 @@ await cache.RemoveByTagAsync(CacheTags.Products, ct);
 
 ## Prerequisites
 
-- .NET 10 SDK, `Microsoft.Extensions.Caching.Hybrid`
+- .NET 10+ SDK, `Microsoft.Extensions.Caching.Hybrid`
 - Redis for shared L2 and shared output cache in multi-replica deployments (optional)
 - Authentication in place before caching user-specific data; see [authentication](authentication.md)
 

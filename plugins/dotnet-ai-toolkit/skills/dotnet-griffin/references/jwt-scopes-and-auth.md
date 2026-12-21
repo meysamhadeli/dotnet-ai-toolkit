@@ -2,11 +2,13 @@
 | --- | --- |
 | name | jwt-scopes-and-auth |
 | description | Griffin.Jwt authentication: AddJwt bearer setup from the Jwt configuration section, API scope and admin role policies applied to endpoints, outbound token forwarding with AuthHeaderHandler, and the limits of startup validation. Use when an API validates bearer tokens or enforces scopes and roles. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
-| dependencies | Griffin.Jwt (Duende.IdentityServer.EntityFramework 7.4.5, Microsoft.AspNetCore.Authentication.JwtBearer 10.0.3), Griffin.Core, Griffin.Web |
+| language | C# 14+ |
+| framework | .NET 10+ |
+| dependencies | Griffin.Jwt (Duende.IdentityServer.EntityFramework 7.4+, Microsoft.AspNetCore.Authentication.JwtBearer 10+), Griffin.Core, Griffin.Web |
 | source | Griffin src/Jwt/README.md, JwtExtensions.cs, AuthHeaderHandler.cs |
+| verified_with | Griffin source (local checkout); Duende.IdentityServer.EntityFramework 7.4.5; Microsoft.AspNetCore.Authentication.JwtBearer 10.0.3; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # JWT Scopes and Auth
 

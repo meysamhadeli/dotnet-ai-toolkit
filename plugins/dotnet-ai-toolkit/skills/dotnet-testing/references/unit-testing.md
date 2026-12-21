@@ -1,18 +1,24 @@
 | Field | Value |
 | --- | --- |
 | name | unit-testing |
-| description | Fast, deterministic unit tests for .NET 10 with xUnit (2.9 and v3), AAA structure, theories, test data builders, fakes over mocks, FakeTimeProvider, and tests for aggregates, handlers, validators, and pipeline behaviors. Covers Microsoft.Testing.Platform, coverage, and Stryker mutation testing. Use when testing logic without infrastructure. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
-| dependencies | xunit (2.9.3) or xunit.v3, NSubstitute, Microsoft.Extensions.TimeProvider.Testing, FluentValidation, Microsoft.Testing.Extensions.CodeCoverage, dotnet-stryker |
-| source | xunit.net docs; Microsoft Learn (MTP, FakeTimeProvider, mutation testing); Stryker Mutator docs; FluentValidation docs (testing); fluentassertions.com license page; NuGet package pages (checked 2026-12-20); Milan Jovanovic; InfoQ on FluentAssertions licensing; paraphrased guidance |
+| description | Fast, deterministic unit tests for .NET 10+ with xUnit (2.9 and v3), AAA structure, theories, test data builders, fakes over mocks, FakeTimeProvider, and tests for aggregates, handlers, validators, and pipeline behaviors. Covers Microsoft.Testing.Platform, coverage, and Stryker mutation testing. Use when testing logic without infrastructure. |
+| language | C# 14+ |
+| framework | .NET 10+ |
+| dependencies | xunit (2.9+) or xunit.v3, NSubstitute, Microsoft.Extensions.TimeProvider.Testing, FluentValidation, Microsoft.Testing.Extensions.CodeCoverage, dotnet-stryker |
+| source | xunit.net docs; Microsoft Learn (MTP, FakeTimeProvider, mutation testing); Stryker Mutator docs; FluentValidation docs (testing); fluentassertions.com license page; NuGet package pages (checked 2026-12-20 and 2026-12-21); Milan Jovanovic; InfoQ on FluentAssertions licensing; paraphrased guidance |
+| verified_with | xunit 2.9.3; xunit.v3 4.0.4; NSubstitute 6.2.0; Microsoft.Extensions.TimeProvider.Testing 11.1.0 (NuGet checked 2026-12-21); .NET SDK 10.0.103 |
+| last_verified | 2026-12-21 |
+| verification_status | partially-verified |
 
 # Unit Testing
 
 ## Overview
 
 A unit test runs one behavior in memory, with every slow or non-deterministic collaborator replaced. It finishes in milliseconds, needs no Docker, and fails for one reason only. In a vertical-slice service the units worth testing are aggregates, handlers, validators, pipeline behaviors, and pure helpers. Persistence, routing, and serialization belong in [integration-testing](integration-testing.md).
+
+### Version Compatibility
+
+See [version-aware workflow](../../../version-awareness.md) before changing test packages. xUnit 2.x and `xunit.v3` differ in lifecycle signatures and package layout; Testcontainers and Verify majors also differ. The NuGet versions in `verified_with` were checked on 2026-12-21; confirm version-specific APIs against the installed package.
 
 Principles that hold the suite together:
 
@@ -522,7 +528,7 @@ var result = await new CreateOrderCommandValidator().TestValidateAsync(invalidCo
 
 ## Prerequisites
 
-- .NET 10 SDK and a test project referencing the production project
+- .NET 10+ SDK and a test project referencing the production project
 - `xunit` 2.9.3 with `xunit.runner.visualstudio`, or `xunit.v3`
 - `Microsoft.Extensions.TimeProvider.Testing` for `FakeTimeProvider`
 - `dotnet-stryker` as a local or global tool for mutation testing

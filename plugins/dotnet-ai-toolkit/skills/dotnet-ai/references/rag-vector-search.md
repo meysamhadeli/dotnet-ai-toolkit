@@ -2,11 +2,13 @@
 | --- | --- |
 | name | rag-vector-search |
 | description | Retrieval-augmented generation in .NET: chunking, embeddings, Microsoft.Extensions.VectorData data models and collections, upsert and search, hybrid retrieval, grounding prompts with citations, and evaluation of retrieval quality. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.VectorData.Abstractions, a vector store provider (for example Azure AI Search, Qdrant, or in-memory for tests), Microsoft.Extensions.AI (embeddings) |
 | source | Microsoft Learn: Vector databases for .NET AI apps; Define your data model; Build a .NET AI vector search app; Agent Framework vector store integrations; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # RAG and Vector Search in .NET
 
@@ -272,7 +274,7 @@ new ChatMessage(ChatRole.User, $"Context:\n{context}\n\nQuestion: {question}")
 
 ## Prerequisites
 
-- .NET 10 SDK and C# 14.
+- .NET 10+ SDK and C# 14+.
 - `Microsoft.Extensions.VectorData.Abstractions` and one provider package.
 - An embedding model deployment and its dimension recorded in configuration.
 - Access control data (tenant, roles) stored with each record.

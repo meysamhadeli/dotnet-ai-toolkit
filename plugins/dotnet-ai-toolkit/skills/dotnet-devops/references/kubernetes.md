@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | dotnet-kubernetes |
-| description | Use when writing or reviewing Kubernetes manifests for .NET 10 services: Deployments, probes, security context, config injection, Services, Ingress, autoscaling, and disruption budgets. |
-| version | 1.1.0 |
+| description | Use when writing or reviewing Kubernetes manifests for .NET 10+ services: Deployments, probes, security context, config injection, Services, Ingress, autoscaling, and disruption budgets. |
 | language | YAML |
-| framework | .NET 10 |
+| framework | .NET 10+ |
 | dependencies | Kubernetes 1.29+, Gateway API implementation, metrics-server (for HPA) |
 | source | Kubernetes docs (Pod Security Admission labels, kubernetes.io), Gateway API docs, ingress-nginx retirement notices (March 2026, secondary reporting), Pulumi and OneEnv production checklists (2026); paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Kubernetes for .NET 10 Services
 

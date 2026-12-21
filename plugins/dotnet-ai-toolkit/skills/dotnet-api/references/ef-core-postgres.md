@@ -1,18 +1,24 @@
 | Field | Value |
 | --- | --- |
 | name | dotnet-ef-core-postgres |
-| description | EF Core 10 with PostgreSQL (Npgsql) as the write-side store: per-service DbContext, IEntityTypeConfiguration mappings, snake_case naming, named soft-delete query filter, xmin optimistic concurrency, JSON complex types, ExecuteUpdate, compiled and split queries, SaveChanges interceptors, NpgsqlDataSource, retries, context pooling, migration bundles, and Testcontainers tests. Use when building or reviewing PostgreSQL persistence in a .NET service. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
-| dependencies | Npgsql.EntityFrameworkCore.PostgreSQL (EF Core 10 release), EFCore.NamingConventions, Microsoft.EntityFrameworkCore.Design, Testcontainers.PostgreSql (tests) |
+| description | EF Core 10+ with PostgreSQL (Npgsql) as the write-side store: per-service DbContext, IEntityTypeConfiguration mappings, snake_case naming, named soft-delete query filter, xmin optimistic concurrency, JSON complex types, ExecuteUpdate, compiled and split queries, SaveChanges interceptors, NpgsqlDataSource, retries, context pooling, migration bundles, and Testcontainers tests. Use when building or reviewing PostgreSQL persistence in a .NET service. |
+| language | C# 14+ |
+| framework | .NET 10+ |
+| dependencies | Npgsql.EntityFrameworkCore.PostgreSQL (EF Core 10+), EFCore.NamingConventions, Microsoft.EntityFrameworkCore.Design, Testcontainers.PostgreSql (tests) |
 | source | Microsoft Learn "What's New in EF Core 10"; Npgsql EF Core provider docs; EFCore.NamingConventions; Milan Jovanovic on xmin and NpgsqlDataSource; paraphrased guidance |
+| verified_with | Microsoft.EntityFrameworkCore 10.0.16; Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4; EFCore.NamingConventions 10.0.1; .NET SDK 10.0.103 |
+| last_verified | 2026-12-21 |
+| verification_status | verified |
 
 # PostgreSQL EF Core Persistence
 
 ## Overview
 
 EF Core with the Npgsql provider is the relational write-side store. Each service owns one `DbContext` and one database, maps entities with `IEntityTypeConfiguration<T>`, and applies its own migrations. Reads that need speed or document shape go to a separate read store (see [ef-core-mongo](ef-core-mongo.md)).
+
+### Version Compatibility
+
+See [version-aware workflow](../../../version-awareness.md) before changing persistence packages. Keep the project's EF Core and Npgsql provider versions aligned (the provider major must match the EF Core major). The templates here were verified against EF Core 10.0.16 with Npgsql 10.0.4 and EFCore.NamingConventions 10.0.1; NuGet listed EF Core 11.0.1 and Npgsql 11.0.0 as latest stable on 2026-12-21. Named query filters and the conditional `ExecuteUpdate` lambda are EF Core 10+ APIs; do not use them in an EF Core 8 or 9 project.
 
 What this skill gives you:
 
@@ -534,7 +540,7 @@ await db.Database.MigrateAsync();
 
 ## Prerequisites
 
-- .NET 10 SDK, PostgreSQL 15+ (17 used in tests), Docker for Testcontainers.
+- .NET 10+ SDK, PostgreSQL 15+ (17 used in tests), Docker for Testcontainers.
 - Packages: `Npgsql.EntityFrameworkCore.PostgreSQL` (EF Core 10 release), `EFCore.NamingConventions`, `Microsoft.EntityFrameworkCore.Design`, `Testcontainers.PostgreSql`, `Microsoft.Extensions.TimeProvider.Testing`.
 - `dotnet-ef` tool installed matching the EF Core major version.
 
@@ -546,6 +552,8 @@ This skill paraphrases these sources and does not copy them.
 - Shay Rojansky and the Npgsql team: Npgsql EF Core provider docs and 10.0 release notes. https://www.npgsql.org/efcore/
 - Milan Jovanovic: "EF Core PostgreSQL concurrency token with xmin" and "NpgsqlDataSource connection pooling in .NET". https://milanjovanovic.tech/blog/ef-core-postgresql-xmin-concurrency
 - Shay Rojansky: EFCore.NamingConventions. https://github.com/efcore/EFCore.NamingConventions
+
+Verified on 2026-12-21 with `Microsoft.EntityFrameworkCore` 10.0.16, `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4, and `EFCore.NamingConventions` 10.0.1: named `HasQueryFilter("SoftDelete", ...)`, `IgnoreQueryFilters(["SoftDelete"])`, `ComplexProperty(...).ToJson()`, `HasColumnName("xmin").HasColumnType("xid").IsRowVersion()`, `ExecuteUpdateAsync` with a lambda body, `EnableRetryOnFailure`, and `UseSnakeCaseNamingConvention`.
 
 ## Related Skills
 

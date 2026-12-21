@@ -1,6 +1,6 @@
 ---
 name: dotnet-griffin
-description: Griffin-based .NET 10 services covering module registration, vertical-slice feature layout, minimal endpoint discovery, MediatR CQRS pipeline behaviors, validation, problem details, domain events and mapping, DDD aggregates, EventStoreDB event sourcing, EF Core write model on PostgreSQL, Wolverine integration events with inbox and outbox, Mongo read model, caching, JWT auth, OpenTelemetry, health checks, event-driven flows, and integration tests with TestBase. Use when building or changing a service that uses the Griffin infrastructure libraries.
+description: Griffin-based modern .NET (10+) services covering module registration, vertical-slice feature layout, minimal endpoint discovery, MediatR CQRS pipeline behaviors, validation, problem details, domain events and mapping, DDD aggregates, EventStoreDB event sourcing, EF Core write model on PostgreSQL, Wolverine integration events with inbox and outbox, Mongo read model, caching, JWT auth, OpenTelemetry, health checks, event-driven flows, and integration tests with TestBase. Use when building or changing a service that uses the Griffin infrastructure libraries.
 user-invocable: true
 ---
 
@@ -37,6 +37,10 @@ Routes Griffin infrastructure requests to the matching reference file. Load only
 - [meysamhadeli/booking-modular-monolith](https://github.com/meysamhadeli/booking-modular-monolith): modular monolith reference app built on Griffin.
 - [meysamhadeli/booking-monolith](https://github.com/meysamhadeli/booking-monolith): single-deployable reference app built on Griffin with an in-memory Wolverine broker.
 - [meysamhadeli/griffin](https://github.com/meysamhadeli/griffin): the Griffin NuGet module set (Core, Web, EFCore, Mongo, EventStoreDB, Wolverine, and others).
+
+## Version-Aware Workflow
+
+For version-sensitive work, follow the shared [version-aware workflow](../../version-awareness.md). It covers project version detection, API verification, reference metadata, and the version notes for this skill.
 
 ## Scope
 

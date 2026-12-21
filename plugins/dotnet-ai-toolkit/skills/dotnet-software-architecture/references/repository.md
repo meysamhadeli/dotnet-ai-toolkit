@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | repository |
-| description | Data access design for EF Core on .NET 10: when a repository is worth it versus using DbContext directly, aggregate-scoped repositories, why generic repositories fail, the specification pattern, unit of work, read-side queries that bypass repositories, keyset pagination, and testing against a real database. Use when abstracting persistence for a domain aggregate or deciding whether to. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Data access design for EF Core on .NET 10+: when a repository is worth it versus using DbContext directly, aggregate-scoped repositories, why generic repositories fail, the specification pattern, unit of work, read-side queries that bypass repositories, keyset pagination, and testing against a real database. Use when abstracting persistence for a domain aggregate or deciding whether to. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.EntityFrameworkCore, Ardalis.Specification (optional), Testcontainers.PostgreSql (tests) |
 | source | Microsoft Learn persistence layer and pagination docs; meysamhadeli (booking-microservices); CodeWithMukesh; Anton Martyniuk; Ardalis; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Repository
 
@@ -437,7 +439,7 @@ void Add(Order order);
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - EF Core 10 with the Npgsql provider. See [ef-core-postgres](../../dotnet-api/references/ef-core-postgres.md)
 - `Testcontainers.PostgreSql`, xUnit, and Docker for integration tests
 

@@ -2,11 +2,13 @@
 | --- | --- |
 | name | eventstoredb-aggregates |
 | description | Event-sourced aggregates on Griffin.EventStoreDB: AddEventStore, AggregateEventSourcing with AddDomainEvent and When, the IEventStoreDBRepository Find, Add, Update, and Delete methods, optimistic concurrency by stream revision, IProjectionProcessor projections, and the all-stream subscription with its checkpoint. Use when an aggregate is stored as an event stream. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.EventStoreDB, Griffin.Core, Griffin.Web |
 | source | Griffin src/EventStoreDB/README.md, Extensions.cs, Config.cs, Events/AggregateEventSourcing.cs, Events/AggregateStreamExtensions.cs, Events/StreamNameMapper.cs, Repository/EventStoreDBRepository.cs, Repository/RepositoryExtensions.cs, Projections/ProjectionPublisher.cs, Serialization/EventStoreDBSerializer.cs, Subscriptions/EventStoreDBSubscriptionToAll.cs, Subscriptions/EventStoreDBSubscriptionCheckpointRepository.cs, Web/ConfigurationExtensions.cs |
+| verified_with | Griffin source (local checkout); .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # EventStoreDB Aggregates
 

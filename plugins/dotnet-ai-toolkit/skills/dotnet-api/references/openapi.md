@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | openapi |
-| description | OpenAPI 3.1 document generation for ASP.NET Core .NET 10 with Microsoft.AspNetCore.OpenApi: endpoint metadata, XML comments, document, operation and schema transformers, JWT security schemes, multiple documents, build-time generation, and Scalar UI. Use when documenting or publishing an API contract. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | OpenAPI 3.1 document generation for ASP.NET Core .NET 10+ with Microsoft.AspNetCore.OpenApi: endpoint metadata, XML comments, document, operation and schema transformers, JWT security schemes, multiple documents, build-time generation, and Scalar UI. Use when documenting or publishing an API contract. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.AspNetCore.OpenApi, Scalar.AspNetCore, Microsoft.Extensions.ApiDescription.Server (optional) |
 | source | Microsoft Learn ASP.NET Core 10 OpenAPI docs; Scalar documentation; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # OpenAPI
 
@@ -367,7 +369,7 @@ document.Security = [new OpenApiSecurityRequirement { [new OpenApiSecurityScheme
 
 ## Prerequisites
 
-- .NET 10 SDK, `Microsoft.AspNetCore.OpenApi`
+- .NET 10+ SDK, `Microsoft.AspNetCore.OpenApi`
 - `Scalar.AspNetCore` for the UI
 - Typed endpoints per [minimal-api-endpoint](minimal-api-endpoint.md) so metadata is inferred
 

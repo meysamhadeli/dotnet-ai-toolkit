@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | rate-limiting |
-| description | Built-in rate limiting for ASP.NET Core .NET 10: fixed window, sliding window, token bucket, and concurrency limiters, partition keys, global and per-endpoint policies, 429 with Retry-After and problem details, proxy IP handling, distributed caveats, and tests. Use when protecting endpoints from abuse or overload. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Built-in rate limiting for ASP.NET Core .NET 10+: fixed window, sliding window, token bucket, and concurrency limiters, partition keys, global and per-endpoint policies, 429 with Retry-After and problem details, proxy IP handling, distributed caveats, and tests. Use when protecting endpoints from abuse or overload. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.AspNetCore.RateLimiting (shared framework), Microsoft.AspNetCore.TestHost (tests) |
 | source | Microsoft Learn ASP.NET Core 10 docs; Mukesh Murugan; Code Maze; Benjamin Abt; Coding Droplets; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Rate Limiting
 
@@ -475,7 +477,7 @@ app.MapHealthChecks("/health").DisableRateLimiting();
 
 ## Prerequisites
 
-- .NET 10 SDK, no extra package for the middleware
+- .NET 10+ SDK, no extra package for the middleware
 - Authentication configured if partitioning by user; see [authentication](authentication.md)
 - Forwarded header configuration when running behind a proxy or ingress
 

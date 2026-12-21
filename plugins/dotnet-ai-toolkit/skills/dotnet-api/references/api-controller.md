@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | api-controller |
-| description | ASP.NET Core MVC API controllers for .NET 10: [ApiController] behaviors, ActionResult<T>, ProducesResponseType metadata, ApiBehaviorOptions, action filters, thin controllers that dispatch to handlers, and WebApplicationFactory tests. Use when exposing HTTP endpoints with controllers instead of minimal APIs. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | ASP.NET Core MVC API controllers for .NET 10+: [ApiController] behaviors, ActionResult<T>, ProducesResponseType metadata, ApiBehaviorOptions, action filters, thin controllers that dispatch to handlers, and WebApplicationFactory tests. Use when exposing HTTP endpoints with controllers instead of minimal APIs. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.AspNetCore.Mvc (shared framework), Microsoft.AspNetCore.Mvc.Testing (tests) |
 | source | Microsoft Learn ASP.NET Core 10 web API docs; Code Maze; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # API Controller
 
@@ -26,7 +28,7 @@ Both styles can live in one app. Do not mix them inside the same feature.
 | Marker | `[ApiController]` on each controller or a shared base | Enables automatic 400s, binding inference, problem details |
 | Route | `[Route("api/v{version:apiVersion}/[controller]")]` | Attribute routing is mandatory with `[ApiController]` |
 | Return type | `ActionResult<T>` | Lets the action return `T` or any status result |
-| Response metadata | `[ProducesResponseType<T>(201)]` | Generic attribute is available in .NET 10 |
+| Response metadata | `[ProducesResponseType<T>(201)]` | Generic attribute is available in .NET 10+ |
 | Error shape | `ProblemDetails` | Automatic for 4xx via `ClientErrorMapping`, see [problem-details](problem-details.md) |
 | Cross-cutting | Action or result filters | Prefer a global exception handler over exception filters |
 | Streaming | `IAsyncEnumerable<T>` | Buffered by default, so only use for large sets |
@@ -376,7 +378,7 @@ public async Task<ActionResult<PagedResponse<OrderResponse>>> List() => await Ge
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - A handler layer (MediatR or services) behind the controller
 - Optional: `Asp.Versioning.Mvc` for versioned routes, see [versioning](versioning.md)
 

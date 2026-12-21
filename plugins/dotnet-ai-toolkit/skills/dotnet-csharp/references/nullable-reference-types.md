@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | nullable-reference-types |
-| description | Nullable reference types in C# 14 and .NET 10: enabling the feature and warnings as errors, annotations, flow analysis, nullability attributes (NotNull, MaybeNull, NotNullWhen, MemberNotNull, DisallowNull, AllowNull), required members and init, null-conditional operators including null-conditional assignment, ArgumentNullException.ThrowIfNull, avoiding the ! operator, generic constraints, EF Core and System.Text.Json interplay, API boundary validation, and incremental migration. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Nullable reference types in C# 14+ and .NET 10+: enabling the feature and warnings as errors, annotations, flow analysis, nullability attributes (NotNull, MaybeNull, NotNullWhen, MemberNotNull, DisallowNull, AllowNull), required members and init, null-conditional operators including null-conditional assignment, ArgumentNullException.ThrowIfNull, avoiding the ! operator, generic constraints, EF Core and System.Text.Json interplay, API boundary validation, and incremental migration. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.EntityFrameworkCore, System.Text.Json (shared framework), xunit |
 | source | Microsoft Learn - nullable reference types, nullable attributes, required members, what's new in C# 14, System.Text.Json nullable annotation support, EF Core nullable reference types; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Nullable Reference Types
 

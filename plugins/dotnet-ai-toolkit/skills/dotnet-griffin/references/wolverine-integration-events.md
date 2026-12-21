@@ -2,11 +2,13 @@
 | --- | --- |
 | name | wolverine-integration-events |
 | description | Griffin.Wolverine messaging: AddCustomWolverine, RabbitMQ and InMemory transports, PostgreSQL inbox and outbox, retry and error policy, IMessageBus publishing from handlers, and EventDispatcher routing of domain events to internal commands or integration events. Use when a service publishes or consumes integration events reliably. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.Wolverine, Griffin.Core, Griffin.Web, WolverineFx |
 | source | Griffin src/Wolverine/README.md, Extensions.cs, EventDispatcher.cs |
+| verified_with | Griffin source (local checkout); WolverineFx; .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Wolverine Integration Events
 

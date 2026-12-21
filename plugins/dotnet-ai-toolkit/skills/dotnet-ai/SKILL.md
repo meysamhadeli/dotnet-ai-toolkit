@@ -1,6 +1,6 @@
 ---
 name: dotnet-ai
-description: Router for building AI features in .NET 10 and C# 14. Covers Microsoft.Extensions.AI (IChatClient, embeddings, middleware, tool calling), Microsoft Agent Framework, Semantic Kernel, Model Context Protocol (MCP), RAG with vector stores, and evaluation and safety. Use when adding a chat, agent, tool, retrieval, or LLM quality or security concern to a .NET service.
+description: Router for building AI features in modern .NET (10+) and C# 14+. Covers Microsoft.Extensions.AI (IChatClient, embeddings, middleware, tool calling), Microsoft Agent Framework, Semantic Kernel, Model Context Protocol (MCP), RAG with vector stores, and evaluation and safety. Use when adding a chat, agent, tool, retrieval, or LLM quality or security concern to a .NET service.
 user-invocable: true
 ---
 
@@ -28,6 +28,10 @@ Router for AI topics in .NET. Each row points to a reference with decision guide
 5. Answers grounded in your own documents: add `rag-vector-search`.
 6. Any feature that reaches production: apply `ai-evaluation-safety`.
 
+## Version-Aware Workflow
+
+For version-sensitive work, follow the shared [version-aware workflow](../../version-awareness.md). It covers project version detection, API verification, reference metadata, and the version notes for this skill.
+
 ## Related Skills
 
 - [dotnet-api](../dotnet-api/SKILL.md): HTTP endpoints, logging, OpenTelemetry, and authorization used by AI services.
@@ -37,6 +41,6 @@ Router for AI topics in .NET. Each row points to a reference with decision guide
 
 ## Scope
 
-In scope: .NET AI libraries and patterns on .NET 10 and C# 14, including provider-neutral abstractions, agents, protocol tools, retrieval, and evaluation.
+In scope: .NET AI libraries and patterns on modern .NET (10+) and C# 14+, including provider-neutral abstractions, agents, protocol tools, retrieval, and evaluation.
 
 Out of scope: model training, fine-tuning, prompt research for specific models, and non-.NET AI stacks.

@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | modern-csharp-features |
-| description | Modern C# language features through C# 13 and C# 14 on .NET 10: params collections, lock object, collection expressions, primary constructors, field keyword, null-conditional assignment, extension members, partial properties, implicit span conversions, and first-class span usage, with guidance on when each helps. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Modern C# language features through C# 13 and C# 14+ on .NET 10+: params collections, lock object, collection expressions, primary constructors, field keyword, null-conditional assignment, extension members, partial properties, implicit span conversions, and first-class span usage, with guidance on when each helps. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | xunit |
 | source | Microsoft Learn - What's new in C# 13, What's new in C# 14; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Modern C# Features
 
@@ -180,7 +182,7 @@ public string Name { get => field; set => field = value; } = "";
 
 ## Prerequisites
 
-- .NET 10 SDK with C# 14 (`<LangVersion>` defaults to 14 for .NET 10 projects)
+- .NET 10+ SDK with C# 14++ (`<LangVersion>` defaults to 14 for .NET 10+ projects)
 - Extension members and `field` require C# 14
 
 ## Knowledge Sources

@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | end-to-end-testing |
-| description | End-to-end tests for .NET 10 distributed apps: Aspire.Hosting.Testing with DistributedApplicationTestingBuilder, API journey tests across services, Playwright for .NET UI tests, Testcontainers fallbacks, API-driven data seeding, eventual-consistency waits, flaky-test avoidance, parallelism, and CI. Use when verifying a critical user journey across service boundaries. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
-| dependencies | Aspire.Hosting.Testing, xunit 2.9.3 (or xunit.v3), Microsoft.Playwright, Testcontainers, Respawn |
-| source | Microsoft Learn Aspire testing docs; Playwright .NET docs; Anton Dev Tips; Milan Jovanovic; Jeremy Miller (Wolverine); paraphrased guidance |
+| description | End-to-end tests for .NET 10+ distributed apps: Aspire.Hosting.Testing with DistributedApplicationTestingBuilder, API journey tests across services, Playwright for .NET UI tests, Testcontainers fallbacks, API-driven data seeding, eventual-consistency waits, flaky-test avoidance, parallelism, and CI. Use when verifying a critical user journey across service boundaries. |
+| language | C# 14+ |
+| framework | .NET 10+ |
+| dependencies | Aspire.Hosting.Testing, xunit 2.9+ (or xunit.v3), Microsoft.Playwright, Testcontainers, Respawn |
+| source | Microsoft Learn Aspire testing docs; Playwright .NET docs; Anton Dev Tips; Milan Jovanovic; Jeremy Miller (Wolverine); NuGet package pages (checked 2026-12-21); paraphrased guidance |
+| verified_with | Aspire.Hosting.Testing 13.0.0 (compile validated); xunit 2.9.3; xunit.v3 4.0.4; Testcontainers 4.17.0; Respawn 7.0.0; .NET SDK 10.0.103 |
+| last_verified | 2026-12-21 |
+| verification_status | partially-verified |
 
 # End-to-End Testing
 
@@ -15,6 +17,8 @@
 End-to-end (E2E) tests start the real services and their real dependencies, then drive a user journey through the public surface: HTTP through the gateway, a message on a broker, or a browser. They are the slowest and most fragile tests, so keep few. Cover critical paths such as "register passenger, search flight, book seat, receive confirmation", and push detail down to [unit-testing](unit-testing.md) and [integration-testing](integration-testing.md).
 
 For a .NET 10 system built on Aspire, the best harness is the AppHost itself: `DistributedApplicationTestingBuilder` launches the same resource graph (databases, broker, services) that developers run, so the test exercises service discovery, `WaitFor` ordering, and configuration exactly as deployed. Use Testcontainers plus `WebApplicationFactory` only when there is no AppHost or when a single service is enough.
+
+Version check: follow [version-aware workflow](../../../version-awareness.md) and keep `Aspire.Hosting.Testing` on the project's Aspire major. `CreateAsync`, `BuildAsync`, `StartAsync`, `ResourceNotifications.WaitForResourceHealthyAsync`, and `CreateHttpClient` verified against `Aspire.Hosting.Testing` 13.0.0; newer Aspire majors can change the testing builder. xUnit 2.x and `xunit.v3` lifecycle signatures differ.
 
 Three kinds of E2E tests are covered here:
 
@@ -509,7 +513,7 @@ await Assertions.Expect(page.GetByTestId("confirmation-number")).ToBeVisibleAsyn
 
 ## Prerequisites
 
-- .NET 10 SDK, Docker or a compatible container runtime, and an Aspire AppHost for the system
+- .NET 10+ SDK, Docker or a compatible container runtime, and an Aspire AppHost for the system
 - `Aspire.Hosting.Testing` matching the AppHost's Aspire version
 - Playwright browsers installed on the machine or CI runner
 - A seeded test client and user in the identity provider for the Testing environment

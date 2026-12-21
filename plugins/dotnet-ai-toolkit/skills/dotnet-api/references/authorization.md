@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | authorization |
-| description | Policy-based authorization for ASP.NET Core .NET 10: named policies, fallback and default policy, scope and role claims, custom requirements and handlers, resource-based ownership checks, permission policies, custom 401 and 403 responses, and tests with a fake authentication handler. Use when restricting endpoints by role, scope, claim, or resource ownership. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Policy-based authorization for ASP.NET Core .NET 10+: named policies, fallback and default policy, scope and role claims, custom requirements and handlers, resource-based ownership checks, permission policies, custom 401 and 403 responses, and tests with a fake authentication handler. Use when restricting endpoints by role, scope, claim, or resource ownership. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.AspNetCore.Authorization, Microsoft.AspNetCore.TestHost (tests) |
 | source | Microsoft Learn ASP.NET Core 10 docs; Mukesh Murugan; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Authorization
 
@@ -489,7 +491,7 @@ if (order.IsShipped) return TypedResults.Conflict();
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - Working authentication that yields `sub`, `scope`, and `role` claims, see [authentication](authentication.md)
 - An error format for 401 and 403, see [problem-details](problem-details.md)
 

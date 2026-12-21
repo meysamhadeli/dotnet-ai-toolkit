@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | coding-smells |
-| description | Code smells in C# 14 and .NET 10 codebases: long method, god class, primitive obsession, feature envy, long parameter list, data clumps, shotgun surgery, speculative generality, and magic values, with detection signals, refactoring fixes, and guidance on when a smell is acceptable. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Code smells in C# 14+ and .NET 10+ codebases: long method, god class, primitive obsession, feature envy, long parameter list, data clumps, shotgun surgery, speculative generality, and magic values, with detection signals, refactoring fixes, and guidance on when a smell is acceptable. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Roslyn analyzers (optional), xunit |
 | source | Martin Fowler and Kent Beck, Refactoring catalog (paraphrased); Microsoft Learn code quality guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Coding Smells
 

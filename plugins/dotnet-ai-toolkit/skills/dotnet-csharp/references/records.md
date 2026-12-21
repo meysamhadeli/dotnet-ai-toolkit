@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | records |
-| description | Records in C# 14 and .NET 10: choosing class, record, record struct, readonly record struct, or struct; positional and nominal records; value equality and with-expressions; record inheritance; shallow immutability and collection equality; DTOs, entities, and value objects with enforced invariants. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Records in C# 14+ and .NET 10+: choosing class, record, record struct, readonly record struct, or struct; positional and nominal records; value equality and with-expressions; record inheritance; shallow immutability and collection equality; DTOs, entities, and value objects with enforced invariants. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | System.Diagnostics.CodeAnalysis (shared framework), xunit |
 | source | Microsoft Learn - records, record structs, struct design; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Records
 
@@ -249,7 +251,7 @@ public sealed record OrderDto { public required string Number { get; init; } }
 
 ## Prerequisites
 
-- .NET 10 SDK with C# 14
+- .NET 10+ SDK with C# 14++
 
 ## Knowledge Sources
 

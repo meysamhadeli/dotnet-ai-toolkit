@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "dotnet-ai-toolkit",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Agent skills for building .NET 10 / C# 14 services: APIs, architecture, testing, and DevOps (Aspire, Docker, Helm, Kubernetes, YARP, CI/CD)",
   "author": {
     "name": "meysamhadeli",

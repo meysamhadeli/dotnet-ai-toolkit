@@ -40,7 +40,7 @@ jobs:
             python -m json.tool "$file" > /dev/null
           done
 
-      - name: Check skill frontmatter and reference versions
+      - name: Check skill frontmatter and reference metadata
         shell: python
         run: |
           import pathlib, re, sys
@@ -56,10 +56,16 @@ jobs:
 
           for ref in sorted(root.glob("*/references/*.md")):
               text = ref.read_text(encoding="utf-8")
-              if not re.search(r"^\| version \| \d+\.\d+\.\d+ \|", text, re.M):
-                  errors.append(f"{ref}: missing semantic version row")
+              if re.search(r"^\| version \|", text, re.M):
+                  errors.append(f"{ref}: remove per-reference version row; version lives in the plugin manifests")
               if not re.search(r"^\| source \|", text, re.M):
                   errors.append(f"{ref}: missing source row")
+              if not re.search(r"^\| verified_with \|\s*\S", text, re.M):
+                  errors.append(f"{ref}: missing verified_with row")
+              if not re.search(r"^\| last_verified \| \d{4}-\d{2}-\d{2} \|", text, re.M):
+                  errors.append(f"{ref}: missing or invalid last_verified row")
+              if not re.search(r"^\| verification_status \| (verified|partially-verified|unverified) \|", text, re.M):
+                  errors.append(f"{ref}: missing or invalid verification_status row")
 
           for error in errors:
               print(f"::error::{error}")
@@ -74,12 +80,15 @@ jobs:
 
           link = re.compile(r'\]\(([^)\s]+\.md)(#[^)]*)?\)')
           broken = []
+          visited = 0
 
-          for directory, _, files in os.walk("plugins/dotnet-ai-toolkit/skills"):
+          for directory, dirs, files in os.walk("plugins/dotnet-ai-toolkit"):
+              dirs[:] = [d for d in dirs if d not in {"results", "bin", "obj", "node_modules"}]
               for name in files:
                   if not name.endswith(".md"):
                       continue
                   path = os.path.join(directory, name)
+                  visited += 1
                   with open(path, encoding="utf-8") as handle:
                       for match in link.finditer(handle.read()):
                           target = match.group(1)
@@ -92,7 +101,7 @@ jobs:
               print(f"::error file={path}::Broken link to {target}")
           if broken:
               sys.exit(1)
-          print("No broken links.")
+          print(f"No broken links in {visited} markdown files.")
 
   provider-manifests:
     name: Provider manifests and Claude CLI

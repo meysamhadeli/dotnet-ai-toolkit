@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | wolverine-outbox-messaging |
-| description | Transactional outbox and inbox with WolverineFx on .NET 10: EF Core and PostgreSQL message storage, AutoApplyTransactions, IDbContextOutbox, static message handlers, cascading messages and OutgoingMessages, durable local queues, RabbitMQ transport, idempotent consumers, retry and dead-letter policies, scheduled messages, saga-lite workflows, multi-node durability agents, tracked-session testing, and comparison with MediatR. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Transactional outbox and inbox with WolverineFx on .NET 10+: EF Core and PostgreSQL message storage, AutoApplyTransactions, IDbContextOutbox, static message handlers, cascading messages and OutgoingMessages, durable local queues, RabbitMQ transport, idempotent consumers, retry and dead-letter policies, scheduled messages, saga-lite workflows, multi-node durability agents, tracked-session testing, and comparison with MediatR. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | WolverineFx, WolverineFx.EntityFrameworkCore, WolverineFx.Postgresql, WolverineFx.RabbitMQ, Npgsql.EntityFrameworkCore.PostgreSQL, WolverineFx.RuntimeCompilation (6.0 and later) |
 | source | Wolverine documentation (durability, EF Core integration, error handling, idempotency, testing, sagas, RabbitMQ transport, migration guide); Jeremy Miller's Critter Stack writing; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Wolverine Outbox Messaging
 
@@ -925,7 +927,7 @@ public sealed record PlaceOrder(Guid CustomerId, decimal QuotedPrice);
 
 ## Prerequisites
 
-- .NET 10 SDK, C# 14
+- .NET 10+ SDK, C# 14++
 - `WolverineFx`, `WolverineFx.EntityFrameworkCore`, `WolverineFx.Postgresql`, `WolverineFx.RabbitMQ` (all at the same Wolverine version; verify the current stable version on NuGet)
 - `WolverineFx.RuntimeCompilation` when on 6.0 or later and using dynamic code generation
 - `Npgsql.EntityFrameworkCore.PostgreSQL` matching the EF Core 10 line

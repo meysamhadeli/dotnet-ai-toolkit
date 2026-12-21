@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | cqrs |
-| description | Command Query Responsibility Segregation for .NET 10: command and query handlers, MediatR or plain-handler dispatch, pipeline behaviors (validation, logging, transaction, idempotency), the Result pattern with ProblemDetails mapping, EF Core and Dapper read sides, separate read models and projections, eventual consistency, pagination, query caching with HybridCache, when NOT to use CQRS, and testing. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Command Query Responsibility Segregation for .NET 10+: command and query handlers, MediatR or plain-handler dispatch, pipeline behaviors (validation, logging, transaction, idempotency), the Result pattern with ProblemDetails mapping, EF Core and Dapper read sides, separate read models and projections, eventual consistency, pagination, query caching with HybridCache, when NOT to use CQRS, and testing. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | MediatR (12.5.x Apache 2.0 or 13+ dual license) or plain handlers, FluentValidation, Microsoft.EntityFrameworkCore, Npgsql, Dapper, Microsoft.Extensions.Caching.Hybrid, Microsoft.Extensions.Diagnostics.Testing, Testcontainers.PostgreSql |
 | source | Microsoft Learn CQRS pattern, ASP.NET Core 10 exception handler diagnostics; Martin Fowler; Greg Young; meysamhadeli (booking-microservices, CQRS); Jimmy Bogard; Milan Jovanovic (MediatR pipeline behaviors, request logging with Result); Derek Comartin; Oskar Dudycz (Architecture Weekly); paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # CQRS
 
@@ -1198,7 +1200,7 @@ await cache.GetOrCreateAsync($"orders:user:{userId}", _ => LoadOrdersAsync(userI
 
 ## Prerequisites
 
-- .NET 10 SDK, C# 14 (static abstract interface members, primary constructors, collection expressions, `Guid.CreateVersion7`)
+- .NET 10+ SDK, C# 14++ (static abstract interface members, primary constructors, collection expressions, `Guid.CreateVersion7`)
 - `MediatR` 12.5.x (Apache 2.0) or 13+ with a license decision, or no mediator at all
 - `FluentValidation` 12.x and `FluentValidation.DependencyInjectionExtensions`
 - `Microsoft.EntityFrameworkCore` 10.x and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.x

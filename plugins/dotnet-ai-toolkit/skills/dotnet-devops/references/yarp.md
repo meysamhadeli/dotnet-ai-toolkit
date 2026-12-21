@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | yarp |
-| description | YARP (Yet Another Reverse Proxy) on .NET 10 as an API gateway: routes and clusters, LoadFromConfig, load-balancing policies (RoundRobin, LeastRequests, PowerOfTwoChoices, Random, FirstAlphabetical), active and passive health checks, transforms, and extension points for custom probes and balancers. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | YARP (Yet Another Reverse Proxy) on .NET 10+ as an API gateway: routes and clusters, LoadFromConfig, load-balancing policies (RoundRobin, LeastRequests, PowerOfTwoChoices, Random, FirstAlphabetical), active and passive health checks, transforms, and extension points for custom probes and balancers. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Yarp.ReverseProxy, Microsoft.AspNetCore.App |
 | source | Microsoft Learn and YARP documentation (microsoft.github.io/reverse-proxy); paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # YARP
 
@@ -250,7 +252,7 @@ app.MapReverseProxy(proxy =>
 
 ## Prerequisites
 
-- .NET 10 SDK; package `Yarp.ReverseProxy`
+- .NET 10+ SDK; package `Yarp.ReverseProxy`
 - Backend services reachable from the gateway with a health endpoint if active checks are used
 
 ## Knowledge Sources

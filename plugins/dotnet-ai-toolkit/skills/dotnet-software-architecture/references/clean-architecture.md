@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | clean-architecture |
-| description | Clean Architecture for .NET 10 and C# 14: Domain, Application, Infrastructure and Presentation projects with inward-only dependencies, ports and adapters, per-layer DI, Result pattern, EF Core isolation, MediatR pipeline behaviors (logging, validation) for cross-cutting concerns, NetArchTest architecture tests, per-layer testing, and a comparison with vertical slices. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Clean Architecture for .NET 10+ and C# 14+: Domain, Application, Infrastructure and Presentation projects with inward-only dependencies, ports and adapters, per-layer DI, Result pattern, EF Core isolation, MediatR pipeline behaviors (logging, validation) for cross-cutting concerns, NetArchTest architecture tests, per-layer testing, and a comparison with vertical slices. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, MediatR, FluentValidation, Microsoft.Extensions.Http.Resilience, NetArchTest.Rules, Microsoft.Extensions.Diagnostics.Testing, xunit |
 | source | Robert C. Martin (The Clean Architecture); Microsoft Learn - Common web application architectures, Architectural principles; Jason Taylor and Steve Smith (Ardalis) templates; Milan Jovanovic (MediatR pipeline behaviors); meysamhadeli (booking-monolith, booking-modular-monolith); paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Clean Architecture
 
@@ -811,7 +813,7 @@ internal sealed class PayOrderHandler(IPaymentGateway gateway) { }
 
 ## Prerequisites
 
-- .NET 10 SDK and C# 14 (`net10.0`)
+- .NET 10+ SDK and C# 14++ (`net10.0`)
 - `Microsoft.EntityFrameworkCore`, `Npgsql.EntityFrameworkCore.PostgreSQL` 10.x (Infrastructure)
 - `MediatR` 12.5.x or 13+ with a license decision (Application), `FluentValidation.DependencyInjectionExtensions`
 - `Microsoft.Extensions.Http.Resilience` (Infrastructure)

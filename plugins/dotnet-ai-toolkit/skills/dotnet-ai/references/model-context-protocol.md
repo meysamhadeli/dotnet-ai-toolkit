@@ -2,11 +2,13 @@
 | --- | --- |
 | name | model-context-protocol |
 | description | Model Context Protocol (MCP) in .NET: build MCP servers with the official C# SDK (tools, prompts, resources, stdio and HTTP transports), consume MCP servers from a client, and govern tool exposure for security. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | ModelContextProtocol (client and server), ModelContextProtocol.AspNetCore (HTTP server), Microsoft.Extensions.AI |
 | source | Microsoft Learn: Get started with .NET AI and MCP; Integrate an App Service app as an MCP server; MCP C# SDK repository; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14; ModelContextProtocol SDK (check project version) |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Model Context Protocol (MCP) in .NET
 
@@ -241,7 +243,7 @@ await using var mcp = await McpClient.CreateAsync(transport);
 
 ## Prerequisites
 
-- .NET 10 SDK.
+- .NET 10+ SDK.
 - Packages: `ModelContextProtocol` (client and stdio server), `ModelContextProtocol.AspNetCore` (HTTP server). Use one release for both packages. Context7 lists SDK releases through v2.4.0; the pinned version and its preview status are unverified, so check NuGet.
 - For deployed servers: ASP.NET Core authentication (see [authentication](../../dotnet-api/references/authentication.md)) and authorization (see [authorization](../../dotnet-api/references/authorization.md)).
 

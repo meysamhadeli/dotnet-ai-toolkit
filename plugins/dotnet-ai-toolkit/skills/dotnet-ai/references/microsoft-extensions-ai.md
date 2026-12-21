@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | microsoft-extensions-ai |
-| description | Microsoft.Extensions.AI for .NET 10: provider-neutral IChatClient and IEmbeddingGenerator, ChatClientBuilder middleware (function invocation, OpenTelemetry, logging, distributed cache), DI registration, tool calling with AIFunctionFactory, streaming, and testing with fake clients. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Microsoft.Extensions.AI for .NET 10+: provider-neutral IChatClient and IEmbeddingGenerator, ChatClientBuilder middleware (function invocation, OpenTelemetry, logging, distributed cache), DI registration, tool calling with AIFunctionFactory, streaming, and testing with fake clients. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.AI, Microsoft.Extensions.AI.Abstractions, Microsoft.Extensions.AI.OpenAI or a provider adapter, Microsoft.Extensions.Http.Resilience (optional), OpenTelemetry.Extensions.Hosting |
-| source | Microsoft Learn: Microsoft.Extensions.AI libraries and Use the IChatClient interface; paraphrased guidance |
+| source | Microsoft Learn: Microsoft.Extensions.AI libraries and Use the IChatClient interface; NuGet package pages (checked 2026-12-21); paraphrased guidance |
+| verified_with | Microsoft.Extensions.AI 10.11.1; Microsoft.Extensions.AI.Abstractions 10.11.1; Microsoft.Extensions.DependencyInjection 10.0.16; .NET SDK 10.0.103 |
+| last_verified | 2026-12-21 |
+| verification_status | verified |
 
 # Microsoft.Extensions.AI
 
@@ -15,6 +17,10 @@
 `Microsoft.Extensions.AI` is the .NET abstraction layer for generative AI. It defines `IChatClient` for chat and streaming, and `IEmbeddingGenerator<TInput, TEmbedding>` for embeddings, so application code does not depend on one vendor SDK. Provider libraries (OpenAI, Azure OpenAI, Ollama, and others) implement these interfaces. Your code composes behavior around them with a middleware pipeline: function invocation, telemetry, logging, caching, and rate limiting each wrap the inner client and delegate to it.
 
 The abstraction is the right default for a new .NET service that calls a model. Reach for a higher-level framework (Semantic Kernel or Microsoft Agent Framework) only when you need its orchestration features. Those frameworks build on these same interfaces, so code written against `IChatClient` moves with you.
+
+### Version Compatibility
+
+See [version-aware workflow](../../../version-awareness.md) before changing packages. The templates here were verified against `Microsoft.Extensions.AI` 10.11.1 on .NET SDK 10.0.103; NuGet listed 11.1.0 as the latest stable on 2026-12-21. A newer major can change target frameworks, dependencies, or signatures; follow its release notes for the installed version.
 
 ### Benefits
 
@@ -310,7 +316,7 @@ await foreach (var u in chat.GetStreamingResponseAsync(prompt, cancellationToken
 
 ## Prerequisites
 
-- .NET 10 SDK and C# 14.
+- .NET 10+ SDK and C# 14+.
 - `Microsoft.Extensions.AI` plus one provider adapter package.
 - Model endpoint and credentials in configuration; API keys in user secrets or a secret store.
 - Optional: `OpenTelemetry.Extensions.Hosting` and an OTLP exporter, as described in [open-telemetry](../../dotnet-api/references/open-telemetry.md).
@@ -321,8 +327,9 @@ await foreach (var u in chat.GetStreamingResponseAsync(prompt, cancellationToken
 - Microsoft Learn, "Use the IChatClient interface": pipelines, `DelegatingChatClient`, telemetry, and tool calling. https://learn.microsoft.com/dotnet/ai/ichatclient
 - Microsoft Learn, "Use function calling" quickstart and "Handle invalid tool input". https://learn.microsoft.com/dotnet/ai/quickstarts/use-function-calling
 - OpenTelemetry Semantic Conventions for Generative AI. https://opentelemetry.io/docs/specs/semconv/gen-ai/
-- Checked in this pass: `AsIChatClient()` on the Azure OpenAI chat client and `ChatResponse.Text` (Learn evaluation tutorial).
-- Unverified in this pass: `AddChatClient` and `AddEmbeddingGenerator` signatures, `UseDistributedCache` and `UseFunctionInvocation` names, and `DelegatingChatClient` override signatures. Confirm against the installed Microsoft.Extensions.AI version.
+- Checked on Learn: `AsIChatClient()` on the Azure OpenAI chat client and `ChatResponse.Text` (evaluation tutorial).
+- Verified against `Microsoft.Extensions.AI` 10.11.1: `AddChatClient`, `AddEmbeddingGenerator`, `AsBuilder`, `UseLogging`, `UseFunctionInvocation`, `UseDistributedCache`, `UseOpenTelemetry`, `AIFunctionFactory.Create`, and the `DelegatingChatClient` override signatures.
+- Package versions and the 11.1.0 latest stable were checked on NuGet on 2026-12-21. Confirm signatures against the version installed in the project.
 - Paraphrased guidance from these sources; code is illustrative.
 
 ## Related Skills

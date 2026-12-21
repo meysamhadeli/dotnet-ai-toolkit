@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | exceptions |
-| description | Exception design and handling in C# 14 and .NET 10: returning results for expected failures, choosing exception types, custom domain exceptions, guard clauses, throw versus throw ex, exception filters, wrapping with inner exceptions, ExceptionDispatchInfo, IExceptionHandler mapping to ProblemDetails, and OperationCanceledException handling. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Exception design and handling in C# 14+ and .NET 10+: returning results for expected failures, choosing exception types, custom domain exceptions, guard clauses, throw versus throw ex, exception filters, wrapping with inner exceptions, ExceptionDispatchInfo, IExceptionHandler mapping to ProblemDetails, and OperationCanceledException handling. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.AspNetCore.Diagnostics (IExceptionHandler, shared framework), xunit |
 | source | Microsoft Learn - best practices for exceptions, exception-handling statements, ExceptionDispatchInfo, IExceptionHandler; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Exceptions
 
@@ -314,7 +316,7 @@ return Results.Problem("An unexpected error occurred.");
 
 ## Prerequisites
 
-- .NET 10 SDK with C# 14
+- .NET 10+ SDK with C# 14++
 - ASP.NET Core for `IExceptionHandler`
 
 ## Knowledge Sources

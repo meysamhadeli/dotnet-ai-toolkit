@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | grpc |
-| description | Production gRPC services and clients for ASP.NET Core .NET 10: proto contract design, deadlines and cancellation propagation, interceptors, Status and rich error model, client factory, built-in retries, health checks, JSON transcoding, gRPC-Web, and in-memory tests. Use when calling another service synchronously over binary RPC. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Production gRPC services and clients for ASP.NET Core .NET 10+: proto contract design, deadlines and cancellation propagation, interceptors, Status and rich error model, client factory, built-in retries, health checks, JSON transcoding, gRPC-Web, and in-memory tests. Use when calling another service synchronously over binary RPC. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Grpc.AspNetCore, Grpc.Net.ClientFactory, Grpc.Tools, Grpc.AspNetCore.HealthChecks, Microsoft.AspNetCore.Grpc.JsonTranscoding, Microsoft.AspNetCore.Mvc.Testing (tests) |
 | source | Microsoft Learn gRPC for .NET docs; grpc.io; community practitioner write-ups; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # gRPC
 
@@ -549,7 +551,7 @@ public override Task ServerStreamingServerHandler<TRequest, TResponse>(/* ... */
 
 ## Prerequisites
 
-- .NET 10 SDK, `Grpc.AspNetCore`, `Grpc.Net.ClientFactory`, `Grpc.Tools`
+- .NET 10+ SDK, `Grpc.AspNetCore`, `Grpc.Net.ClientFactory`, `Grpc.Tools`
 - A shared contracts project or package for `.proto` files
 - HTTP/2 capable ingress or load balancer between services (gRPC needs L7-aware balancing; plain L4 pins all calls to one pod)
 

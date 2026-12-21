@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | file-io |
-| description | File and stream I/O in .NET 10: File, FileInfo, Path, Directory, FileStream options, RandomAccess, async and cancellation, StreamReader and StreamWriter, buffering, atomic writes with temporary files, file locking, and safe path handling against traversal. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | File and stream I/O in .NET 10+: File, FileInfo, Path, Directory, FileStream options, RandomAccess, async and cancellation, StreamReader and StreamWriter, buffering, atomic writes with temporary files, file locking, and safe path handling against traversal. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | System.IO (shared framework), xunit |
 | source | Microsoft Learn - file and stream I/O, FileStream, RandomAccess, Path security guidance; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # File I/O
 
@@ -209,7 +211,7 @@ catch (FileNotFoundException) { }
 
 ## Prerequisites
 
-- .NET 10 SDK with C# 14
+- .NET 10+ SDK with C# 14++
 - Write temp files on the same volume as the destination to keep the move atomic
 
 ## Knowledge Sources

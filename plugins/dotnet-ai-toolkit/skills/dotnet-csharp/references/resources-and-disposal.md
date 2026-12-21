@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | resources-and-disposal |
-| description | Resource management in C# 14 and .NET 10: IDisposable and IAsyncDisposable, using declarations, SafeHandle versus finalizers, disposal ownership in dependency injection, HttpClient lifetime with IHttpClientFactory, and retry and resilience for transient failures. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Resource management in C# 14+ and .NET 10+: IDisposable and IAsyncDisposable, using declarations, SafeHandle versus finalizers, disposal ownership in dependency injection, HttpClient lifetime with IHttpClientFactory, and retry and resilience for transient failures. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.Http.Resilience, Polly.Core, xunit |
 | source | Microsoft Learn - implementing Dispose and DisposeAsync, SafeHandle, dependency injection guidelines, IHttpClientFactory, resilience with Polly; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Resources and Disposal
 
@@ -237,7 +239,7 @@ services.AddScoped<ReportService>();
 
 ## Prerequisites
 
-- .NET 10 SDK with C# 14
+- .NET 10+ SDK with C# 14++
 - `Microsoft.Extensions.Http.Resilience` for `AddStandardResilienceHandler`
 
 ## Knowledge Sources

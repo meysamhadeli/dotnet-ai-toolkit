@@ -1,6 +1,6 @@
 ---
 name: dotnet-csharp
-description: "C# language practices for .NET 10 and C# 14, one concept per reference: generics, collections, records, pattern matching, exceptions, resources and disposal, async, LINQ, nullable reference types, dependency injection, serialization, modern features, SOLID, Roslyn analyzers, globalization, file I/O, editorconfig, coding smells, and coding standards. Use when writing or reviewing C# code."
+description: "C# language practices for modern .NET (10+) and C# 14+, one concept per reference: generics, collections, records, pattern matching, exceptions, resources and disposal, async, LINQ, nullable reference types, dependency injection, serialization, modern features, SOLID, Roslyn analyzers, globalization, file I/O, editorconfig, coding smells, and coding standards. Use when writing or reviewing C# code."
 user-invocable: true
 ---
 
@@ -32,7 +32,11 @@ Routes C# language questions to the matching reference file. Load only the file 
 | [coding-smells.md](references/coding-smells.md) | Spotting long methods, god classes, primitive obsession, or feature envy in review |
 | [coding-standards.md](references/coding-standards.md) | Applying team naming, layout, async, nullable, and documentation conventions |
 
+## Version-Aware Workflow
+
+For version-sensitive work, follow the shared [version-aware workflow](../../version-awareness.md). It covers project version detection, API verification, reference metadata, and the version notes for this skill.
+
 ## Scope
 
-In scope: C# language practices for .NET 10 and C# 14.
+In scope: C# language practices for modern .NET (10+) and C# 14+.
 Out of scope: HTTP, validation, EF Core, logging, and telemetry (see dotnet-api), test harnesses (see dotnet-testing), architecture and entity design (see dotnet-software-architecture), and deployment (see dotnet-devops).

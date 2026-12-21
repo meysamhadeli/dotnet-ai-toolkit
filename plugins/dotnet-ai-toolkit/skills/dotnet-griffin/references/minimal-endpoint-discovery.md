@@ -2,11 +2,13 @@
 | --- | --- |
 | name | minimal-endpoint-discovery |
 | description | Griffin.Web endpoint discovery with IMinimalEndpoint, AddMinimalEndpoints and MapMinimalEndpoints, API versioning per endpoint, endpoint metadata for OpenAPI, the middleware order endpoints need, and current-user access. Use when adding or changing an HTTP endpoint in a Griffin service. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.Web, Griffin.OpenApi, Asp.Versioning.Http, MediatR, Mapster |
 | source | Griffin src/Web/MinimalApiExtensions.cs, CorrelationExtensions.cs, CurrentUserProvider.cs, ApiVersioningExtensions.cs, src/Web/README.md; src/OpenApi/Extensions.cs, src/OpenApi/README.md |
+| verified_with | Griffin source (local checkout); .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Minimal Endpoint Discovery
 

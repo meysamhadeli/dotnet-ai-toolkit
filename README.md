@@ -4,9 +4,9 @@
 
 [![Validate plugin](https://img.shields.io/github/actions/workflow/status/meysamhadeli/dotnet-ai-toolkit/ci.yml?label=validate%20plugin)](https://github.com/meysamhadeli/dotnet-ai-toolkit/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Version](https://img.shields.io/badge/version-1.1.0-green.svg)](plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json)
+[![Version](https://img.shields.io/badge/version-1.2.0-green.svg)](plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json)
 
-Skill roots for .NET 10 and C# 14. Each root has a `SKILL.md` router and a `references/` folder. Agents load only the reference that fits the task.
+Skill roots for modern .NET (10+) and C# services. Each root has a `SKILL.md` router and a `references/` folder. Agents load only the reference that fits the task.
 
 ## Skill roots
 
@@ -19,6 +19,16 @@ Skill roots for .NET 10 and C# 14. Each root has a `SKILL.md` router and a `refe
 | [dotnet-testing](plugins/dotnet-ai-toolkit/skills/dotnet-testing/SKILL.md) | Writing unit, integration, or end-to-end tests |
 | [dotnet-ai](plugins/dotnet-ai-toolkit/skills/dotnet-ai/SKILL.md) | AI features in .NET services: Microsoft Agent Framework, Semantic Kernel, and Microsoft.Extensions.AI |
 | [dotnet-griffin](plugins/dotnet-ai-toolkit/skills/dotnet-griffin/SKILL.md) | Building services on the Griffin library: module registration, vertical-slice endpoints, CQRS behaviors, EF Core, Mongo, EventStoreDB, Wolverine, caching, JWT, observability, health checks, and integration tests |
+
+## Version-aware skills
+
+Skills follow the project's installed versions instead of assuming the latest release.
+
+- **Detect.** Read `global.json`, `*.csproj`, `Directory.Packages.props`, and `Directory.Build.props` for the SDK, target framework, `LangVersion`, and package versions. Never upgrade unless asked or required.
+- **Verify.** Official docs first, then release notes and migration guides. Never assume a newer API exists in an older version; say when an API cannot be verified. `.NET 10+` and `C# 14+` are minimum baselines, not compatibility guarantees, so newer targets are verified before use.
+- **Track.** Each reference records `verified_with`, `last_verified`, and `verification_status` (baseline: .NET SDK 10.0.103), and [release-monitor.yml](.github/workflows/release-monitor.yml) opens an issue when a newer major appears without changing skills. The plugin version lives only in the manifests and git tags, not in each reference.
+
+These rules live once in [version-awareness.md](plugins/dotnet-ai-toolkit/version-awareness.md). Every skill router (`SKILL.md`) points to that file only; no router or reference duplicates the workflow.
 
 ## Install
 
@@ -60,7 +70,7 @@ Then open the Plugins Directory in the Codex app and install `dotnet-ai-toolkit`
 
 ## Evals
 
-The plugin ships a `claude plugin eval` suite under [plugins/dotnet-ai-toolkit/evals](plugins/dotnet-ai-toolkit/evals/README.md): 8 routing cases (one per skill root plus a negative case) and 21 quality cases with regex, rubric, and skill-fired graders.
+The plugin ships a `claude plugin eval` suite under [plugins/dotnet-ai-toolkit/evals](plugins/dotnet-ai-toolkit/evals/README.md): 8 routing cases (one per skill root plus a negative case) and 26 quality cases, including 5 version-compatibility cases, with regex, rubric, and skill-fired graders.
 
 ```bash
 # validate the plugin, then run the eval suite with a baseline arm
@@ -75,6 +85,7 @@ Evals call a paid model. The [evals README](plugins/dotnet-ai-toolkit/evals/READ
 
 ## Documentation
 
+- [Version-aware workflow](plugins/dotnet-ai-toolkit/version-awareness.md): project version detection, API verification, metadata, and release maintenance.
 - [Evals](plugins/dotnet-ai-toolkit/evals/README.md): eval cases, graders, and run commands.
 - [AGENTS.md](AGENTS.md): how to add, edit, and verify skill content.
 - [CONTRIBUTING.md](CONTRIBUTING.md): contribution workflow and checks.

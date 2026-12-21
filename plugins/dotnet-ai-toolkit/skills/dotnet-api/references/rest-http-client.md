@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | rest-http-client |
-| description | Outbound HTTP for .NET 10 with IHttpClientFactory: typed and keyed clients, the standard resilience handler, timeouts, DelegatingHandler pipelines, SocketsHttpHandler pooling, upstream error mapping, and tests with stub handlers. Use when one service calls another over HTTP. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Outbound HTTP for .NET 10+ with IHttpClientFactory: typed and keyed clients, the standard resilience handler, timeouts, DelegatingHandler pipelines, SocketsHttpHandler pooling, upstream error mapping, and tests with stub handlers. Use when one service calls another over HTTP. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.Http, Microsoft.Extensions.Http.Resilience, Microsoft.Extensions.Diagnostics.Testing (tests) |
 | source | Microsoft Learn .NET networking and resilience docs; Mukesh Murugan; Dev Leader; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # REST HTTP Client
 
@@ -462,7 +464,7 @@ public sealed class TenantHandler(IHttpContextAccessor accessor) : DelegatingHan
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - `Microsoft.Extensions.Http` and `Microsoft.Extensions.Http.Resilience` packages
 - Validated options for each upstream base address; see [configuration](configuration.md)
 

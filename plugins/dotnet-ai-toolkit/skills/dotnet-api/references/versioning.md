@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | versioning |
-| description | API versioning for ASP.NET Core .NET 10 with Asp.Versioning: URL-segment versions for minimal APIs and controllers, NewVersionedApi, deprecation and sunset policies, version-specific contracts, and one OpenAPI document per version. Use when changing an API contract without breaking existing clients. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | API versioning for ASP.NET Core .NET 10+ with Asp.Versioning: URL-segment versions for minimal APIs and controllers, NewVersionedApi, deprecation and sunset policies, version-specific contracts, and one OpenAPI document per version. Use when changing an API contract without breaking existing clients. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Asp.Versioning.Http, Asp.Versioning.Mvc, Asp.Versioning.Mvc.ApiExplorer, Asp.Versioning.OpenApi |
 | source | .NET Blog "Combining API versioning with OpenAPI in .NET 10"; Asp.Versioning repository; CodeWithMukesh; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # API Versioning
 
@@ -363,7 +365,7 @@ group.MapGet("/{id:guid}", GetOrder).WithName("GetOrderV2");
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - `Asp.Versioning.Http` (minimal APIs) or `Asp.Versioning.Mvc` (controllers), plus `Asp.Versioning.Mvc.ApiExplorer` and `Asp.Versioning.OpenApi`
 - Built-in OpenAPI, see [openapi](openapi.md)
 

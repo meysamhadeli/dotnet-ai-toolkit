@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | serialization |
-| description | JSON serialization in .NET 10 with System.Text.Json: source generation with JsonSerializerContext, JsonSourceGenerationOptions, reflection-free and AOT-safe setup, JsonSerializerIsReflectionEnabledByDefault, polymorphism, custom converters, and the unsupported legacy serializers. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | JSON serialization in .NET 10+ with System.Text.Json: source generation with JsonSerializerContext, JsonSourceGenerationOptions, reflection-free and AOT-safe setup, JsonSerializerIsReflectionEnabledByDefault, polymorphism, custom converters, and the unsupported legacy serializers. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | System.Text.Json (shared framework), Microsoft.AspNetCore.Http.Json (ASP.NET Core), xunit |
 | source | Microsoft Learn - System.Text.Json source generation, serialization migration guide; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Serialization
 
@@ -218,7 +220,7 @@ public sealed class Invoice { public required string Number { get; init; } }
 
 ## Prerequisites
 
-- .NET 10 SDK with C# 14
+- .NET 10+ SDK with C# 14++
 - Native AOT or trimming needs `PublishAot` or `IsTrimmable` in the project
 
 ## Knowledge Sources

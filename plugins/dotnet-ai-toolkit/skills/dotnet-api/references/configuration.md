@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | configuration |
-| description | Production-grade configuration for ASP.NET Core .NET 10: options pattern, IOptions vs IOptionsSnapshot vs IOptionsMonitor, ValidateOnStart, DataAnnotations and IValidateOptions, the OptionsValidator source generator, named options, user secrets, environment variables, Key Vault, and reloading. Use when binding settings, adding an options class, or handling secrets. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Production-grade configuration for ASP.NET Core .NET 10+: options pattern, IOptions vs IOptionsSnapshot vs IOptionsMonitor, ValidateOnStart, DataAnnotations and IValidateOptions, the OptionsValidator source generator, named options, user secrets, environment variables, Key Vault, and reloading. Use when binding settings, adding an options class, or handling secrets. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.Options.DataAnnotations (included in the shared framework), Azure.Extensions.AspNetCore.Configuration.Secrets and Azure.Identity (optional), Microsoft.AspNetCore.Mvc.Testing (tests) |
 | source | Microsoft Learn options pattern and configuration docs; Milan Jovanovic; CodeWithMukesh; Bart Wullems; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Configuration
 
@@ -504,7 +506,7 @@ var url = options.Value.BaseUrl;
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - `Microsoft.Extensions.Options.DataAnnotations` (already in the ASP.NET Core shared framework) for attribute validation
 - `Azure.Identity` and `Azure.Extensions.AspNetCore.Configuration.Secrets` only if Key Vault is used
 - xUnit and `Microsoft.AspNetCore.Mvc.Testing` for tests

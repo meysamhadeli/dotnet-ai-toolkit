@@ -2,11 +2,13 @@
 | --- | --- |
 | name | ddd-aggregates-and-value-objects |
 | description | Aggregates, entities, value objects, factory invariants, and domain exceptions on Griffin.Core (Entity, Aggregate, IVersion, DomainException), including the state-based versus event-sourced choice. Use when modeling a bounded context with Griffin. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.Core, Griffin.EFCore, Griffin.EventStoreDB |
 | source | Griffin src/Core (Entity, Aggregate, IVersion, DomainException, CustomException) and src/Core/README.md; src/EFCore/AppDbContextBase.cs; src/EventStoreDB/README.md |
+| verified_with | Griffin source (local checkout); .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # DDD Aggregates and Value Objects
 

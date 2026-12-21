@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | background-services |
-| description | Long-running work in ASP.NET Core and .NET 10 hosts with BackgroundService and IHostedService: ExecuteAsync lifetime, graceful shutdown with HostOptions.ShutdownTimeout, sequential or concurrent start and stop, scoped dependencies through IServiceScopeFactory, periodic work with PeriodicTimer, and failure handling. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Long-running work in ASP.NET Core and .NET 10+ hosts with BackgroundService and IHostedService: ExecuteAsync lifetime, graceful shutdown with HostOptions.ShutdownTimeout, sequential or concurrent start and stop, scoped dependencies through IServiceScopeFactory, periodic work with PeriodicTimer, and failure handling. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.Hosting, Microsoft.Extensions.Hosting.Abstractions, Microsoft.Extensions.DependencyInjection, Microsoft.Extensions.Logging |
 | source | Microsoft Learn - Background tasks with hosted services, BackgroundService, HostOptions; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # Background Services
 
@@ -205,7 +207,7 @@ private readonly Queue<Order> _pending = new();
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - Hosted services run in the same process; for separate scaling, use a separate worker project
 
 ## Knowledge Sources

@@ -2,11 +2,13 @@
 | --- | --- |
 | name | module-map-and-registration |
 | description | Griffin module map, the full layout of a Griffin service (solution, host, domain and feature project, infrastructure extensions, marker type, tests), and the AddInfrastructure and UseInfrastructure composition pattern. Use when creating a new service, wiring Griffin modules, or deciding which module to add. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Griffin.* modules (Core, Web, EFCore, Mongo, EventStoreDB, Wolverine, Validation, Caching, ProblemDetails, Mapster, Jwt, OpenTelemetryCollector, HealthCheck, OpenApi, TestBase, Log) |
 | source | Griffin repository AGENTS.md, docs/how-it-works.md, src/<Module>/README.md; src/Web/MinimalApiExtensions.cs; src/Wolverine/Extensions.cs |
+| verified_with | Griffin source (local checkout); .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Module Map and Registration
 
@@ -397,7 +399,7 @@ builder.Services.AddAspnetOpenApi();  // registers only the "v1" document
 
 ## Prerequisites
 
-- .NET 10 SDK
+- .NET 10+ SDK
 - PostgreSQL for EF Core and Wolverine persistence, MongoDB for read models, RabbitMQ for messaging, EventStoreDB when aggregates are event-sourced
 - Griffin packages or project references for each module used
 

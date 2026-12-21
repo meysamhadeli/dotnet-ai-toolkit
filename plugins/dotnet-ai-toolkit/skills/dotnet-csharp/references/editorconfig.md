@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | editorconfig |
-| description | .editorconfig for C# 14 and .NET 10: file structure and root setting, scope sections, language and naming rules, csharp_style options, dotnet_diagnostic severities, formatting enforcement with dotnet format, and sharing settings across a repository. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | .editorconfig for C# 14+ and .NET 10+: file structure and root setting, scope sections, language and naming rules, csharp_style options, dotnet_diagnostic severities, formatting enforcement with dotnet format, and sharing settings across a repository. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | .NET SDK (dotnet format), Roslyn analyzers |
 | source | Microsoft Learn - EditorConfig settings for .NET code style, code-style rules; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | verified |
 
 # EditorConfig
 
@@ -203,7 +205,7 @@ dotnet_diagnostic.CA1822.severity = none
 
 ## Prerequisites
 
-- .NET 10 SDK (includes `dotnet format`)
+- .NET 10+ SDK (includes `dotnet format`)
 - Editor with EditorConfig support (Visual Studio, VS Code C# Dev Kit, Rider)
 
 ## Knowledge Sources

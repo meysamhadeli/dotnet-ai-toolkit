@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | logging |
-| description | Structured logging for .NET 10 services: ILogger with message templates, compile-time LoggerMessage source generation, scopes and trace correlation, level discipline, OpenTelemetry log export, Serilog versus the built-in pipeline, PII redaction with Microsoft.Extensions.Compliance.Redaction, filtering and sampling, and log assertions with FakeLogger. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Structured logging for .NET 10+ services: ILogger with message templates, compile-time LoggerMessage source generation, scopes and trace correlation, level discipline, OpenTelemetry log export, Serilog versus the built-in pipeline, PII redaction with Microsoft.Extensions.Compliance.Redaction, filtering and sampling, and log assertions with FakeLogger. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.Extensions.Logging, Microsoft.Extensions.Telemetry, Microsoft.Extensions.Compliance.Redaction, OpenTelemetry.Extensions.Hosting, OpenTelemetry.Exporter.OpenTelemetryProtocol, Microsoft.Extensions.Diagnostics.Testing |
 | source | Microsoft Learn - compile-time logging source generation, data redaction, log sampling, high-performance logging; OpenTelemetry .NET logs documentation; Serilog documentation; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Logging
 
@@ -529,7 +531,7 @@ builder.Host.UseSerilog((ctx, cfg) => cfg.ReadFrom.Configuration(ctx.Configurati
 
 ## Prerequisites
 
-- .NET 10 SDK; `Microsoft.Extensions.Logging` is part of the default host
+- .NET 10+ SDK; `Microsoft.Extensions.Logging` is part of the default host
 - `OpenTelemetry.Extensions.Hosting` and `OpenTelemetry.Exporter.OpenTelemetryProtocol` for OTLP log export
 - `Microsoft.Extensions.Telemetry` and `Microsoft.Extensions.Compliance.Redaction` for redaction and sampling
 - `Microsoft.Extensions.Diagnostics.Testing` in test projects

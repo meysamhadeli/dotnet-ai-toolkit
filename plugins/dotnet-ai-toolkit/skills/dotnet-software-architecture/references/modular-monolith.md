@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | modular-monolith |
-| description | Modular monolith for .NET 10 and C# 14: one deployable split into modules with public Contracts projects, internal implementation, per-module DbContext and schema, in-process integration events with transactional outbox and inbox, NetArchTest boundary tests, module-level testing, and a stepwise path to microservices. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Modular monolith for .NET 10+ and C# 14+: one deployable split into modules with public Contracts projects, internal implementation, per-module DbContext and schema, in-process integration events with transactional outbox and inbox, NetArchTest boundary tests, module-level testing, and a stepwise path to microservices. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.EntityFrameworkCore, Npgsql.EntityFrameworkCore.PostgreSQL, Microsoft.Extensions.Hosting, NetArchTest.Rules, Testcontainers.PostgreSql, Microsoft.AspNetCore.Mvc.Testing, xunit |
 | source | meysamhadeli (booking-modular-monolith); Kamil Grzybek (modular-monolith-with-ddd, integration styles, architecture enforcement); Martin Fowler (MonolithFirst); Microsoft Learn microservices architecture guide; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Modular Monolith
 
@@ -1054,7 +1056,7 @@ namespace Orders.Core.Domain; internal sealed class OrderCustomer { }
 
 ## Prerequisites
 
-- .NET 10 SDK and C# 14
+- .NET 10+ SDK and C# 14++
 - `Microsoft.EntityFrameworkCore` and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.x per module that uses PostgreSQL
 - `NetArchTest.Rules` 1.3.x in the architecture test project
 - `Testcontainers.PostgreSql`, `Microsoft.AspNetCore.Mvc.Testing`, `Microsoft.Extensions.TimeProvider.Testing` for tests

@@ -1,12 +1,14 @@
 | Field | Value |
 | --- | --- |
 | name | minimal-api-endpoint |
-| description | Production-grade ASP.NET Core Minimal API endpoints for .NET 10: IEndpoint modules, MapGroup, TypedResults unions, parameter binding, built-in AddValidation, endpoint filters, and WebApplicationFactory tests. Use when adding HTTP endpoints without controllers. |
-| version | 1.1.0 |
-| language | C# 14 |
-| framework | .NET 10 |
+| description | Production-grade ASP.NET Core Minimal API endpoints for .NET 10+: IEndpoint modules, MapGroup, TypedResults unions, parameter binding, built-in AddValidation, endpoint filters, and WebApplicationFactory tests. Use when adding HTTP endpoints without controllers. |
+| language | C# 14+ |
+| framework | .NET 10+ |
 | dependencies | Microsoft.AspNetCore.OpenApi, Microsoft.AspNetCore.Mvc.Testing (tests) |
 | source | Microsoft Learn ASP.NET Core 10 docs; Milan Jovanovic; CodeWithMukesh; paraphrased guidance |
+| verified_with | .NET SDK 10.0.103; C# 14 |
+| last_verified | 2026-12-20 |
+| verification_status | partially-verified |
 
 # Minimal API Endpoint
 
@@ -369,7 +371,7 @@ return TypedResults.Ok(await orders.GetAsync(id, ct));
 
 ## Prerequisites
 
-- .NET 10 SDK and `Microsoft.AspNetCore.OpenApi`
+- .NET 10+ SDK and `Microsoft.AspNetCore.OpenApi`
 - `Microsoft.AspNetCore.Mvc.Testing` and xUnit for the tests
 - A service or MediatR handler layer behind the endpoints
 
