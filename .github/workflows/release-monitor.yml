@@ -17,16 +17,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v4
         with:
-          python-version: "3.12"
+          dotnet-version: "10.0.x"
 
       - name: Generate release report
         shell: bash
         run: |
           set -euo pipefail
-          python plugins/dotnet-ai-toolkit/scripts/check-releases.py | tee /tmp/release-report.md
+          dotnet run --project plugins/dotnet-ai-toolkit/scripts/release-monitor --configuration Release -- plugins/dotnet-ai-toolkit/release-tracking.json | tee /tmp/release-report.md
           {
             echo "## Release monitor report"
             echo
@@ -37,7 +37,7 @@ jobs:
             echo "Review steps:"
             echo "1. Read the release notes and migration guide for each \`REVIEW\` item."
             echo "2. Verify the affected APIs against official docs and release notes for the new version, and compile a small scratch project when the API shape changed."
-            echo "3. Update the affected reference's version-gated guidance, \`verified_with\`, \`last_verified\`, \`verification_status\`, \`version\`, and \`source\` only after docs and build agree."
+            echo "3. Update the affected reference's version-gated guidance, \`verified_with\`, \`last_verified\`, \`verification_status\`, and \`source\` only after docs and build agree."
             echo "4. Run CI and link checks. See \`plugins/dotnet-ai-toolkit/version-awareness.md\`."
             echo
             echo "No skill content is rewritten automatically, and no compatibility is claimed until each item is verified."

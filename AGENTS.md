@@ -21,7 +21,7 @@ repo root/
     .claude-plugin/plugin.json      Claude Code and Copilot manifest (lists ./skills/<root>)
     version-awareness.md            Shared version-aware workflow (single source)
     release-tracking.json           Tracked .NET major and package majors for release monitor
-    scripts/check-releases.py       Release monitor query script
+    scripts/release-monitor/        Release monitor C# console app (Program.cs, ReleaseMonitor.csproj)
     evals/                          claude plugin eval suite
       README.md                     coverage, run commands, how to add a case
       cases/<name>/prompt.md        request plus tags and run settings
@@ -149,7 +149,7 @@ Structure check: all 87 reference files and 7 `SKILL.md` files are covered by th
 
 Frontmatter check: each reference has `name`, `source`, `verified_with`, `last_verified`, and `verification_status` rows, and no `version` row. Grep for them across `skills/**/references/*.md`; CI fails on a missing or malformed row.
 
-Release monitor: `.github/workflows/release-monitor.yml` runs weekly and on manual dispatch. It runs `scripts/check-releases.py`, which reads `release-tracking.json`, compares .NET and package majors against the latest stable versions, and opens one review issue when a newer major appears. Update `release-tracking.json` when a package is added to or removed from the validated references. The workflow never edits skills or claims compatibility.
+Release monitor: `.github/workflows/release-monitor.yml` runs weekly and on manual dispatch. It runs the C# console app at `scripts/release-monitor/` (`dotnet run --project plugins/dotnet-ai-toolkit/scripts/release-monitor -- plugins/dotnet-ai-toolkit/release-tracking.json`), which reads `release-tracking.json`, compares .NET and package majors against the latest stable versions, and opens one review issue when a newer major appears. Update `release-tracking.json` when a package is added to or removed from the validated references. The workflow never edits skills or claims compatibility.
 
 ## 8. Known open items
 
