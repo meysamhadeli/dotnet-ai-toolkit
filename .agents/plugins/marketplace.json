@@ -1,5 +1,8 @@
 {
   "name": "dotnet-ai-toolkit",
+  "interface": {
+    "displayName": "dotnet-ai-toolkit"
+  },
   "plugins": [
     {
       "name": "dotnet-ai-toolkit",
