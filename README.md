@@ -6,7 +6,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-1.2.0-green.svg)](plugins/dotnet-ai-toolkit/.claude-plugin/plugin.json)
 
-Skill roots for modern .NET (10+) and C# services. Each root has a `SKILL.md` router and a `references/` folder. Agents load only the reference that fits the task.
+Each skill root has a `SKILL.md` router and a `references/` folder; agents load only the reference that fits the task.
 
 ## Skill roots
 
@@ -27,6 +27,9 @@ Skills follow the project's installed versions instead of assuming the latest re
 - **Detect.** Read `global.json`, `*.csproj`, `Directory.Packages.props`, and `Directory.Build.props` for the SDK, target framework, `LangVersion`, and package versions. Never upgrade unless asked or required.
 - **Verify.** Official docs first, then release notes and migration guides. Never assume a newer API exists in an older version; say when an API cannot be verified. `.NET 10+` and `C# 14+` are minimum baselines, not compatibility guarantees, so newer targets are verified before use.
 - **Track.** Each reference records `verified_with`, `last_verified`, and `verification_status` (baseline: .NET SDK 10.0.103), and [release-monitor.yml](.github/workflows/release-monitor.yml) opens an issue when a newer major appears without changing skills. The plugin version lives only in the manifests and git tags, not in each reference.
+
+> [!IMPORTANT]
+> `.NET 10+` and `C# 14+` are minimum baselines, not guarantees. A project on a newer target framework is verified against that version's docs before newer APIs are used.
 
 These rules live once in [version-awareness.md](plugins/dotnet-ai-toolkit/version-awareness.md). Every skill router (`SKILL.md`) points to that file only; no router or reference duplicates the workflow.
 
@@ -66,7 +69,8 @@ copilot plugin install dotnet-ai-toolkit@dotnet-ai-toolkit
 codex plugin marketplace add meysamhadeli/dotnet-ai-toolkit
 ```
 
-Then open the Plugins Directory in the Codex app and install `dotnet-ai-toolkit` from this marketplace.
+> [!NOTE]
+> Then open the Plugins Directory in the Codex app and install `dotnet-ai-toolkit` from this marketplace.
 
 ## Evals
 
@@ -81,7 +85,11 @@ claude plugin eval plugins/dotnet-ai-toolkit --no-publish --trust-plugin --model
 claude plugin eval plugins/dotnet-ai-toolkit --case csharp-modern-field --runs 1 --ablation none --no-publish --trust-plugin --model sonnet
 ```
 
-Evals call a paid model. The [evals README](plugins/dotnet-ai-toolkit/evals/README.md) covers single cases, tag filters, and how to add a case. In GitHub Actions, [evals.yml](.github/workflows/evals.yml) runs the full suite manually and [evals-pr.yml](.github/workflows/evals-pr.yml) runs the routing cases on pull requests; both need an `ANTHROPIC_API_KEY` repository secret.
+> [!NOTE]
+> Evals call a paid model. The [evals README](plugins/dotnet-ai-toolkit/evals/README.md) covers single cases, tag filters, and how to add a case.
+
+> [!TIP]
+> In GitHub Actions, [evals.yml](.github/workflows/evals.yml) runs the full suite manually and [evals-pr.yml](.github/workflows/evals-pr.yml) runs the routing cases on pull requests; both need an `ANTHROPIC_API_KEY` repository secret.
 
 ## Documentation
 
